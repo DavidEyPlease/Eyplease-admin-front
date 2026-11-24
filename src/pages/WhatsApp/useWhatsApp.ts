@@ -182,11 +182,12 @@ export function useWaTicketActions() {
     const [busy, setBusy] = useState(false)
     const { request } = useRequestQuery({ onError: showServerError })
 
+    // `notify: false` lo cierra sin el «ya quedó resuelto» que el bot le manda a la clienta (David, 24-nov-2026)
     const setStatus = useCallback(
-        async (id: string, status: WaTicketStatus) => {
+        async (id: string, status: WaTicketStatus, notify?: boolean) => {
             setBusy(true)
             try {
-                await request("POST", `/whatsapp/tickets/${id}/status`, { status })
+                await request("POST", `/whatsapp/tickets/${id}/status`, notify === undefined ? { status } : { status, notify })
                 queryClient.invalidateQueries({ queryKey: ["wa", "tickets"] })
                 queryClient.invalidateQueries({ queryKey: WA_KEYS.stats })
             } catch {
