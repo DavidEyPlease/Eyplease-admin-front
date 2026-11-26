@@ -5,7 +5,7 @@ import Spinner from "@/components/common/Spinner"
 import { cn } from "@/lib/utils"
 import { WaConversationSummary, WaInboxGroup, WaInboxMode } from "@/interfaces/whatsapp"
 
-import { isClientConversation, relativeTime } from "../whatsapp.utils"
+import { clockTime, isClientConversation, relativeTime } from "../whatsapp.utils"
 
 /**
  * Clientas y prospectos en pestañas aparte: con los anuncios del Buen Fin, de los
@@ -145,12 +145,20 @@ const ConversationList = ({
                                     >
                                         <span
                                             className={cn(
-                                                "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full",
+                                                "relative mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full",
                                                 conv.human_took_over ? "bg-amber-100 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300" : "bg-violet-100 dark:bg-violet-400/15 text-violet-700 dark:text-violet-300"
                                             )}
                                             title={conv.human_took_over ? "Chat tomado: lo atiende el equipo" : "Sin tomar"}
                                         >
                                             {conv.human_took_over ? <UserRoundIcon className="size-4" /> : <MessageCircleIcon className="size-4" />}
+                                            {/* Un mensaje nuestro no le llegó (últimos 7 días) y ella no ha escrito desde entonces */}
+                                            {conv.last_failure_at && (
+                                                <span
+                                                    title={`Un mensaje no le llegó (${relativeTime(conv.last_failure_at)}, ${clockTime(conv.last_failure_at)})`}
+                                                    aria-label="Un mensaje no le llegó"
+                                                    className="absolute -right-0.5 -top-0.5 size-3 rounded-full bg-red-500 ring-2 ring-card"
+                                                />
+                                            )}
                                         </span>
 
                                         <span className="min-w-0 flex-1">

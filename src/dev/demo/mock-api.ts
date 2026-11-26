@@ -753,15 +753,46 @@ const waConversations = [
     waConversation(9, 'Prospecto de ejemplo', '¿Cuánto cuesta el plan para una Directora?', 260, false, false, 'instagram'),
     waConversation(7, 'Clienta de ejemplo G', 'Bot: Listo, ya quedó tu pieza de cumpleaños.', 600, false, true),
 ]
+/* La ventana de 24 h y las fallas: C ya no escribió en 2 días (ventana cerrada, un mensaje que no llegó y el puntito
+   rojo en la bandeja); a E le quedan 35 min (ámbar); A escribió hace 5 min (abierta) */
+Object.assign(waConversations[5], { last_message: 'Tú: Buenas tardes. Ya quedó validado su pago de noviembre. ¡Gracias!', last_client_at: iso(60 * 50), last_failure_at: iso(46) })
+Object.assign(waConversations[8], { last_message: 'Tú: Con gusto, aquí seguimos para lo que necesite.', last_client_at: iso(60 * 23 + 25) })
+const waFirst = (name: string) => name.split(' ')[0]
+const waWindow = (history: Array<{ role: string, at: string }>) => {
+    const last = [...history].reverse().find(turn => turn.role === 'user')?.at ?? null
+    const closes = last ? new Date(Date.parse(last) + 24 * 3600_000).toISOString() : null
+    return { applies: true, last_client_at: last, closes_at: closes, open: !!closes && Date.parse(closes) > now.getTime() }
+}
+const waReason131047 = 'la ventana de 24 h estaba cerrada (ella no había escrito en las últimas 24 h)'
+const waHistoryClosed = (name: string) => [
+    { role: 'user', content: 'Ya hice la transferencia, te mando el comprobante', at: iso(60 * 50) },
+    { role: 'assistant', manual: true, content: 'Gracias. Lo revisamos con Finanzas y le confirmo por aquí.', at: iso(60 * 49), wamid: 'wamid.demo-c1', delivery: { status: 'read', at: iso(60 * 48) } },
+    { role: 'assistant', manual: true, content: `Buenas tardes, ${waFirst(name)}. Ya quedó validado su pago de noviembre. ¡Gracias!`, at: iso(47), wamid: 'wamid.demo-c2', delivery: { status: 'failed', at: iso(46), code: 131047, title: 'Re-engagement message', reason: waReason131047 } },
+]
+const waUnmatchedClosed = [
+    { at: iso(60 * 5), code: 131049, title: 'This message was not delivered to maintain healthy ecosystem engagement.', reason: 'Meta no lo entregó por el límite de mensajes de marketing a esta persona' },
+]
+const waHistoryEnding = (name: string) => [
+    { role: 'assistant', manual: true, content: `${waFirst(name)}, ya quedó su pieza de cumpleaños con su logo. ¿Qué le parece?`, at: iso(60 * 23 + 40), wamid: 'wamid.demo-e1', delivery: { status: 'read', at: iso(60 * 23 + 30) } },
+    { role: 'user', content: 'Gracias, quedó hermoso', at: iso(60 * 23 + 25) },
+    { role: 'assistant', manual: true, content: 'Con gusto, aquí seguimos para lo que necesite.', at: iso(180), wamid: 'wamid.demo-e2', delivery: { status: 'delivered', at: iso(179) } },
+]
+const waTemplates = [
+    { name: 'seguimiento_cuenta_clienta', status: 'APPROVED', category: 'UTILITY', language: 'es_MX', body: 'Hola {{1}}, le saluda el asistente de David, de Eyplease+. Seguimos al pendiente de su cuenta: conteste este mensaje y la atendemos por aquí.', varCount: 1 },
+    { name: 'liga_pago_tarjeta', status: 'APPROVED', category: 'UTILITY', language: 'es_MX', body: 'Hola {{1}}, le compartimos la liga para pagar {{2}} con tarjeta: {{3}}', varCount: 3 },
+    { name: 'recordatorio_pago', status: 'APPROVED', category: 'UTILITY', language: 'es_MX', body: 'Hola {{1}}, te recordamos tu pago de Eyplease+.', varCount: 1 },
+    { name: 'zoom_jueves_26_nov', status: 'APPROVED', category: 'MARKETING', language: 'es_MX', body: 'Hola {{1}}, le recuerdo que hoy a las 12:00 nos conectamos por Zoom para resolver sus dudas de la app.', varCount: 1 },
+    { name: 'promo_diciembre', status: 'PENDING', category: 'MARKETING', language: 'es_MX', body: 'Hola {{1}}, en diciembre…', varCount: 1 },
+]
 const waHistory = (name: string) => [
     { role: 'user', content: `Hola, soy ${name}. ¿Ya quedó mi invitación para la junta del sábado?`, at: iso(40) },
-    { role: 'assistant', content: 'Hola. Tu invitación está en proceso con el equipo de diseño; la fecha compromiso es hoy a las 10 de la noche. En cuanto esté lista te aviso por aquí.', at: iso(39) },
+    { role: 'assistant', content: 'Hola. Tu invitación está en proceso con el equipo de diseño; la fecha compromiso es hoy a las 10 de la noche. En cuanto esté lista te aviso por aquí.', at: iso(39), wamid: 'wamid.demo-a1', delivery: { status: 'read', at: iso(38) } },
     { role: 'user', content: 'Perfecto. ¿Le pueden poner la dirección del salón?', at: iso(14) },
     { role: 'assistant', content: 'Claro, ya se lo pasé al diseñador como nota del pedido.', at: iso(13) },
     { role: 'user', content: '¿Ya quedó mi invitación?', at: iso(12) },
     /* La cita de WhatsApp: le mandamos dos opciones y contesta citando una; y responde a una plantilla masiva */
     { role: 'assistant', manual: true, content: 'Opción 1: Oro botánico', at: iso(11), wamid: 'wamid.demo-op1', media: { kind: 'image', url: '/admin/media/opcion-1.jpg', caption: 'Opción 1: Oro botánico' } },
-    { role: 'assistant', manual: true, content: 'Opción 2: Rosa cuarzo', at: iso(11), wamid: 'wamid.demo-op2', media: { kind: 'image', url: '/admin/media/opcion-2.jpg', caption: 'Opción 2: Rosa cuarzo' } },
+    { role: 'assistant', manual: true, content: 'Opción 2: Rosa cuarzo', at: iso(11), wamid: 'wamid.demo-op2', media: { kind: 'image', url: '/admin/media/opcion-2.jpg', caption: 'Opción 2: Rosa cuarzo' }, delivery: { status: 'delivered', at: iso(10) } },
     { role: 'user', content: 'Me quedo con este', at: iso(9), wamid: 'wamid.demo-r1', replyTo: { wamid: 'wamid.demo-op1', role: 'assistant', manual: true, at: iso(11), kind: 'image', excerpt: 'Opción 1: Oro botánico' } },
     { role: 'assistant', manual: true, content: `Hola ${name.split(' ')[0]}, le recuerdo que hoy a las 12:00 del día nos conectamos por Zoom para resolver sus dudas de la app. ¿Nos acompaña? David, Eyplease+`, at: iso(8), wamid: 'wamid.demo-zoom', template: { name: 'zoom_jueves_26_nov', language: 'es_MX', category: 'MARKETING' } },
     { role: 'user', content: 'No podré, estoy en taller', at: iso(6), wamid: 'wamid.demo-r2', replyTo: { wamid: 'wamid.demo-zoom', role: 'assistant', manual: true, at: iso(8), template: 'zoom_jueves_26_nov', excerpt: `Hola ${name.split(' ')[0]}, le recuerdo que hoy a las 12:00 del día nos conectamos por Zoom para resolver sus dudas de la app. ¿Nos…` } },
@@ -1581,14 +1612,16 @@ export const installMockApi = () => {
         }
         else if (/^\/whatsapp\/conversations\/\d+\/client$/.test(path)) {
             const found = waConversations.find(item => item.wa_id === path.split('/')[3])
-            response = respond(found?.account ? { identified: true, last_client_message_at: iso(12), client: { id: found.network_person_id, account: found.account, name: found.name, email: 'clienta@ejemplo.com', active: true, photo: null, country_code: 'MX', rank: 'Directora', plan: 'Plan de ejemplo B', payments: { year: now.getFullYear(), status: found.account === 'EJ-003' ? 'retraso' : 'al_corriente', paid_periods: 8, overdue_periods: found.account === 'EJ-003' ? 1 : 0, in_review_periods: 0, pending_periods: 3, last_payment: { period: period(1), status: 'paid', amount: 990, paid_at: iso(60 * 24 * 18) } } } } : { identified: false, client: null, last_client_message_at: iso(260) })
+            response = respond(found?.account ? { identified: true, last_client_message_at: found.account === 'EJ-003' ? iso(60 * 50) : found.account === 'EJ-005' ? iso(60 * 23 + 25) : iso(5), client: { id: found.network_person_id, account: found.account, name: found.name, email: 'clienta@ejemplo.com', active: true, photo: null, country_code: 'MX', rank: 'Directora', plan: 'Plan de ejemplo B', payments: { year: now.getFullYear(), status: found.account === 'EJ-003' ? 'retraso' : 'al_corriente', paid_periods: 8, overdue_periods: found.account === 'EJ-003' ? 1 : 0, in_review_periods: 0, pending_periods: 3, last_payment: { period: period(1), status: 'paid', amount: 990, paid_at: iso(60 * 24 * 18) } } } } : { identified: false, client: null, last_client_message_at: iso(260) })
         }
         else if (/^\/whatsapp\/conversations\/\d+$/.test(path)) {
             const found = waConversations.find(item => item.wa_id === path.split('/')[3])
-            response = respond(found ? { ...found, history: waHistory(found.display_name ?? 'Clienta'), notas: [], qualification: null } : null, found ? 200 : 404)
+            const name = found?.display_name ?? 'Clienta'
+            const history = found?.account === 'EJ-003' ? waHistoryClosed(name) : found?.account === 'EJ-005' ? waHistoryEnding(name) : waHistory(name)
+            response = respond(found ? { ...found, history, service_window: waWindow(history), delivery_unmatched: found.account === 'EJ-003' ? waUnmatchedClosed : [], notas: [], qualification: null } : null, found ? 200 : 404)
         }
         else if (path === '/whatsapp/tickets') response = respond(waPage(waTickets))
-        else if (path === '/whatsapp/templates') response = respond([{ name: 'recordatorio_pago', status: 'APPROVED', category: 'UTILITY', language: 'es_MX', body: 'Hola {{1}}, te recordamos tu pago de Eyplease+.', varCount: 1 }])
+        else if (path === '/whatsapp/templates') response = respond(waTemplates)
         else if (path.startsWith('/whatsapp/') && method === 'POST') response = respond(true)
         else if (path === '/challenges' && method === 'GET') response = respond(demoRetos.map(demoRetoItem))
         else if (/^\/challenges\/reto-\d+$/.test(path)) {

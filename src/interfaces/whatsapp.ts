@@ -48,6 +48,46 @@ export interface WaMessageTemplate {
     category?: string
 }
 
+/**
+ * Qué avisó Meta de un mensaje nuestro: entregado, leído (las palomitas) o que NO llegó y por qué.
+ * Las fallas de antes del 26-nov-2026 las cruza la API con los avisos de Meta (`matched_by`).
+ */
+export interface WaDelivery {
+    status: "delivered" | "read" | "failed"
+    /** Cuándo lo avisó Meta. */
+    at: string
+    /** Sólo en fallas: el código de Meta (131047 = ventana de 24 h cerrada). */
+    code?: number
+    /** Sólo en fallas: el texto de Meta, en inglés. */
+    title?: string
+    /** Sólo en fallas: el motivo en español llano, para «No se entregó: …». */
+    reason?: string
+    /** Cómo se supo de qué mensaje era una falla vieja: por su id o por la hora (±2 min). Sin él, lo marcó el bot. */
+    matched_by?: "wamid" | "hora"
+}
+
+/** Una falla de Meta de un mensaje que no quedó en el chat (un envío masivo que salió por fuera). */
+export interface WaUnmatchedFailure {
+    at: string
+    code?: number
+    title?: string
+    reason: string
+    wamid?: string
+}
+
+/**
+ * La ventana de 24 h de WhatsApp: hasta 24 h después del último mensaje de la clienta se le puede escribir
+ * texto libre; después, sólo una plantilla aprobada. `applies` es false en Facebook/Instagram y el contacto de prueba.
+ */
+export interface WaServiceWindow {
+    applies: boolean
+    last_client_at: string | null
+    /** Cuándo se cierra (o se cerró). null si ella nunca escribió. */
+    closes_at: string | null
+    /** Al momento de la consulta; el panel lleva la cuenta con su reloj. */
+    open: boolean
+}
+
 export interface WaMessage {
     role: WaRole
     content: string
@@ -62,6 +102,8 @@ export interface WaMessage {
     replyTo?: WaReplyTo
     /** Sólo en mensajes del equipo: salió como plantilla (el texto ya trae las variables puestas). */
     template?: WaMessageTemplate
+    /** Sólo en mensajes nuestros: si se entregó, se leyó o no llegó. */
+    delivery?: WaDelivery
 }
 
 /** Lo que el bot guarda tras identificar a la clienta contra la API. */
@@ -100,11 +142,19 @@ export interface WaConversationSummary {
     is_client?: boolean
     /** Llegó por un anuncio de Meta. Sólo viene en el listado. */
     from_ad?: boolean
+    /** Último mensaje de ELLA. Sólo viene en el listado. */
+    last_client_at?: string | null
+    /** Un mensaje nuestro no llegó en los últimos 7 días y ella no ha escrito desde entonces (el puntito rojo). */
+    last_failure_at?: string | null
 }
 
 /** Detalle: incluye el hilo. */
 export interface WaConversation extends WaConversationSummary {
     history: WaMessage[]
+    /** La ventana de 24 h. Ausente si la API todavía no la manda: entonces no hay candado. */
+    service_window?: WaServiceWindow
+    /** Fallas recientes de mensajes que no están en el chat: van como aviso en el hilo, por su hora. */
+    delivery_unmatched?: WaUnmatchedFailure[]
     notas: unknown[] | null
     qualification: Record<string, unknown> | null
 }
@@ -174,6 +224,16 @@ export interface WaStats {
     delivery_failures: number
     /** Si el bot contesta solo. false = apagado: enviar no toma el chat. null/ausente = no se supo. */
     bot_answers?: boolean | null
+}
+
+/** Lo que se manda al elegir una plantilla en el chat (el bot la guarda con el texto que vio la clienta). */
+export interface WaTemplateSend {
+    name: string
+    language: string
+    params: string[]
+    /** El cuerpo con las variables puestas. */
+    preview: string
+    category?: string
 }
 
 /** Tal como las devuelve el bot (que las lee de Meta), no de la base. */

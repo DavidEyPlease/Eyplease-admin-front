@@ -65,7 +65,7 @@ const WhatsAppInboxPage = () => {
     const { response: list, loading: listLoading } = useWaConversations(mode, search, group)
     const { response: conversation, loading: threadLoading } = useWaConversation(selectedWaId)
     const { response: clientCard, loading: cardLoading } = useWaClientCard(selectedWaId)
-    const { sendText, sendFile, setTakeover, sending } = useWaActions(selectedWaId)
+    const { sendText, sendFile, setTakeover, sendTemplate, sending } = useWaActions(selectedWaId)
     // Si el bot contesta solo: apagado, enviar no toma el chat y el chat lo dice.
     const { response: stats } = useWaStats()
 
@@ -120,6 +120,7 @@ const WhatsAppInboxPage = () => {
         onSendFile: sendFile,
         onTakeover: setTakeover,
         botAnswers: stats?.bot_answers,
+        onSendTemplate: sendTemplate,
     }
 
     return (

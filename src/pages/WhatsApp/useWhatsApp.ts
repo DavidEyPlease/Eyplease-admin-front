@@ -4,7 +4,7 @@
  * Todo pasa por /admin/whatsapp/*: la API lee la base del bot y le delega los
  * envios. El navegador nunca ve la clave interna del bot.
  */
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
@@ -18,6 +18,7 @@ import {
     WaInboxMode,
     WaStats,
     WaTemplate,
+    WaTemplateSend,
     WaTicket,
     WaTicketStatus,
 } from "@/interfaces/whatsapp"
@@ -46,6 +47,22 @@ function showServerError(error: unknown) {
             ? String((error as { message?: unknown }).message ?? "")
             : ""
     toast.error(message || "No se pudo completar la acción.")
+}
+
+/** El reloj de la pantalla: avanza solo cada `everyMs` (la cuenta regresiva de la ventana de 24 h). */
+export function useNow(everyMs = 30_000): number {
+    const [now, setNow] = useState(() => Date.now())
+    useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), everyMs)
+        return () => clearInterval(timer)
+    }, [everyMs])
+    return now
+}
+
+/** El bot rechazó el envío porque la ventana de 24 h ya se cerró (el chat lo sabrá al refrescarse). */
+function isWindowClosedError(error: unknown): boolean {
+    return typeof error === "object" && error !== null
+        && (error as { errors?: { code?: unknown } }).errors?.code === "window_closed"
 }
 
 export const WA_KEYS = {
@@ -108,10 +125,12 @@ export function useWaTickets(status?: WaTicketStatus) {
     })
 }
 
-export function useWaTemplates() {
+/** Las plantillas de Meta (se piden al abrir el selector, no con cada chat). */
+export function useWaTemplates(enabled = true) {
     return useFetchQuery<WaTemplate[]>("/whatsapp/templates", {
         customQueryKey: WA_KEYS.templates,
         staleTime: 5 * 60_000,
+        enabled,
     })
 }
 
@@ -137,9 +156,11 @@ export function useWaActions(waId: string | null) {
                 await request("POST", url, body)
                 refreshThread()
                 return true
-            } catch {
+            } catch (error) {
                 // onError ya avisó al usuario; aquí solo evitamos que la
-                // promesa quede sin manejar y rompa la vista.
+                // promesa quede sin manejar y rompa la vista. Si fue la ventana
+                // de 24 h, se refresca el chat para que aparezca el candado.
+                if (isWindowClosedError(error)) refreshThread()
                 return false
             } finally {
                 setBusy(false)
@@ -169,8 +190,9 @@ export function useWaActions(waId: string | null) {
         [run, waId]
     )
 
+    /** Una plantilla aprobada con sus variables puestas: la única forma de escribirle con la ventana cerrada. */
     const sendTemplate = useCallback(
-        (name: string) => run(`/whatsapp/conversations/${waId}/send-template`, { name }),
+        (payload: WaTemplateSend) => run(`/whatsapp/conversations/${waId}/send-template`, payload),
         [run, waId]
     )
 

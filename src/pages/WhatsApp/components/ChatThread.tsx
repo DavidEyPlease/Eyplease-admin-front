@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { BotIcon, FileTextIcon, MegaphoneIcon, PaperclipIcon, SendIcon, UserRoundIcon, XIcon } from "lucide-react"
+import { BotIcon, CheckCheckIcon, CircleAlertIcon, FileTextIcon, LockIcon, MegaphoneIcon, PaperclipIcon, SendIcon, UserRoundIcon, XIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/uishadcn/ui/button"
@@ -7,10 +7,12 @@ import { Textarea } from "@/uishadcn/ui/textarea"
 import Spinner from "@/components/common/Spinner"
 import MediaBubble from "./MediaBubble"
 import ReplyQuote from "./ReplyQuote"
+import TemplatePicker from "./TemplatePicker"
 import { cn } from "@/lib/utils"
-import { WaConversation } from "@/interfaces/whatsapp"
+import { WaConversation, WaDelivery, WaMessage, WaTemplateSend, WaUnmatchedFailure } from "@/interfaces/whatsapp"
 
-import { clockTime } from "../whatsapp.utils"
+import { useNow } from "../useWhatsApp"
+import { clockTime, WINDOW_CLOSED_CODE, windowState } from "../whatsapp.utils"
 
 interface Props {
     conversation: WaConversation | undefined
@@ -28,6 +30,8 @@ interface Props {
      * toma el chat. null/undefined = no se supo, y se muestra como siempre.
      */
     botAnswers?: boolean | null
+    /** Mandar una plantilla aprobada (con la ventana de 24 h cerrada es lo único que sale). true si salió. */
+    onSendTemplate?: (payload: WaTemplateSend) => Promise<boolean>
 }
 
 /* Lo que WhatsApp acepta y su tope en MB (la API vuelve a revisarlo). Fuera quedan los que Meta rechaza
@@ -85,11 +89,40 @@ function takeoverState(taken: boolean, botAnswers: boolean | null | undefined) {
     }
 }
 
-const ChatThread = ({ conversation, loading, sending, compact = false, onSend, onSendFile, onTakeover, botAnswers }: Props) => {
+/** Lo que va en el hilo: los mensajes y, en su hora, los avisos de mensajes que no llegaron y no quedaron en el chat. */
+type ThreadItem = { kind: "msg"; msg: WaMessage; index: number } | { kind: "note"; failure: WaUnmatchedFailure }
+
+const itemAt = (item: ThreadItem) => (item.kind === "msg" ? item.msg.at : item.failure.at) ?? ""
+
+/** El color de la etiqueta de la ventana: abierta, su última hora (ámbar) o cerrada. */
+function windowTone(open: boolean, ending: boolean) {
+    if (!open) return "bg-red-100 dark:bg-red-400/15 text-red-700 dark:text-red-300"
+    if (ending) return "bg-amber-100 dark:bg-amber-400/15 text-amber-800 dark:text-amber-200"
+    return "bg-emerald-100 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300"
+}
+
+/** El detalle de una falla para el globito: cuándo avisó Meta, su código y cómo se supo. */
+function failureTitle(delivery: Pick<WaDelivery, "at" | "code" | "title" | "matched_by">) {
+    return [
+        `Meta avisó a las ${clockTime(delivery.at)}`,
+        delivery.code ? `código ${delivery.code}` : null,
+        delivery.title ? `«${delivery.title}»` : null,
+        delivery.matched_by === "hora" ? "mensaje de antes del 26-nov: se cruzó por la hora del aviso" : null,
+    ].filter(Boolean).join(" · ")
+}
+
+const AFTER_WINDOW_FAILURE =
+    "Ese mensaje no le llegó porque la ventana de 24 h estaba cerrada. Mándale una plantilla aprobada; si contesta, la ventana se abre otra vez."
+
+const ChatThread = ({ conversation, loading, sending, compact = false, onSend, onSendFile, onTakeover, botAnswers, onSendTemplate }: Props) => {
     const [draft, setDraft] = useState("")
     /** El mensaje citado al que se acaba de saltar: se resalta un momento. */
     const [flashIndex, setFlashIndex] = useState<number | null>(null)
     const [file, setFile] = useState<File | null>(null)
+    /** El selector de plantillas, y por qué se abrió (la ventana cerrada, un mensaje que no llegó). */
+    const [picker, setPicker] = useState<{ open: boolean; context?: string }>({ open: false })
+    // La cuenta regresiva de la ventana avanza sola (la conversación se refresca cada 15 s, pero el reloj no espera).
+    const now = useNow(30_000)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const bottomRef = useRef<HTMLDivElement>(null)
     /** El hilo con scroll: en la página hay dos hilos (escritorio y móvil, uno escondido), así que se busca dentro de éste. */
@@ -98,9 +131,26 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
     // El archivo elegido es de ESA conversación: al cambiar de chat se suelta (el borrador de texto ya se quedaba).
     useEffect(() => {
         setFile(null)
+        setPicker({ open: false })
     }, [conversation?.wa_id])
 
     const history = useMemo(() => conversation?.history ?? [], [conversation])
+
+    // Los avisos de fallas sueltas van en su lugar por hora, entre los mensajes.
+    const timeline = useMemo(() => {
+        const items: ThreadItem[] = history.map((msg, index) => ({ kind: "msg", msg, index }))
+        for (const failure of conversation?.delivery_unmatched ?? []) {
+            let pos = items.length
+            while (pos > 0 && itemAt(items[pos - 1]) > failure.at) pos--
+            items.splice(pos, 0, { kind: "note", failure })
+        }
+        return items
+    }, [history, conversation?.delivery_unmatched])
+
+    const win = windowState(conversation?.service_window, now)
+    /** Con la ventana cerrada no sale texto libre ni archivos: sólo una plantilla. */
+    const locked = !!win && !win.open
+    const openPicker = (context?: string) => setPicker({ open: true, context })
 
     // Dónde está cada mensaje por su id de WhatsApp, para saltar al que citó la clienta.
     const indexByWamid = useMemo(() => {
@@ -144,7 +194,7 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault()
         const text = draft.trim()
-        if (sending) return
+        if (sending || locked) return
         // Con archivo, lo escrito viaja como su pie (puede ir vacío)
         if (file && onSendFile) {
             const sent = await onSendFile(file, text)
@@ -186,7 +236,12 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                         <p className="truncate text-xs text-muted-foreground">{conversation?.wa_id}</p>
                     </div>
                 )}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                    {win && (
+                        <span title={win.hint} className={cn("rounded-full px-2.5 py-1 text-[11px] font-medium", windowTone(win.open, win.ending))}>
+                            {win.label}
+                        </span>
+                    )}
                     <span title={state.hint} className={cn("rounded-full px-2.5 py-1 text-[11px] font-medium", state.tone)}>
                         {state.label}
                     </span>
@@ -210,18 +265,45 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                 ) : !history.length ? (
                     <p className="py-10 text-center text-sm text-muted-foreground">Sin mensajes todavía.</p>
                 ) : (
-                    history.map((msg, i) => {
+                    timeline.map((item) => {
+                        if (item.kind === "note") {
+                            const f = item.failure
+                            return (
+                                <div key={`falla-${f.at}`} className="flex justify-center">
+                                    <div
+                                        title={failureTitle(f)}
+                                        className="max-w-[90%] rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-center text-xs text-red-700 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300"
+                                    >
+                                        <p className="flex items-center justify-center gap-1 font-semibold">
+                                            <CircleAlertIcon className="size-3.5 shrink-0" />
+                                            {clockTime(f.at)} · No le llegó un mensaje que salió por fuera de este chat
+                                        </p>
+                                        <p className="mt-0.5">{f.reason}</p>
+                                        {f.code === WINDOW_CLOSED_CODE && onSendTemplate && (
+                                            <button type="button" onClick={() => openPicker(AFTER_WINDOW_FAILURE)} className="mt-1.5 rounded-md border border-red-300 px-2 py-0.5 font-medium transition hover:bg-red-100 dark:border-red-400/40 dark:hover:bg-red-400/15">
+                                                Mandar plantilla
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            )
+                        }
+                        const { msg, index: i } = item
                         const mine = msg.role === "assistant"
                         const quoted = msg.replyTo ? indexByWamid.get(msg.replyTo.wamid) : undefined
+                        const delivery = mine ? msg.delivery : undefined
+                        const failed = delivery?.status === "failed"
                         return (
-                            <div key={`${msg.at}-${i}`} data-wa-msg={i} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+                            <div key={`${msg.at}-${i}`} data-wa-msg={i} className={cn("flex flex-col", mine ? "items-end" : "items-start")}>
                                 <div
                                     className={cn(
                                         "max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm break-words transition-shadow",
                                         mine
                                             ? "rounded-br-sm bg-violet-600 text-white"
                                             : "rounded-bl-sm bg-muted text-foreground",
-                                        flashIndex === i && "ring-2 ring-amber-400 ring-offset-2 ring-offset-card"
+                                        flashIndex === i
+                                            ? "ring-2 ring-amber-400 ring-offset-2 ring-offset-card"
+                                            : failed && "ring-2 ring-red-500 ring-offset-2 ring-offset-card"
                                     )}
                                 >
                                     {msg.template && (
@@ -250,8 +332,31 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                                     >
                                         {mine && (msg.manual ? <UserRoundIcon className="size-3" /> : <BotIcon className="size-3" />)}
                                         {clockTime(msg.at)}
+                                        {failed && <CircleAlertIcon className="size-3.5 text-white" aria-label="No se entregó" />}
+                                        {delivery?.status === "delivered" && (
+                                            <span title={`Entregado · ${clockTime(delivery.at)}`}><CheckCheckIcon className="size-3.5" /></span>
+                                        )}
+                                        {delivery?.status === "read" && (
+                                            <span title={`Leído · ${clockTime(delivery.at)}`}><CheckCheckIcon className="size-3.5 text-sky-300" /></span>
+                                        )}
                                     </span>
                                 </div>
+                                {failed && delivery && (
+                                    <div
+                                        title={failureTitle(delivery)}
+                                        className="mt-1.5 flex max-w-[80%] flex-wrap items-center justify-end gap-x-2 gap-y-1 text-right text-[11px] font-medium text-red-600 dark:text-red-400"
+                                    >
+                                        <span>
+                                            <CircleAlertIcon className="mr-1 inline size-3.5 align-[-3px]" />
+                                            No se entregó: {delivery.reason ?? "Meta avisó que no llegó"}
+                                        </span>
+                                        {delivery.code === WINDOW_CLOSED_CODE && onSendTemplate && (
+                                            <button type="button" onClick={() => openPicker(AFTER_WINDOW_FAILURE)} className="rounded-md border border-red-300 px-2 py-0.5 transition hover:bg-red-50 dark:border-red-400/40 dark:hover:bg-red-400/10">
+                                                Mandar plantilla
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                         )
                     })
@@ -259,6 +364,25 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                 <div ref={bottomRef} />
             </div>
 
+            {locked && win ? (
+                /* Ventana cerrada: no se puede mandar texto libre ni archivos (el bot también lo rechaza). */
+                <div className="border-t border-border p-3">
+                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-200">
+                        <LockIcon className="size-4 shrink-0" />
+                        {/* En el teléfono va sólo la primera frase (el detalle está en la etiqueta de arriba): cabe en una línea con el botón */}
+                        <p className="min-w-0 flex-1" title={win.hint}>
+                            <span className="font-semibold sm:hidden">Ventana cerrada</span>
+                            <span className="hidden sm:inline"><span className="font-semibold">La ventana de 24 h está cerrada.</span> {win.hint}</span>
+                        </p>
+                        {onSendTemplate && (
+                            <Button type="button" onClick={() => openPicker()} disabled={sending} className="shrink-0">
+                                <MegaphoneIcon className="size-4" />
+                                Elegir plantilla
+                            </Button>
+                        )}
+                    </div>
+                </div>
+            ) : (
             <form onSubmit={handleSubmit} className="border-t border-border p-3">
                 {file && (
                     <div className="mb-2 flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs">
@@ -327,6 +451,18 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                     </Button>
                 </div>
             </form>
+            )}
+
+            {onSendTemplate && (
+                <TemplatePicker
+                    open={picker.open}
+                    onOpenChange={(open) => setPicker((prev) => ({ ...prev, open }))}
+                    clientName={conversation?.name}
+                    sending={sending}
+                    onSend={onSendTemplate}
+                    context={picker.context}
+                />
+            )}
         </div>
     )
 }
