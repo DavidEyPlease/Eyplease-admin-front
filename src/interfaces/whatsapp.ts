@@ -18,6 +18,34 @@ export interface WaMedia {
     url: string
     /** Nombre original, cuando WhatsApp lo manda (documentos). */
     filename?: string
+    /** Pie del archivo. */
+    caption?: string
+}
+
+/**
+ * El mensaje que citó la clienta al contestar (deslizar y «Responder» en WhatsApp).
+ * Sin `at`, el citado no está en el historial (chats de antes del 26-nov-2026).
+ */
+export interface WaReplyTo {
+    wamid: string
+    /** Quién mandó el citado: ella (`user`) o nosotros (`assistant`). */
+    role?: WaRole
+    /** Si era nuestro, si lo mandó una persona desde el panel. */
+    manual?: boolean
+    at?: string
+    kind?: WaMediaKind
+    filename?: string
+    /** Si el citado era una plantilla, cuál. */
+    template?: string
+    /** El principio de su texto o de su pie. */
+    excerpt?: string
+}
+
+/** Plantilla de Meta con la que salió un mensaje del equipo (desde el panel o un envío masivo). */
+export interface WaMessageTemplate {
+    name: string
+    language?: string
+    category?: string
 }
 
 export interface WaMessage {
@@ -27,6 +55,13 @@ export interface WaMessage {
     /** true cuando lo escribio una persona del equipo, no el bot. */
     manual?: boolean
     media?: WaMedia
+    /** Id de WhatsApp del mensaje; si el turno junta varios, todos en `wamids`. */
+    wamid?: string
+    wamids?: string[]
+    /** Sólo en mensajes de la clienta: a qué mensaje respondió. */
+    replyTo?: WaReplyTo
+    /** Sólo en mensajes del equipo: salió como plantilla (el texto ya trae las variables puestas). */
+    template?: WaMessageTemplate
 }
 
 /** Lo que el bot guarda tras identificar a la clienta contra la API. */
@@ -59,7 +94,7 @@ export interface WaConversationSummary {
     created_at: string
     /** Ojo: el bot NO la mueve con cada mensaje. Para «última actividad» usar `last_at`. */
     updated_at: string
-    /** Hora del último mensaje del hilo (de cualquiera de los dos lados). Sólo viene en el listado. */
+    /** Hora del último mensaje del hilo (de cualquiera de los dos lados, sin contar plantillas). Sólo viene en el listado. */
     last_at?: string | null
     /** Es clienta de Eyplease+ (si no, es prospecto). Lo calcula la API. */
     is_client?: boolean
@@ -137,6 +172,8 @@ export interface WaStats {
     bot: number
     open_tickets: number
     delivery_failures: number
+    /** Si el bot contesta solo. false = apagado: enviar no toma el chat. null/ausente = no se supo. */
+    bot_answers?: boolean | null
 }
 
 /** Tal como las devuelve el bot (que las lee de Meta), no de la base. */

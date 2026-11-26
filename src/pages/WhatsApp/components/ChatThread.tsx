@@ -1,11 +1,12 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { BotIcon, FileTextIcon, PaperclipIcon, SendIcon, UserRoundIcon, XIcon } from "lucide-react"
+import { BotIcon, FileTextIcon, MegaphoneIcon, PaperclipIcon, SendIcon, UserRoundIcon, XIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/uishadcn/ui/button"
 import { Textarea } from "@/uishadcn/ui/textarea"
 import Spinner from "@/components/common/Spinner"
 import MediaBubble from "./MediaBubble"
+import ReplyQuote from "./ReplyQuote"
 import { cn } from "@/lib/utils"
 import { WaConversation } from "@/interfaces/whatsapp"
 
@@ -22,6 +23,11 @@ interface Props {
     /** Un archivo con el texto escrito como pie. Igual: true si salio. */
     onSendFile?: (file: File, caption: string) => Promise<boolean>
     onTakeover: (active: boolean) => Promise<boolean>
+    /**
+     * Si el bot contesta solo (de los contadores). false = apagado: nadie contesta solo y enviar no
+     * toma el chat. null/undefined = no se supo, y se muestra como siempre.
+     */
+    botAnswers?: boolean | null
 }
 
 /* Lo que WhatsApp acepta y su tope en MB (la API vuelve a revisarlo). Fuera quedan los que Meta rechaza
@@ -50,11 +56,44 @@ function fileProblem(file: File): string | null {
     return null
 }
 
-const ChatThread = ({ conversation, loading, sending, compact = false, onSend, onSendFile, onTakeover }: Props) => {
+/** Cómo está el chat, en una etiqueta: quién lo atiende y qué pasa al enviar. */
+function takeoverState(taken: boolean, botAnswers: boolean | null | undefined) {
+    const botOff = botAnswers === false
+    if (taken) {
+        return {
+            label: "Chat tomado",
+            tone: "bg-amber-100 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300",
+            hint: botOff
+                ? "Lo atienden ustedes. Si se prende el bot, no contestará aquí hasta que lo suelten."
+                : "El bot no contesta este chat hasta que lo suelten.",
+            action: botOff ? "Soltar el chat" : "Devolver al bot",
+        }
+    }
+    if (botOff) {
+        return {
+            label: "Bot apagado",
+            tone: "bg-slate-100 dark:bg-slate-400/15 text-slate-600 dark:text-slate-300",
+            hint: "El bot está apagado: nadie contesta solo. Enviar desde aquí no toma el chat.",
+            action: "Tomar el chat",
+        }
+    }
+    return {
+        label: "Bot activo",
+        tone: "bg-violet-100 dark:bg-violet-400/15 text-violet-700 dark:text-violet-300",
+        hint: "El bot contesta este chat. Enviar desde aquí lo toma.",
+        action: "Tomar el chat",
+    }
+}
+
+const ChatThread = ({ conversation, loading, sending, compact = false, onSend, onSendFile, onTakeover, botAnswers }: Props) => {
     const [draft, setDraft] = useState("")
+    /** El mensaje citado al que se acaba de saltar: se resalta un momento. */
+    const [flashIndex, setFlashIndex] = useState<number | null>(null)
     const [file, setFile] = useState<File | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const bottomRef = useRef<HTMLDivElement>(null)
+    /** El hilo con scroll: en la página hay dos hilos (escritorio y móvil, uno escondido), así que se busca dentro de éste. */
+    const threadRef = useRef<HTMLDivElement>(null)
 
     // El archivo elegido es de ESA conversación: al cambiar de chat se suelta (el borrador de texto ya se quedaba).
     useEffect(() => {
@@ -62,6 +101,27 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
     }, [conversation?.wa_id])
 
     const history = useMemo(() => conversation?.history ?? [], [conversation])
+
+    // Dónde está cada mensaje por su id de WhatsApp, para saltar al que citó la clienta.
+    const indexByWamid = useMemo(() => {
+        const map = new Map<string, number>()
+        history.forEach((msg, i) => {
+            if (msg.wamid) map.set(msg.wamid, i)
+            msg.wamids?.forEach((id) => map.set(id, i))
+        })
+        return map
+    }, [history])
+
+    useEffect(() => {
+        if (flashIndex === null) return
+        const timer = setTimeout(() => setFlashIndex(null), 1600)
+        return () => clearTimeout(timer)
+    }, [flashIndex])
+
+    const jumpTo = useCallback((index: number) => {
+        threadRef.current?.querySelector(`[data-wa-msg="${index}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" })
+        setFlashIndex(index)
+    }, [])
 
     const scrollToBottom = useCallback(() => {
         bottomRef.current?.scrollIntoView({ block: "end" })
@@ -115,6 +175,8 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
     const name =
         conversation?.name || conversation?.wa_id
 
+    const state = takeoverState(!!conversation?.human_took_over, botAnswers)
+
     return (
         <div className="flex h-full min-h-0 flex-col rounded-xl border border-border bg-card">
             <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
@@ -125,28 +187,22 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                     </div>
                 )}
                 <div className="flex items-center gap-2">
-                    <span
-                        className={cn(
-                            "rounded-full px-2.5 py-1 text-[11px] font-medium",
-                            conversation?.human_took_over
-                                ? "bg-amber-100 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300"
-                                : "bg-violet-100 dark:bg-violet-400/15 text-violet-700 dark:text-violet-300"
-                        )}
-                    >
-                        {conversation?.human_took_over ? "Atención manual" : "Bot activo"}
+                    <span title={state.hint} className={cn("rounded-full px-2.5 py-1 text-[11px] font-medium", state.tone)}>
+                        {state.label}
                     </span>
                     <button
                         type="button"
                         disabled={sending}
+                        title={state.hint}
                         onClick={() => onTakeover(!conversation?.human_took_over)}
                         className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-muted/40 disabled:opacity-50"
                     >
-                        {conversation?.human_took_over ? "Devolver al bot" : "Tomar el chat"}
+                        {state.action}
                     </button>
                 </div>
             </header>
 
-            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
+            <div ref={threadRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
                 {loading && !history.length ? (
                     <div className="flex justify-center py-10">
                         <Spinner />
@@ -156,16 +212,30 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                 ) : (
                     history.map((msg, i) => {
                         const mine = msg.role === "assistant"
+                        const quoted = msg.replyTo ? indexByWamid.get(msg.replyTo.wamid) : undefined
                         return (
-                            <div key={`${msg.at}-${i}`} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+                            <div key={`${msg.at}-${i}`} data-wa-msg={i} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                                 <div
                                     className={cn(
-                                        "max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm break-words",
+                                        "max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm break-words transition-shadow",
                                         mine
                                             ? "rounded-br-sm bg-violet-600 text-white"
-                                            : "rounded-bl-sm bg-muted text-foreground"
+                                            : "rounded-bl-sm bg-muted text-foreground",
+                                        flashIndex === i && "ring-2 ring-amber-400 ring-offset-2 ring-offset-card"
                                     )}
                                 >
+                                    {msg.template && (
+                                        <span className="mb-1 flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-violet-200">
+                                            <MegaphoneIcon className="size-3" />
+                                            Plantilla · <span className="normal-case tracking-normal">{msg.template.name}</span>
+                                        </span>
+                                    )}
+                                    {msg.replyTo && (
+                                        <ReplyQuote
+                                            quote={msg.replyTo}
+                                            onJump={quoted !== undefined && msg.replyTo.at ? () => jumpTo(quoted) : undefined}
+                                        />
+                                    )}
                                     {msg.media && (
                                         <div className={cn(msg.content && "mb-2")}>
                                             <MediaBubble media={msg.media} mine={mine} onLoaded={scrollToBottom} />

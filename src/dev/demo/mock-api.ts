@@ -759,6 +759,13 @@ const waHistory = (name: string) => [
     { role: 'user', content: 'Perfecto. ¿Le pueden poner la dirección del salón?', at: iso(14) },
     { role: 'assistant', content: 'Claro, ya se lo pasé al diseñador como nota del pedido.', at: iso(13) },
     { role: 'user', content: '¿Ya quedó mi invitación?', at: iso(12) },
+    /* La cita de WhatsApp: le mandamos dos opciones y contesta citando una; y responde a una plantilla masiva */
+    { role: 'assistant', manual: true, content: 'Opción 1: Oro botánico', at: iso(11), wamid: 'wamid.demo-op1', media: { kind: 'image', url: '/admin/media/opcion-1.jpg', caption: 'Opción 1: Oro botánico' } },
+    { role: 'assistant', manual: true, content: 'Opción 2: Rosa cuarzo', at: iso(11), wamid: 'wamid.demo-op2', media: { kind: 'image', url: '/admin/media/opcion-2.jpg', caption: 'Opción 2: Rosa cuarzo' } },
+    { role: 'user', content: 'Me quedo con este', at: iso(9), wamid: 'wamid.demo-r1', replyTo: { wamid: 'wamid.demo-op1', role: 'assistant', manual: true, at: iso(11), kind: 'image', excerpt: 'Opción 1: Oro botánico' } },
+    { role: 'assistant', manual: true, content: `Hola ${name.split(' ')[0]}, le recuerdo que hoy a las 12:00 del día nos conectamos por Zoom para resolver sus dudas de la app. ¿Nos acompaña? David, Eyplease+`, at: iso(8), wamid: 'wamid.demo-zoom', template: { name: 'zoom_jueves_26_nov', language: 'es_MX', category: 'MARKETING' } },
+    { role: 'user', content: 'No podré, estoy en taller', at: iso(6), wamid: 'wamid.demo-r2', replyTo: { wamid: 'wamid.demo-zoom', role: 'assistant', manual: true, at: iso(8), template: 'zoom_jueves_26_nov', excerpt: `Hola ${name.split(' ')[0]}, le recuerdo que hoy a las 12:00 del día nos conectamos por Zoom para resolver sus dudas de la app. ¿Nos…` } },
+    { role: 'user', content: '¿Y eso cuándo es?', at: iso(5), wamid: 'wamid.demo-r3', replyTo: { wamid: 'wamid.de-octubre' } },
 ]
 const waTickets = [
     { id: 't-1', wa_id: '521550000003', client_name: 'Clienta de ejemplo C', client_role: 'Directora Senior', channel: 'whatsapp', problem: 'Subió comprobante y su pago sigue como vencido', severity: 'alta', status: 'abierto', created_at: iso(50), updated_at: iso(47) },
@@ -1562,7 +1569,9 @@ export const installMockApi = () => {
         }
         else if (path === '/reports/clients-status') response = respond(url.searchParams.get('country') === 'COL' ? colombiaClientsStatus : clientsStatus)
         else if (path === '/reports/summary') response = respond(reportSummary)
-        else if (path === '/whatsapp/stats') response = respond({ conversations: waConversations.length, manual: 1, bot: 3, open_tickets: 2, delivery_failures: 0 })
+        else if (path === '/whatsapp/stats') response = respond({ conversations: waConversations.length, manual: 1, bot: 3, open_tickets: 2, delivery_failures: 0, bot_answers: false })
+        // Los archivos del chat: imágenes de ejemplo
+        else if (/^\/whatsapp\/media\/[\w.-]+$/.test(path)) response = await realFetch(path.includes('opcion-2') ? demoCumplePieceImg : demoPieceImg)
         else if (path === '/whatsapp/conversations') {
             const group = url.searchParams.get('group'), mode = url.searchParams.get('mode'), term = (url.searchParams.get('search') ?? '').toLowerCase()
             response = respond(waPage(waConversations.filter(item =>

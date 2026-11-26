@@ -8,7 +8,7 @@ import { WaInboxGroup, WaInboxMode } from "@/interfaces/whatsapp"
 import ConversationList from "./components/ConversationList"
 import ChatThread from "./components/ChatThread"
 import ClientStrip from "./components/ClientStrip"
-import { useWaActions, useWaClientCard, useWaConversation, useWaConversations } from "./useWhatsApp"
+import { useWaActions, useWaClientCard, useWaConversation, useWaConversations, useWaStats } from "./useWhatsApp"
 import { isClientConversation } from "./whatsapp.utils"
 
 /** La pestaña elegida se recuerda en este navegador. */
@@ -66,6 +66,8 @@ const WhatsAppInboxPage = () => {
     const { response: conversation, loading: threadLoading } = useWaConversation(selectedWaId)
     const { response: clientCard, loading: cardLoading } = useWaClientCard(selectedWaId)
     const { sendText, sendFile, setTakeover, sending } = useWaActions(selectedWaId)
+    // Si el bot contesta solo: apagado, enviar no toma el chat y el chat lo dice.
+    const { response: stats } = useWaStats()
 
     const conversations = useMemo(() => list?.items ?? [], [list])
 
@@ -117,6 +119,7 @@ const WhatsAppInboxPage = () => {
         onSend: sendText,
         onSendFile: sendFile,
         onTakeover: setTakeover,
+        botAnswers: stats?.bot_answers,
     }
 
     return (

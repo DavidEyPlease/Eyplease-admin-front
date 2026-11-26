@@ -148,7 +148,7 @@ const ConversationList = ({
                                                 "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full",
                                                 conv.human_took_over ? "bg-amber-100 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300" : "bg-violet-100 dark:bg-violet-400/15 text-violet-700 dark:text-violet-300"
                                             )}
-                                            title={conv.human_took_over ? "Atención manual" : "Lo atiende el bot"}
+                                            title={conv.human_took_over ? "Chat tomado: lo atiende el equipo" : "Sin tomar"}
                                         >
                                             {conv.human_took_over ? <UserRoundIcon className="size-4" /> : <MessageCircleIcon className="size-4" />}
                                         </span>
