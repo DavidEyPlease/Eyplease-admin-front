@@ -20,6 +20,17 @@ function fileNameFrom(url: string): string | null {
     return name && /^[\w.-]+$/.test(name) ? name : null
 }
 
+/**
+ * De dónde se pide: lo que mandó o recibió el chat («/admin/media/<archivo>») o un apoyo visual de la biblioteca del bot
+ * («/visual/<id>»: lo que mandó el bot y la vista previa de la bienvenida de anuncio).
+ */
+function endpointFor(url: string): string | null {
+    const visual = /^\/visual\/([a-z0-9-]{1,64})$/.exec(url)
+    if (visual) return `/whatsapp/visuals/${visual[1]}`
+    const file = fileNameFrom(url)
+    return file ? `/whatsapp/media/${file}` : null
+}
+
 interface Props {
     media: WaMedia
     mine: boolean
@@ -32,8 +43,8 @@ const MediaBubble = ({ media, mine, onLoaded }: Props) => {
     const [failed, setFailed] = useState(false)
 
     useEffect(() => {
-        const file = fileNameFrom(media.url)
-        if (!file) {
+        const endpoint = endpointFor(media.url)
+        if (!endpoint) {
             setFailed(true)
             return
         }
@@ -41,7 +52,7 @@ const MediaBubble = ({ media, mine, onLoaded }: Props) => {
         let objectUrl: string | null = null
         let cancelled = false
 
-        HttpService.get<Blob>(`/whatsapp/media/${file}`, { responseType: "blob" })
+        HttpService.get<Blob>(endpoint, { responseType: "blob" })
             .then((blob) => {
                 if (cancelled) return
                 objectUrl = URL.createObjectURL(blob)

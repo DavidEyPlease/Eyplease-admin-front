@@ -1,11 +1,12 @@
-import { MessageCircleIcon, SearchIcon, UserRoundIcon } from "lucide-react"
+import { BotIcon, MessageCircleIcon, SearchIcon, UserRoundIcon } from "lucide-react"
 
 import { Input } from "@/uishadcn/ui/input"
 import Spinner from "@/components/common/Spinner"
 import { cn } from "@/lib/utils"
 import { WaConversationSummary, WaInboxGroup, WaInboxMode } from "@/interfaces/whatsapp"
 
-import { clockTime, isClientConversation, relativeTime } from "../whatsapp.utils"
+import DeliveryTicks from "./DeliveryTicks"
+import { clockTime, isClientConversation, relativeTime, timeLeftLabel } from "../whatsapp.utils"
 
 /**
  * Clientas y prospectos en pestañas aparte: con los anuncios del Buen Fin, de los
@@ -14,6 +15,8 @@ import { clockTime, isClientConversation, relativeTime } from "../whatsapp.utils
 const GROUPS: { key: WaInboxGroup; label: string; empty: string }[] = [
     { key: "clients", label: "Clientas", empty: "No hay chats de clientas." },
     { key: "prospects", label: "Prospectos", empty: "No hay chats de prospectos." },
+    /* Los de anuncio que no contestaron nuestro último mensaje (4 h o más), con la ventana abierta y sin seguimiento */
+    { key: "follow_up", label: "Por seguir", empty: "Nadie por seguir: los de anuncio ya contestaron o ya tienen su seguimiento." },
     { key: "all", label: "Todas", empty: "No hay conversaciones." },
 ]
 
@@ -34,6 +37,8 @@ interface Props {
     onModeChange: (mode: WaInboxMode) => void
     onSearchChange: (search: string) => void
     onSelect: (waId: string) => void
+    /** Cuántos van en «Por seguir» (de los contadores). */
+    followUpCount?: number
 }
 
 const ConversationList = ({
@@ -47,6 +52,7 @@ const ConversationList = ({
     onModeChange,
     onSearchChange,
     onSelect,
+    followUpCount,
 }: Props) => {
     const searching = search.trim() !== ""
 
@@ -74,12 +80,22 @@ const ConversationList = ({
                                     if (searching) onSearchChange("")
                                 }}
                                 className={cn(
-                                    "flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition",
+                                    "flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1.5 text-[13px] font-medium transition",
                                     active ? "text-white" : "text-muted-foreground hover:text-foreground"
                                 )}
                                 style={active ? { backgroundImage: "linear-gradient(135deg,#5B47E0,#6B5BE8)" } : undefined}
                             >
                                 {g.label}
+                                {g.key === "follow_up" && !!followUpCount && (
+                                    <span
+                                        className={cn(
+                                            "min-w-4 rounded-full px-1 text-[10px] leading-4",
+                                            active ? "bg-white/25 text-white" : "bg-amber-100 text-amber-800 dark:bg-amber-400/20 dark:text-amber-200"
+                                        )}
+                                    >
+                                        {followUpCount}
+                                    </span>
+                                )}
                             </button>
                         )
                     })}
@@ -131,9 +147,14 @@ const ConversationList = ({
                             // En la pestaña de prospectos no hace falta decir «Prospecto»; al mezclarlos, sí.
                             const tag = client
                                 ? conv.account
-                                : group === "prospects" && !searching
+                                : (group === "prospects" || group === "follow_up") && !searching
                                   ? conv.from_ad ? "Anuncio" : null
                                   : conv.from_ad ? "Prospecto · anuncio" : "Prospecto"
+                            // En «Por seguir»: cuánto le queda a su ventana de 24 h.
+                            const windowLeft = group === "follow_up" && conv.last_client_at
+                                ? Date.parse(conv.last_client_at) + 24 * 3_600_000 - Date.now()
+                                : null
+                            const ours = conv.last_role === "assistant"
                             return (
                                 <li key={conv.wa_id}>
                                     <button
@@ -166,9 +187,31 @@ const ConversationList = ({
                                                 <span className="truncate text-sm font-semibold text-foreground">{name}</span>
                                                 <span className="shrink-0 text-[11px] text-muted-foreground">{relativeTime(conv.last_at ?? conv.updated_at)}</span>
                                             </span>
-                                            <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                                                {conv.last_message || "Sin mensajes"}
+                                            <span className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
+                                                {/* Las palomitas de nuestro último mensaje; la respuesta automática de ella, en gris */}
+                                                {ours && (
+                                                    <DeliveryTicks tone="list" delivery={conv.last_delivery} hasWamid={!!conv.last_has_wamid} />
+                                                )}
+                                                {conv.last_auto_reply && (
+                                                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-muted px-1 text-[10px] font-medium" title="Su WhatsApp Business contestó solo: no espera respuesta">
+                                                        <BotIcon className="size-3" />
+                                                        Automática
+                                                    </span>
+                                                )}
+                                                <span className={cn("truncate", conv.last_auto_reply && "italic opacity-70")}>
+                                                    {conv.last_message || "Sin mensajes"}
+                                                </span>
                                             </span>
+                                            {windowLeft !== null && windowLeft > 0 && (
+                                                <span
+                                                    className={cn(
+                                                        "mt-1 block text-[10px] font-medium",
+                                                        windowLeft <= 3_600_000 ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground"
+                                                    )}
+                                                >
+                                                    Ventana: {timeLeftLabel(windowLeft)}
+                                                </span>
+                                            )}
                                             {tag && (
                                                 <span
                                                     className={cn(

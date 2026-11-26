@@ -20,6 +20,8 @@ export interface WaMedia {
     filename?: string
     /** Pie del archivo. */
     caption?: string
+    /** Si es un apoyo visual de la biblioteca del bot mandado desde el panel (la bienvenida): cuál. */
+    visual?: string
 }
 
 /**
@@ -54,8 +56,10 @@ export interface WaMessageTemplate {
  */
 export interface WaDelivery {
     status: "delivered" | "read" | "failed"
-    /** Cuándo lo avisó Meta. */
+    /** Cuándo lo avisó Meta. En «leído», la hora en que lo leyó. */
     at: string
+    /** Sólo en «leído»: cuándo se había entregado. */
+    deliveredAt?: string
     /** Sólo en fallas: el código de Meta (131047 = ventana de 24 h cerrada). */
     code?: number
     /** Sólo en fallas: el texto de Meta, en inglés. */
@@ -104,6 +108,32 @@ export interface WaMessage {
     template?: WaMessageTemplate
     /** Sólo en mensajes nuestros: si se entregó, se leyó o no llegó. */
     delivery?: WaDelivery
+    /** Sólo en mensajes de ella: la respuesta automática de su WhatsApp Business (no espera respuesta). */
+    autoReply?: boolean
+    /** Sólo en mensajes nuestros: la bienvenida de anuncio o su seguimiento, mandados con un clic. */
+    welcome?: boolean
+    followUp?: boolean
+}
+
+/** Una nota que el panel dejó en el chat sin mandársela a ella («Comprobante registrado — noviembre, en revisión»). */
+export interface WaPanelNote {
+    at: string
+    text: string
+    /** El archivo del chat al que se refiere (el comprobante). */
+    file?: string
+}
+
+/** Si van los botones de bienvenida y seguimiento de un chat de anuncio. */
+export interface WaAdFlowState {
+    from_ad: boolean
+    audience: "consultora" | "directora" | "colombia" | null
+    welcome_available: boolean
+    welcome_sent_at: string | null
+    follow_up_available: boolean
+    follow_up_sent_at: string | null
+    follow_up_reason: string | null
+    /** Horas desde nuestro último mensaje (null si el último es de ella). */
+    hours_since_ours: number | null
 }
 
 /** Lo que el bot guarda tras identificar a la clienta contra la API. */
@@ -146,6 +176,12 @@ export interface WaConversationSummary {
     last_client_at?: string | null
     /** Un mensaje nuestro no llegó en los últimos 7 días y ella no ha escrito desde entonces (el puntito rojo). */
     last_failure_at?: string | null
+    /** El último mensaje: de quién es, si tiene su id de WhatsApp y qué avisó Meta (las palomitas en la bandeja). */
+    last_role?: WaRole | null
+    last_has_wamid?: boolean | number
+    last_delivery?: WaDelivery | null
+    /** El último mensaje es la respuesta automática de su WhatsApp Business. */
+    last_auto_reply?: boolean
 }
 
 /** Detalle: incluye el hilo. */
@@ -155,6 +191,10 @@ export interface WaConversation extends WaConversationSummary {
     service_window?: WaServiceWindow
     /** Fallas recientes de mensajes que no están en el chat: van como aviso en el hilo, por su hora. */
     delivery_unmatched?: WaUnmatchedFailure[]
+    /** Notas del panel, en su hora en el hilo. */
+    panel_notes?: WaPanelNote[]
+    /** Bienvenida y seguimiento de anuncio. null/ausente: sin botones. */
+    ad_flow?: WaAdFlowState | null
     notas: unknown[] | null
     qualification: Record<string, unknown> | null
 }
@@ -224,6 +264,82 @@ export interface WaStats {
     delivery_failures: number
     /** Si el bot contesta solo. false = apagado: enviar no toma el chat. null/ausente = no se supo. */
     bot_answers?: boolean | null
+    /** Cuántos van en «Por seguir». */
+    follow_up_due?: number
+}
+
+/** Una respuesta rápida del cuadro de texto, ya con su saludo y su nombre (los textos viven en la API). */
+export interface WaQuickReply {
+    key: string
+    label: string
+    group: string
+    text: string
+}
+
+export interface WaQuickReplies {
+    trato: "usted" | "tu"
+    name: string | null
+    greeting: string
+    amount: { amount: number, currency?: string, label: string } | null
+    items: WaQuickReply[]
+}
+
+/** Un paso del flujo de anuncio (bienvenida o seguimiento): si se puede mandar y qué se mandaría. */
+export interface WaAdFlowStep {
+    available: boolean
+    reason: string | null
+    sent_at: string | null
+    visual: { id: string, kind: "image" | "video", url: string } | null
+    caption: string
+    text: string
+    variant?: string | null
+    hours_since_ours?: number | null
+    after_hours?: number
+}
+
+export interface WaAdFlow {
+    from_ad: boolean
+    audience: "consultora" | "directora" | "colombia" | null
+    country: "mx" | "co"
+    trato: "usted" | "tu"
+    ad_headline: string | null
+    welcome: WaAdFlowStep
+    follow_up: WaAdFlowStep
+}
+
+export type WaAdFlowStepKey = "welcome" | "follow_up"
+
+/** Un mes que se puede escoger al registrar el comprobante. */
+export interface WaPaymentOption {
+    period: string
+    label: string
+    amount: number
+    status: string
+    has_receipt: boolean
+    receipt_uploaded_at: string | null
+}
+
+/** Lo que propone el formulario «Registrar pago». */
+export interface WaPaymentProposal {
+    user_id: string
+    account: string
+    name: string
+    plan: string | null
+    currency: string
+    proposed_period: string | null
+    proposed_amount: number | null
+    warning: string | null
+    options: WaPaymentOption[]
+}
+
+export interface WaPaymentRegister {
+    /** El archivo del chat (el nombre en /admin/media/). */
+    file: string
+    period: string
+    amount: number
+    /** En UTC. */
+    paid_at: string
+    reference_number?: string
 }
 
 /** Lo que se manda al elegir una plantilla en el chat (el bot la guarda con el texto que vio la clienta). */
@@ -250,4 +366,4 @@ export interface WaTemplate {
 export type WaInboxMode = 'all' | 'bot' | 'manual'
 
 /** Pestaña de la bandeja: clientas y prospectos van aparte para que los anuncios no tapen a las clientas. */
-export type WaInboxGroup = 'clients' | 'prospects' | 'all'
+export type WaInboxGroup = 'clients' | 'prospects' | 'follow_up' | 'all'

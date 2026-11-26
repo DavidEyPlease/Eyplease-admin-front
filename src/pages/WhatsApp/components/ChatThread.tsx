@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { BotIcon, CheckCheckIcon, CircleAlertIcon, FileTextIcon, LockIcon, MegaphoneIcon, PaperclipIcon, SendIcon, UserRoundIcon, XIcon } from "lucide-react"
+import { BotIcon, CircleAlertIcon, CircleCheckIcon, FileTextIcon, HandHeartIcon, LockIcon, MegaphoneIcon, PaperclipIcon, ReceiptTextIcon, SendIcon, UserRoundIcon, XIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/uishadcn/ui/button"
@@ -8,11 +8,15 @@ import Spinner from "@/components/common/Spinner"
 import MediaBubble from "./MediaBubble"
 import ReplyQuote from "./ReplyQuote"
 import TemplatePicker from "./TemplatePicker"
+import DeliveryTicks from "./DeliveryTicks"
+import QuickReplies from "./QuickReplies"
+import RegisterPaymentDialog from "./RegisterPaymentDialog"
+import AdFlowDialog from "./AdFlowDialog"
 import { cn } from "@/lib/utils"
-import { WaConversation, WaDelivery, WaMessage, WaTemplateSend, WaUnmatchedFailure } from "@/interfaces/whatsapp"
+import { WaAdFlowStepKey, WaConversation, WaDelivery, WaMessage, WaPanelNote, WaPaymentRegister, WaTemplateSend, WaUnmatchedFailure } from "@/interfaces/whatsapp"
 
 import { useNow } from "../useWhatsApp"
-import { clockTime, WINDOW_CLOSED_CODE, windowState } from "../whatsapp.utils"
+import { clockTime, relativeTime, WINDOW_CLOSED_CODE, windowState } from "../whatsapp.utils"
 
 interface Props {
     conversation: WaConversation | undefined
@@ -32,6 +36,10 @@ interface Props {
     botAnswers?: boolean | null
     /** Mandar una plantilla aprobada (con la ventana de 24 h cerrada es lo único que sale). true si salió. */
     onSendTemplate?: (payload: WaTemplateSend) => Promise<boolean>
+    /** La bienvenida o el seguimiento de anuncio, con un clic (después de ver la vista previa). true si salió. */
+    onSendAdFlow?: (step: WaAdFlowStepKey, caption: string, text: string) => Promise<boolean>
+    /** Registrar el comprobante que mandó ella en este chat. true si quedó. */
+    onRegisterPayment?: (payload: WaPaymentRegister) => Promise<boolean>
 }
 
 /* Lo que WhatsApp acepta y su tope en MB (la API vuelve a revisarlo). Fuera quedan los que Meta rechaza
@@ -89,10 +97,23 @@ function takeoverState(taken: boolean, botAnswers: boolean | null | undefined) {
     }
 }
 
-/** Lo que va en el hilo: los mensajes y, en su hora, los avisos de mensajes que no llegaron y no quedaron en el chat. */
-type ThreadItem = { kind: "msg"; msg: WaMessage; index: number } | { kind: "note"; failure: WaUnmatchedFailure }
+/**
+ * Lo que va en el hilo: los mensajes y, en su hora, los avisos de mensajes que no llegaron y no quedaron en el chat y las
+ * notas del panel («Comprobante registrado — noviembre, en revisión»).
+ */
+type ThreadItem =
+    | { kind: "msg"; msg: WaMessage; index: number }
+    | { kind: "note"; failure: WaUnmatchedFailure }
+    | { kind: "panel"; note: WaPanelNote }
 
-const itemAt = (item: ThreadItem) => (item.kind === "msg" ? item.msg.at : item.failure.at) ?? ""
+const itemAt = (item: ThreadItem) => (item.kind === "msg" ? item.msg.at : item.kind === "note" ? item.failure.at : item.note.at) ?? ""
+
+/** "/admin/media/<archivo>" -> "<archivo>". */
+const mediaFile = (url: string | undefined) => url?.split("/").filter(Boolean).pop() ?? ""
+
+/** Lo que se puede registrar como comprobante: una foto o un PDF que mandó ella. */
+const isReceiptCandidate = (msg: WaMessage) =>
+    msg.role === "user" && !!msg.media && (msg.media.kind === "image" || (msg.media.kind === "document" && /\.pdf$/i.test(msg.media.url)))
 
 /** El color de la etiqueta de la ventana: abierta, su última hora (ámbar) o cerrada. */
 function windowTone(open: boolean, ending: boolean) {
@@ -114,7 +135,7 @@ function failureTitle(delivery: Pick<WaDelivery, "at" | "code" | "title" | "matc
 const AFTER_WINDOW_FAILURE =
     "Ese mensaje no le llegó porque la ventana de 24 h estaba cerrada. Mándale una plantilla aprobada; si contesta, la ventana se abre otra vez."
 
-const ChatThread = ({ conversation, loading, sending, compact = false, onSend, onSendFile, onTakeover, botAnswers, onSendTemplate }: Props) => {
+const ChatThread = ({ conversation, loading, sending, compact = false, onSend, onSendFile, onTakeover, botAnswers, onSendTemplate, onSendAdFlow, onRegisterPayment }: Props) => {
     const [draft, setDraft] = useState("")
     /** El mensaje citado al que se acaba de saltar: se resalta un momento. */
     const [flashIndex, setFlashIndex] = useState<number | null>(null)
@@ -124,6 +145,10 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
     // La cuenta regresiva de la ventana avanza sola (la conversación se refresca cada 15 s, pero el reloj no espera).
     const now = useNow(30_000)
     const fileInputRef = useRef<HTMLInputElement>(null)
+    const draftRef = useRef<HTMLTextAreaElement>(null)
+    /** El comprobante que se está registrando (abre el formulario) y el paso de anuncio que se va a mandar. */
+    const [receipt, setReceipt] = useState<WaMessage | null>(null)
+    const [adStep, setAdStep] = useState<WaAdFlowStepKey | null>(null)
     const bottomRef = useRef<HTMLDivElement>(null)
     /** El hilo con scroll: en la página hay dos hilos (escritorio y móvil, uno escondido), así que se busca dentro de éste. */
     const threadRef = useRef<HTMLDivElement>(null)
@@ -132,6 +157,8 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
     useEffect(() => {
         setFile(null)
         setPicker({ open: false })
+        setReceipt(null)
+        setAdStep(null)
     }, [conversation?.wa_id])
 
     const history = useMemo(() => conversation?.history ?? [], [conversation])
@@ -139,18 +166,39 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
     // Los avisos de fallas sueltas van en su lugar por hora, entre los mensajes.
     const timeline = useMemo(() => {
         const items: ThreadItem[] = history.map((msg, index) => ({ kind: "msg", msg, index }))
-        for (const failure of conversation?.delivery_unmatched ?? []) {
+        const extras: ThreadItem[] = [
+            ...(conversation?.delivery_unmatched ?? []).map((failure): ThreadItem => ({ kind: "note", failure })),
+            ...(conversation?.panel_notes ?? []).map((note): ThreadItem => ({ kind: "panel", note })),
+        ]
+        for (const extra of extras) {
             let pos = items.length
-            while (pos > 0 && itemAt(items[pos - 1]) > failure.at) pos--
-            items.splice(pos, 0, { kind: "note", failure })
+            while (pos > 0 && itemAt(items[pos - 1]) > itemAt(extra)) pos--
+            items.splice(pos, 0, extra)
         }
         return items
-    }, [history, conversation?.delivery_unmatched])
+    }, [history, conversation?.delivery_unmatched, conversation?.panel_notes])
+
+    /** Los comprobantes que ya se registraron desde aquí (por su archivo), para no ofrecer registrarlos otra vez. */
+    const registeredFiles = useMemo(
+        () => new Map((conversation?.panel_notes ?? []).filter((n) => n.file).map((n) => [n.file as string, n])),
+        [conversation?.panel_notes]
+    )
+    /** «Registrar pago» sólo en el chat de una clienta identificada. */
+    const canRegister = !!onRegisterPayment && !!conversation?.identity?.found
+
+    /** Una respuesta rápida al cuadro: si ya había algo escrito, se agrega abajo (nunca se borra lo escrito). */
+    const pickQuickReply = (text: string) => {
+        setDraft((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${text}` : text))
+        requestAnimationFrame(() => draftRef.current?.focus())
+    }
 
     const win = windowState(conversation?.service_window, now)
     /** Con la ventana cerrada no sale texto libre ni archivos: sólo una plantilla. */
     const locked = !!win && !win.open
     const openPicker = (context?: string) => setPicker({ open: true, context })
+    /** Llegó por un anuncio: los botones de bienvenida y seguimiento (con la ventana cerrada no sale nada libre). */
+    const adFlow = conversation?.ad_flow
+    const showAdStrip = !!onSendAdFlow && !!adFlow?.from_ad && !locked && (adFlow.welcome_available || adFlow.follow_up_available)
 
     // Dónde está cada mensaje por su id de WhatsApp, para saltar al que citó la clienta.
     const indexByWamid = useMemo(() => {
@@ -288,11 +336,27 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                                 </div>
                             )
                         }
+                        if (item.kind === "panel") {
+                            const n = item.note
+                            return (
+                                <div key={`panel-${n.at}`} className="flex justify-center">
+                                    <p className="flex max-w-[90%] items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-center text-xs text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-200">
+                                        <CircleCheckIcon className="size-3.5 shrink-0" />
+                                        <span>
+                                            <span className="font-semibold">{n.text}</span>
+                                            <span className="opacity-75"> · {clockTime(n.at)} · sólo lo ve el equipo</span>
+                                        </span>
+                                    </p>
+                                </div>
+                            )
+                        }
                         const { msg, index: i } = item
                         const mine = msg.role === "assistant"
                         const quoted = msg.replyTo ? indexByWamid.get(msg.replyTo.wamid) : undefined
                         const delivery = mine ? msg.delivery : undefined
                         const failed = delivery?.status === "failed"
+                        const auto = !mine && !!msg.autoReply
+                        const registered = msg.media ? registeredFiles.get(mediaFile(msg.media.url)) : undefined
                         return (
                             <div key={`${msg.at}-${i}`} data-wa-msg={i} className={cn("flex flex-col", mine ? "items-end" : "items-start")}>
                                 <div
@@ -300,12 +364,29 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                                         "max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm break-words transition-shadow",
                                         mine
                                             ? "rounded-br-sm bg-violet-600 text-white"
-                                            : "rounded-bl-sm bg-muted text-foreground",
+                                            : auto
+                                              ? "rounded-bl-sm border border-dashed border-border bg-muted/40 text-muted-foreground"
+                                              : "rounded-bl-sm bg-muted text-foreground",
                                         flashIndex === i
                                             ? "ring-2 ring-amber-400 ring-offset-2 ring-offset-card"
                                             : failed && "ring-2 ring-red-500 ring-offset-2 ring-offset-card"
                                     )}
                                 >
+                                    {auto && (
+                                        <span
+                                            title="Su WhatsApp Business contestó solo: no espera respuesta ni avisa al teléfono (sí abre la ventana de 24 h)."
+                                            className="mb-1 flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide"
+                                        >
+                                            <BotIcon className="size-3" />
+                                            Respuesta automática
+                                        </span>
+                                    )}
+                                    {(msg.welcome || msg.followUp) && (
+                                        <span className="mb-1 flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-violet-200">
+                                            <HandHeartIcon className="size-3" />
+                                            {msg.welcome ? "Bienvenida de anuncio" : "Seguimiento de anuncio"}
+                                        </span>
+                                    )}
                                     {msg.template && (
                                         <span className="mb-1 flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-violet-200">
                                             <MegaphoneIcon className="size-3" />
@@ -333,14 +414,30 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                                         {mine && (msg.manual ? <UserRoundIcon className="size-3" /> : <BotIcon className="size-3" />)}
                                         {clockTime(msg.at)}
                                         {failed && <CircleAlertIcon className="size-3.5 text-white" aria-label="No se entregó" />}
-                                        {delivery?.status === "delivered" && (
-                                            <span title={`Entregado · ${clockTime(delivery.at)}`}><CheckCheckIcon className="size-3.5" /></span>
-                                        )}
-                                        {delivery?.status === "read" && (
-                                            <span title={`Leído · ${clockTime(delivery.at)}`}><CheckCheckIcon className="size-3.5 text-sky-300" /></span>
-                                        )}
+                                        {mine && <DeliveryTicks delivery={delivery} hasWamid={!!(msg.wamid || msg.wamids?.length)} sentAt={msg.at} />}
                                     </span>
                                 </div>
+                                {canRegister && isReceiptCandidate(msg) && (
+                                    registered ? (
+                                        <span
+                                            title={`${registered.text} · ${clockTime(registered.at)}`}
+                                            className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
+                                        >
+                                            <CircleCheckIcon className="size-3.5" />
+                                            Pago registrado
+                                        </span>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => setReceipt(msg)}
+                                            disabled={sending}
+                                            className="mt-1 inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-foreground transition hover:bg-muted disabled:opacity-50"
+                                        >
+                                            <ReceiptTextIcon className="size-3.5 text-violet-600 dark:text-violet-300" />
+                                            Registrar pago
+                                        </button>
+                                    )
+                                )}
                                 {failed && delivery && (
                                     <div
                                         title={failureTitle(delivery)}
@@ -384,6 +481,33 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                 </div>
             ) : (
             <form onSubmit={handleSubmit} className="border-t border-border p-3">
+                {showAdStrip && adFlow && (
+                    /* Llegó por un anuncio: la bienvenida o su único seguimiento, con un clic (se ve antes de mandarlo). */
+                    <div className="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-violet-200 bg-violet-50/70 px-3 py-2 text-xs text-violet-900 dark:border-violet-400/30 dark:bg-violet-400/10 dark:text-violet-100">
+                        <MegaphoneIcon className="size-4 shrink-0" />
+                        {/* En el teléfono el aviso va arriba y los botones abajo: lado a lado no cabían */}
+                        <span className="min-w-0 flex-1 max-sm:basis-[calc(100%-1.5rem)]">
+                            {adFlow.welcome_available
+                                ? "Llegó por un anuncio y todavía no tiene su bienvenida."
+                                : `Llegó por un anuncio y no contestó${adFlow.hours_since_ours != null ? ` (le escribimos hace ${adFlow.hours_since_ours < 1 ? "menos de 1 h" : `${Math.round(adFlow.hours_since_ours)} h`})` : ""}.`}
+                            {adFlow.welcome_sent_at && !adFlow.welcome_available && (
+                                <span className="opacity-75"> Bienvenida {relativeTime(adFlow.welcome_sent_at)}.</span>
+                            )}
+                        </span>
+                        {adFlow.welcome_available && (
+                            <Button type="button" size="sm" variant="outline" onClick={() => setAdStep("welcome")} disabled={sending} className="h-7 bg-card">
+                                <HandHeartIcon className="size-3.5" />
+                                Mandar bienvenida
+                            </Button>
+                        )}
+                        {adFlow.follow_up_available && (
+                            <Button type="button" size="sm" variant="outline" onClick={() => setAdStep("follow_up")} disabled={sending} className="h-7 bg-card">
+                                <MegaphoneIcon className="size-3.5" />
+                                Mandar seguimiento
+                            </Button>
+                        )}
+                    </div>
+                )}
                 {file && (
                     <div className="mb-2 flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs">
                         <FileTextIcon className="size-4 shrink-0 text-muted-foreground" />
@@ -401,6 +525,7 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                     </div>
                 )}
                 <div className="flex items-end gap-2">
+                    <QuickReplies waId={conversation?.wa_id ?? null} disabled={sending} onPick={pickQuickReply} />
                     {onSendFile && (
                         <>
                             <input
@@ -427,6 +552,7 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                         </>
                     )}
                     <Textarea
+                        ref={draftRef}
                         value={draft}
                         onChange={(e) => setDraft(e.target.value)}
                         onKeyDown={(e) => {
@@ -451,6 +577,26 @@ const ChatThread = ({ conversation, loading, sending, compact = false, onSend, o
                     </Button>
                 </div>
             </form>
+            )}
+
+            {onRegisterPayment && (
+                <RegisterPaymentDialog
+                    waId={conversation?.wa_id ?? null}
+                    message={receipt}
+                    onClose={() => setReceipt(null)}
+                    sending={sending}
+                    onSubmit={onRegisterPayment}
+                />
+            )}
+
+            {onSendAdFlow && (
+                <AdFlowDialog
+                    waId={conversation?.wa_id ?? null}
+                    step={adStep}
+                    onClose={() => setAdStep(null)}
+                    sending={sending}
+                    onSend={onSendAdFlow}
+                />
             )}
 
             {onSendTemplate && (

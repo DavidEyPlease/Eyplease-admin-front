@@ -757,6 +757,15 @@ const waConversations = [
    rojo en la bandeja); a E le quedan 35 min (ámbar); A escribió hace 5 min (abierta) */
 Object.assign(waConversations[5], { last_message: 'Tú: Buenas tardes. Ya quedó validado su pago de noviembre. ¡Gracias!', last_client_at: iso(60 * 50), last_failure_at: iso(46) })
 Object.assign(waConversations[8], { last_message: 'Tú: Con gusto, aquí seguimos para lo que necesite.', last_client_at: iso(60 * 23 + 25) })
+/* Tanda 3: palomitas en la bandeja, una respuesta automática y los de anuncio «Por seguir» */
+Object.assign(waConversations[5], { last_role: 'assistant', last_has_wamid: true, last_delivery: { status: 'failed', at: iso(46), code: 131047 } })
+Object.assign(waConversations[8], { last_role: 'assistant', last_has_wamid: true, last_delivery: { status: 'delivered', at: iso(179) } })
+Object.assign(waConversations[0], { last_role: 'assistant', last_has_wamid: true, last_delivery: { status: 'read', at: iso(2), deliveredAt: iso(3) } })
+Object.assign(waConversations[3], { last_role: 'assistant', last_has_wamid: true, last_delivery: null })
+Object.assign(waConversations[1], { last_message: 'Hola, soy consultora y quiero ver cómo funciona Eyplease+', last_role: 'user' })
+Object.assign(waConversations[6], { last_message: 'Tú: Lo pruebas un mes gratis, sin tarjeta: no tienes que estar segura para probarlo. ¿Te mando la liga para empezar?', last_at: iso(60 * 5 + 10), last_client_at: iso(60 * 5 + 20), last_role: 'assistant', last_has_wamid: true, last_delivery: { status: 'read', at: iso(60 * 5), deliveredAt: iso(60 * 5 + 9) }, follow_up: true })
+Object.assign(waConversations[7], { last_message: 'Bot: Hola, soy del equipo de Eyplease+.', last_at: iso(60 * 6), last_client_at: iso(60 * 22 + 30), last_role: 'assistant', last_has_wamid: true, last_delivery: { status: 'delivered', at: iso(60 * 6 - 1) }, follow_up: true })
+waConversations.splice(4, 0, Object.assign(waConversation(8, 'Clienta de ejemplo H', '¡Hola! Gracias por comunicarte con Clienta H. Déjame saber en qué puedo ayudarte y te responderé lo antes posible.', 15, false, true), { last_role: 'user', last_auto_reply: true }))
 const waFirst = (name: string) => name.split(' ')[0]
 const waWindow = (history: Array<{ role: string, at: string }>) => {
     const last = [...history].reverse().find(turn => turn.role === 'user')?.at ?? null
@@ -777,6 +786,74 @@ const waHistoryEnding = (name: string) => [
     { role: 'user', content: 'Gracias, quedó hermoso', at: iso(60 * 23 + 25) },
     { role: 'assistant', manual: true, content: 'Con gusto, aquí seguimos para lo que necesite.', at: iso(180), wamid: 'wamid.demo-e2', delivery: { status: 'delivered', at: iso(179) } },
 ]
+/* Clienta C manda su comprobante (Registrar pago) y una vez ya registrado (la nota del panel) */
+const waReceiptTurns = [
+    { role: 'user', content: '', at: iso(60 * 50 - 1), wamid: 'wamid.demo-c-rec', media: { kind: 'image', url: '/admin/media/comprobante-c.jpg' } },
+]
+const waPanelNotesC = [{ at: iso(60 * 48), text: 'Comprobante registrado — octubre, en revisión', file: 'comprobante-octubre.jpg' }]
+const waReceiptRegistered = [
+    { role: 'user', content: 'Le mando el de octubre', at: iso(60 * 49 - 10), wamid: 'wamid.demo-c-oct', media: { kind: 'image', url: '/admin/media/comprobante-octubre.jpg' } },
+]
+/* Clienta H: su WhatsApp Business contestó solo a la plantilla */
+const waHistoryAuto = (name: string) => [
+    { role: 'assistant', manual: true, content: `Hola ${waFirst(name)}, le recuerdo que hoy a las 12:00 nos conectamos por Zoom para resolver sus dudas de la app.`, at: iso(17), wamid: 'wamid.demo-h1', template: { name: 'zoom_jueves_26_nov', language: 'es_MX', category: 'MARKETING' }, delivery: { status: 'delivered', at: iso(16) } },
+    { role: 'user', content: '¡Hola! Gracias por comunicarte con Clienta H. Déjame saber en qué puedo ayudarte y te responderé lo antes posible.', at: iso(15), wamid: 'wamid.demo-h2', autoReply: true },
+]
+/* Prospecto B: acaba de llegar del anuncio de consultoras (bienvenida por mandar) */
+const waHistoryAdNew = () => [
+    { role: 'user', content: 'Hola, soy consultora y quiero ver cómo funciona Eyplease+', at: iso(9), wamid: 'wamid.demo-b1' },
+]
+/* Prospecto E: ya tiene su bienvenida y no contestó en 5 h (Por seguir) */
+const waHistoryAdFollow = () => [
+    { role: 'user', content: 'Hola, soy consultora y quiero ver cómo funciona Eyplease+', at: iso(60 * 5 + 20), wamid: 'wamid.demo-e0' },
+    { role: 'assistant', manual: true, welcome: true, content: '¡Hola, buenas tardes! Qué gusto que nos escribas. Te saluda el equipo de Eyplease+.\nSé que vendes entre la casa, los niños y todo lo demás. Eyplease+ lee tus pedidos de Mary Kay y te dice qué ofrecer, a quién y cuánto ganas, con la imagen lista y tu logo, como esta.', at: iso(60 * 5 + 11), wamid: 'wamid.demo-e1', media: { kind: 'image', url: '/admin/media/bienvenida.jpg', caption: 'Bienvenida', visual: 'pieza-consultora-ejemplo' }, delivery: { status: 'read', at: iso(60 * 5 + 2), deliveredAt: iso(60 * 5 + 10) } },
+    { role: 'assistant', manual: true, welcome: true, content: 'Lo pruebas un mes gratis, sin tarjeta: no tienes que estar segura para probarlo. ¿Te mando la liga para empezar?', at: iso(60 * 5 + 10), wamid: 'wamid.demo-e2', delivery: { status: 'read', at: iso(60 * 5), deliveredAt: iso(60 * 5 + 9) } },
+]
+const waAdState = (welcome: boolean, followUp: boolean, hours: number | null) => ({
+    from_ad: true, audience: 'consultora', welcome_available: welcome, welcome_sent_at: welcome ? null : iso(60 * 5 + 11),
+    follow_up_available: followUp, follow_up_sent_at: null, follow_up_reason: followUp ? null : 'Todavía no le hemos escrito.', hours_since_ours: hours,
+})
+const waSaludo = () => { const h = new Date(now.getTime() - 6 * 3600_000).getUTCHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches' }
+const waQuickReplies = (name: string | null, tu: boolean, amount: { amount: number, label: string } | null) => {
+    const saludo = tu ? `¡Hola${name ? `, ${name}` : ''}! ${waSaludo()}.` : `${waSaludo()}${name ? `, Directora ${name}` : ''}.`
+    const t = (usted: string, tuText: string) => `${saludo}\n${tu ? tuText : usted}`
+    return {
+        trato: tu ? 'tu' : 'usted', name, greeting: saludo, amount,
+        items: [
+            { key: 'registro_consultora', group: 'Registro', label: 'Registro de consultora', text: t('Aquí se registra: https://eyplease.com.mx/consultoras/\n1. Toque «Crear mi cuenta gratis».\n2. En el plan le sale el Estándar con «Activar mi mes gratis».\n3. En el paso de Mary Kay basta su número de consultora.\nNo paga nada al registrarse. Cualquier duda, aquí estamos.', 'Aquí te registras: https://eyplease.com.mx/consultoras/\n1. Toca «Crear mi cuenta gratis».\n2. En el plan te sale el Estándar con «Activar mi mes gratis».\n3. En el paso de Mary Kay basta tu número de consultora.\nNo pagas nada al registrarte. Cualquier duda, aquí estamos.') },
+            { key: 'mes_gratis_directora', group: 'Registro', label: 'Mes gratis de Directora', text: t('Aquí empieza su mes gratis con su unidad, sin tarjeta y sin pagar nada: https://app.eyplease.com.mx/auth/sign-up?plan=elite&prueba=1\nSu mes es con todo (el Elite) y al terminarlo decide si se queda. Cualquier duda mientras lo llena, aquí estoy.', 'Aquí empiezas tu mes gratis con tu unidad, sin tarjeta y sin pagar nada: https://app.eyplease.com.mx/auth/sign-up?plan=elite&prueba=1') },
+            { key: 'registro_colombia', group: 'Registro', label: 'Registro de Colombia', text: t('Para registrarse desde Colombia use esta liga: https://app.eyplease.com.mx/auth/sign-up?pais=co', 'Para registrarte desde Colombia usa esta liga: https://app.eyplease.com.mx/auth/sign-up?pais=co') },
+            { key: 'precio_consultora', group: 'Registro', label: 'Precio de consultora', text: t('Su primer mes es gratis, sin tarjeta. Si se queda, son $99 al mes sus primeros 3 meses y después $139.\nLe diseñamos su logo sin costo y no hay contrato: lo cancela cuando quiera.\n¿Le mando la liga para empezar?', 'Tu primer mes es gratis, sin tarjeta. Si te quedas, son $99 al mes tus primeros 3 meses y después $139.\nTe diseñamos tu logo sin costo y no hay contrato: lo cancelas cuando quieras.\n¿Te mando la liga para empezar?') },
+            { key: 'app_ligas', group: 'App', label: 'Ligas de la app', text: t('Aquí descarga la app de Eyplease+:\niPhone: https://apps.apple.com/mx/app/eyplease/id6756317945\nAndroid: https://play.google.com/store/apps/details?id=com.eyplease\nEntre con su usuario y su contraseña de siempre.', 'Aquí descargas la app de Eyplease+:\niPhone: https://apps.apple.com/mx/app/eyplease/id6756317945\nAndroid: https://play.google.com/store/apps/details?id=com.eyplease') },
+            { key: 'app_vieja', group: 'App', label: 'La app vieja ya no funciona', text: t('Esa es la app anterior y ya no funciona. Bórrela e instale la nueva:\niPhone: https://apps.apple.com/mx/app/eyplease/id6756317945\nAndroid: https://play.google.com/store/apps/details?id=com.eyplease', 'Esa es la app anterior y ya no funciona. Bórrala e instala la nueva.') },
+            { key: 'guia', group: 'App', label: 'Guía paso a paso', text: t('Aquí está la guía paso a paso de la app: https://eyplease.com.mx/guia/\n¿Hay algo en especial que quiera hacer? Le digo dónde está.', 'Aquí está la guía paso a paso de la app: https://eyplease.com.mx/guia/consultoras/') },
+            { key: 'sesion_grabada', group: 'App', label: 'Sesión grabada', text: t('Aquí puede ver la sesión grabada, con sus capítulos y las preguntas frecuentes: https://eyplease.com.mx/guia/sesiones/', 'Aquí puedes ver la sesión grabada: https://eyplease.com.mx/guia/sesiones/') },
+            { key: 'transferencia', group: 'Pagos', label: 'Datos para transferencia', text: t(`Le comparto los datos para su pago por transferencia o depósito:\nBanco: Banamex\nTarjeta: 0000 0000 0000 0000 (de ejemplo)\nA nombre de: (de ejemplo)\n${amount ? `Monto: $${amount.amount} (${amount.label}).\n` : ''}Cuando lo haga, por favor mándenos su comprobante por aquí.`, 'Te comparto los datos para tu pago por transferencia o depósito.') },
+        ],
+    }
+}
+const waAdFlowPreview = (followUp: boolean) => ({
+    from_ad: true, audience: 'consultora', country: 'mx', trato: 'tu', ad_headline: 'Tu negocio Mary Kay, en minutos',
+    welcome: {
+        available: !followUp, reason: followUp ? 'Ya se le mandó la bienvenida.' : null, sent_at: followUp ? iso(60 * 5 + 11) : null,
+        visual: { id: 'pieza-consultora-ejemplo', kind: 'image', url: '/visual/pieza-consultora-ejemplo' },
+        caption: `¡Hola, ${waSaludo().toLowerCase()}! Qué gusto que nos escribas. Te saluda el equipo de Eyplease+.\nSé que vendes entre la casa, los niños y todo lo demás. Eyplease+ lee tus pedidos de Mary Kay y te dice qué ofrecer, a quién y cuánto ganas, con la imagen lista y tu logo, como esta.`,
+        text: 'Lo pruebas un mes gratis, sin tarjeta: no tienes que estar segura para probarlo. ¿Te mando la liga para empezar?',
+    },
+    follow_up: {
+        available: followUp, reason: followUp ? null : 'Todavía no le hemos escrito.', sent_at: null, variant: 'consultora_heard', visual: null, caption: '',
+        text: `¡Hola! ${waSaludo()}.\nSi te quedas después de tu mes gratis, son $99 al mes tus primeros 3 meses y te diseñamos tu logo sin costo. ¿Te mando la liga para empezar?`,
+        hours_since_ours: followUp ? 5.2 : null, after_hours: 4,
+    },
+})
+const waMonth = (back: number) => new Date(now.getFullYear(), now.getMonth() - back, 1).toLocaleDateString('es-MX', { month: 'long' })
+const waPaymentProposal = (name: string, account: string) => ({
+    user_id: 'demo-user', account, name, plan: 'Plan de ejemplo B', currency: 'MXN', proposed_period: period(0), proposed_amount: 349, warning: null,
+    options: [
+        { period: period(0), label: `${waMonth(0)} ${now.getFullYear()}`, amount: 349, status: 'overdue', has_receipt: false, receipt_uploaded_at: null },
+        { period: period(-1), label: `${waMonth(-1)} ${new Date(now.getFullYear(), now.getMonth() + 1, 1).getFullYear()}`, amount: 349, status: 'sin_cargo', has_receipt: false, receipt_uploaded_at: null },
+    ],
+})
 const waTemplates = [
     { name: 'seguimiento_cuenta_clienta', status: 'APPROVED', category: 'UTILITY', language: 'es_MX', body: 'Hola {{1}}, le saluda el asistente de David, de Eyplease+. Seguimos al pendiente de su cuenta: conteste este mensaje y la atendemos por aquí.', varCount: 1 },
     { name: 'liga_pago_tarjeta', status: 'APPROVED', category: 'UTILITY', language: 'es_MX', body: 'Hola {{1}}, le compartimos la liga para pagar {{2}} con tarjeta: {{3}}', varCount: 3 },
@@ -1600,13 +1677,16 @@ export const installMockApi = () => {
         }
         else if (path === '/reports/clients-status') response = respond(url.searchParams.get('country') === 'COL' ? colombiaClientsStatus : clientsStatus)
         else if (path === '/reports/summary') response = respond(reportSummary)
-        else if (path === '/whatsapp/stats') response = respond({ conversations: waConversations.length, manual: 1, bot: 3, open_tickets: 2, delivery_failures: 0, bot_answers: false })
+        else if (path === '/whatsapp/stats') response = respond({ conversations: waConversations.length, manual: 1, bot: 3, open_tickets: 2, delivery_failures: 0, bot_answers: false, follow_up_due: waConversations.filter(item => (item as { follow_up?: boolean }).follow_up).length })
+        // Los apoyos visuales del bot (la vista previa de la bienvenida): una pieza de ejemplo
+        else if (/^\/whatsapp\/visuals\/[a-z0-9-]+$/.test(path)) response = await realFetch(demoPieceImg)
         // Los archivos del chat: imágenes de ejemplo
         else if (/^\/whatsapp\/media\/[\w.-]+$/.test(path)) response = await realFetch(path.includes('opcion-2') ? demoCumplePieceImg : demoPieceImg)
         else if (path === '/whatsapp/conversations') {
             const group = url.searchParams.get('group'), mode = url.searchParams.get('mode'), term = (url.searchParams.get('search') ?? '').toLowerCase()
             response = respond(waPage(waConversations.filter(item =>
                 (group !== 'clients' || item.is_client) && (group !== 'prospects' || !item.is_client)
+                && (group !== 'follow_up' || (item as { follow_up?: boolean }).follow_up)
                 && (mode !== 'manual' || item.human_took_over) && (mode !== 'bot' || !item.human_took_over)
                 && (!term || `${item.display_name} ${item.wa_id} ${item.account ?? ''}`.toLowerCase().includes(term)))))
         }
@@ -1614,11 +1694,32 @@ export const installMockApi = () => {
             const found = waConversations.find(item => item.wa_id === path.split('/')[3])
             response = respond(found?.account ? { identified: true, last_client_message_at: found.account === 'EJ-003' ? iso(60 * 50) : found.account === 'EJ-005' ? iso(60 * 23 + 25) : iso(5), client: { id: found.network_person_id, account: found.account, name: found.name, email: 'clienta@ejemplo.com', active: true, photo: null, country_code: 'MX', rank: 'Directora', plan: 'Plan de ejemplo B', payments: { year: now.getFullYear(), status: found.account === 'EJ-003' ? 'retraso' : 'al_corriente', paid_periods: 8, overdue_periods: found.account === 'EJ-003' ? 1 : 0, in_review_periods: 0, pending_periods: 3, last_payment: { period: period(1), status: 'paid', amount: 990, paid_at: iso(60 * 24 * 18) } } } } : { identified: false, client: null, last_client_message_at: iso(260) })
         }
+        else if (/^\/whatsapp\/conversations\/\d+\/quick-replies$/.test(path)) {
+            const found = waConversations.find(item => item.wa_id === path.split('/')[3])
+            const tu = !!found?.from_ad && !found.is_client
+            response = respond(waQuickReplies(found?.is_client ? 'Ana' : null, tu, found?.is_client ? { amount: 349, label: waMonth(0) } : null))
+        }
+        else if (/^\/whatsapp\/conversations\/\d+\/ad-flow$/.test(path)) {
+            const found = waConversations.find(item => item.wa_id === path.split('/')[3])
+            response = respond(waAdFlowPreview(!!(found as { follow_up?: boolean } | undefined)?.follow_up))
+        }
+        else if (/^\/whatsapp\/conversations\/\d+\/payment-proposal$/.test(path)) {
+            const found = waConversations.find(item => item.wa_id === path.split('/')[3])
+            response = respond(waPaymentProposal(found?.name ?? 'Clienta', found?.account ?? 'EJ-000'))
+        }
         else if (/^\/whatsapp\/conversations\/\d+$/.test(path)) {
             const found = waConversations.find(item => item.wa_id === path.split('/')[3])
             const name = found?.display_name ?? 'Clienta'
-            const history = found?.account === 'EJ-003' ? waHistoryClosed(name) : found?.account === 'EJ-005' ? waHistoryEnding(name) : waHistory(name)
-            response = respond(found ? { ...found, history, service_window: waWindow(history), delivery_unmatched: found.account === 'EJ-003' ? waUnmatchedClosed : [], notas: [], qualification: null } : null, found ? 200 : 404)
+            const followUp = !!(found as { follow_up?: boolean } | undefined)?.follow_up
+            const closed = waHistoryClosed(name)
+            const history = found?.account === 'EJ-003' ? [closed[0], ...waReceiptTurns, closed[1], ...waReceiptRegistered, closed[2]]
+                : found?.account === 'EJ-005' ? waHistoryEnding(name)
+                : found?.account === 'EJ-008' ? waHistoryAuto(name)
+                : found?.wa_id === '521550000022' ? waHistoryAdNew()
+                : followUp ? waHistoryAdFollow()
+                : waHistory(name)
+            const adFlow = found?.wa_id === '521550000022' ? waAdState(true, false, null) : followUp ? waAdState(false, true, 5.2) : null
+            response = respond(found ? { ...found, history, service_window: waWindow(history), delivery_unmatched: found.account === 'EJ-003' ? waUnmatchedClosed : [], panel_notes: found.account === 'EJ-003' ? waPanelNotesC : [], ad_flow: adFlow, notas: [], qualification: null } : null, found ? 200 : 404)
         }
         else if (path === '/whatsapp/tickets') response = respond(waPage(waTickets))
         else if (path === '/whatsapp/templates') response = respond(waTemplates)

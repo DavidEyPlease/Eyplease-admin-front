@@ -11,11 +11,16 @@ import { toast } from "sonner"
 import useFetchQuery from "@/hooks/useFetchQuery"
 import useRequestQuery from "@/hooks/useRequestQuery"
 import {
+    WaAdFlow,
+    WaAdFlowStepKey,
     WaClientCardResponse,
     WaConversation,
     WaConversationSummary,
     WaInboxGroup,
     WaInboxMode,
+    WaPaymentProposal,
+    WaPaymentRegister,
+    WaQuickReplies,
     WaStats,
     WaTemplate,
     WaTemplateSend,
@@ -72,6 +77,9 @@ export const WA_KEYS = {
     tickets: (filters: object) => ["wa", "tickets", filters] as const,
     stats: ["wa", "stats"] as const,
     templates: ["wa", "templates"] as const,
+    quickReplies: (waId: string) => ["wa", "quick-replies", waId] as const,
+    adFlow: (waId: string) => ["wa", "ad-flow", waId] as const,
+    paymentProposal: (waId: string) => ["wa", "payment-proposal", waId] as const,
 }
 
 export function useWaStats() {
@@ -134,6 +142,36 @@ export function useWaTemplates(enabled = true) {
     })
 }
 
+/**
+ * Las respuestas rápidas del chat, con su saludo por la hora y su nombre ya puestos. Se piden al abrir el
+ * menú (el saludo cambia con la hora), no con cada chat.
+ */
+export function useWaQuickReplies(waId: string | null, enabled: boolean) {
+    return useFetchQuery<WaQuickReplies>(`/whatsapp/conversations/${waId}/quick-replies`, {
+        enabled: !!waId && enabled,
+        customQueryKey: WA_KEYS.quickReplies(waId ?? ""),
+        staleTime: 0,
+    })
+}
+
+/** La bienvenida y el seguimiento de un chat de anuncio: lo que se mandaría (se pide al abrir la vista previa). */
+export function useWaAdFlow(waId: string | null, enabled: boolean) {
+    return useFetchQuery<WaAdFlow>(`/whatsapp/conversations/${waId}/ad-flow`, {
+        enabled: !!waId && enabled,
+        customQueryKey: WA_KEYS.adFlow(waId ?? ""),
+        staleTime: 0,
+    })
+}
+
+/** Lo que propone «Registrar pago»: su cuenta, el mes más viejo que debe y su monto. */
+export function useWaPaymentProposal(waId: string | null, enabled: boolean) {
+    return useFetchQuery<WaPaymentProposal>(`/whatsapp/conversations/${waId}/payment-proposal`, {
+        enabled: !!waId && enabled,
+        customQueryKey: WA_KEYS.paymentProposal(waId ?? ""),
+        staleTime: 0,
+    })
+}
+
 /** Acciones que escriben: van al bot a traves de la API. */
 export function useWaActions(waId: string | null) {
     const queryClient = useQueryClient()
@@ -144,6 +182,7 @@ export function useWaActions(waId: string | null) {
         if (!waId) return
         queryClient.invalidateQueries({ queryKey: WA_KEYS.conversation(waId) })
         queryClient.invalidateQueries({ queryKey: ["wa", "conversations"] })
+        queryClient.invalidateQueries({ queryKey: WA_KEYS.stats })
     }, [queryClient, waId])
 
     /** Devuelve true solo si la acción llegó al bot: quien llama decide qué
@@ -196,7 +235,27 @@ export function useWaActions(waId: string | null) {
         [run, waId]
     )
 
-    return { sendText, sendFile, setTakeover, sendTemplate, sending: busy }
+    /** La bienvenida o el seguimiento de anuncio, con el pie y el texto como quedaron en la vista previa. */
+    const sendAdFlow = useCallback(
+        (step: WaAdFlowStepKey, caption: string, text: string) =>
+            run(`/whatsapp/conversations/${waId}/ad-flow`, { step, caption, text }),
+        [run, waId]
+    )
+
+    /** Registra el comprobante de ella: el mes queda «en revisión» y en el chat sale la nota. */
+    const registerPayment = useCallback(
+        async (payload: WaPaymentRegister): Promise<boolean> => {
+            const done = await run(`/whatsapp/conversations/${waId}/payments`, payload)
+            if (done && waId) {
+                queryClient.invalidateQueries({ queryKey: WA_KEYS.client(waId) })
+                queryClient.invalidateQueries({ queryKey: WA_KEYS.paymentProposal(waId) })
+            }
+            return done
+        },
+        [run, waId, queryClient]
+    )
+
+    return { sendText, sendFile, setTakeover, sendTemplate, sendAdFlow, registerPayment, sending: busy }
 }
 
 export function useWaTicketActions() {

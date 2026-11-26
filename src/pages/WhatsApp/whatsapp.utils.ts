@@ -1,6 +1,6 @@
 /** Utilidades de formato del modulo de WhatsApp. */
 
-import { WaConversationSummary, WaServiceWindow } from "@/interfaces/whatsapp"
+import { WaConversationSummary, WaDelivery, WaServiceWindow } from "@/interfaces/whatsapp"
 
 /**
  * Si el chat es de una clienta. Manda `is_client`, que calcula la API; el respaldo
@@ -115,6 +115,53 @@ export function templateVarCount(body: string, declared = 0): number {
     let max = declared
     for (const match of body.matchAll(/\{\{(\d+)\}\}/g)) max = Math.max(max, Number(match[1]))
     return max
+}
+
+/** «4:05 p. m.» si es de hoy; «25 nov, 4:05 p. m.» si no. */
+export function dayClock(iso: string | null | undefined): string {
+    if (!iso) return ""
+    const ts = Date.parse(iso)
+    if (Number.isNaN(ts)) return ""
+    const date = new Date(ts)
+    const today = new Date().toDateString() === date.toDateString()
+    const clock = clockTime(iso)
+    return today ? clock : `${date.toLocaleDateString("es-MX", { day: "numeric", month: "short" })}, ${clock}`
+}
+
+/** «Enviado», «Entregado» y «Leído» con las horas que se saben, para el globito. */
+export function deliveryLines(delivery: WaDelivery | null | undefined, sentAt?: string): string[] {
+    const lines: string[] = []
+    if (sentAt) lines.push(`Enviado · ${dayClock(sentAt)}`)
+    if (delivery?.status === "delivered") lines.push(`Entregado · ${dayClock(delivery.at)}`)
+    if (delivery?.status === "read") {
+        if (delivery.deliveredAt) lines.push(`Entregado · ${dayClock(delivery.deliveredAt)}`)
+        lines.push(`Leído · ${dayClock(delivery.at)}`)
+    }
+    return lines
+}
+
+/** Ciudad de México va en UTC-6 todo el año (sin horario de verano desde 2022), como el bot. */
+const CDMX_OFFSET_MS = -6 * 3_600_000
+
+/** La hora de CDMX de un momento, como la pide un <input type="datetime-local"> («2026-11-26T12:51»). */
+export function cdmxInputValue(iso: string | null | undefined): string {
+    const ts = iso ? Date.parse(iso) : Date.now()
+    const local = new Date((Number.isNaN(ts) ? Date.now() : ts) + CDMX_OFFSET_MS)
+    return local.toISOString().slice(0, 16)
+}
+
+/** Lo que se escribió en hora de CDMX («2026-11-26T12:51»), en UTC para guardarlo. null si no es una fecha. */
+export function cdmxInputToUtc(value: string): string | null {
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null
+    const ts = Date.parse(`${value}:00-06:00`)
+    return Number.isNaN(ts) ? null : new Date(ts).toISOString()
+}
+
+/** «$349» o «$64.900 COP». */
+export function moneyLabel(amount: number | null | undefined, currency = "MXN"): string {
+    if (amount === null || amount === undefined) return ""
+    if (currency === "COP") return `$${Math.round(amount).toLocaleString("es-CO")} COP`
+    return `$${amount.toLocaleString("es-MX", { minimumFractionDigits: amount % 1 ? 2 : 0, maximumFractionDigits: 2 })}`
 }
 
 /** El cuerpo con sus variables puestas; la que falte se queda como {{n}} (igual que el bot). */

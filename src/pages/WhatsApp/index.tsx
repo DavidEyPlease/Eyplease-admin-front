@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "react-router"
 import { ArrowLeftIcon } from "lucide-react"
 
@@ -17,7 +17,7 @@ const GROUP_KEY = "eyplease-admin:wa-group"
 function readGroup(): WaInboxGroup {
     try {
         const saved = localStorage.getItem(GROUP_KEY)
-        if (saved === "clients" || saved === "prospects" || saved === "all") return saved
+        if (saved === "clients" || saved === "prospects" || saved === "follow_up" || saved === "all") return saved
     } catch {
         // Sin acceso al almacenamiento (navegación privada): se abre en Clientas.
     }
@@ -65,20 +65,26 @@ const WhatsAppInboxPage = () => {
     const { response: list, loading: listLoading } = useWaConversations(mode, search, group)
     const { response: conversation, loading: threadLoading } = useWaConversation(selectedWaId)
     const { response: clientCard, loading: cardLoading } = useWaClientCard(selectedWaId)
-    const { sendText, sendFile, setTakeover, sendTemplate, sending } = useWaActions(selectedWaId)
+    const { sendText, sendFile, setTakeover, sendTemplate, sendAdFlow, registerPayment, sending } = useWaActions(selectedWaId)
     // Si el bot contesta solo: apagado, enviar no toma el chat y el chat lo dice.
     const { response: stats } = useWaStats()
 
     const conversations = useMemo(() => list?.items ?? [], [list])
 
     // Al cambiar de filtro, el chat abierto puede quedar fuera de la lista. El que llegó por un
-    // aviso se queda abierto: puede no venir en la página de la lista que está cargada.
+    // aviso se queda abierto: puede no venir en la página de la lista que está cargada. Sólo al
+    // cambiar de filtro: en «Por seguir», mandar el seguimiento la saca de la lista y el chat debe
+    // quedarse abierto para ver lo que salió.
+    const filterKey = `${group}|${mode}|${search}`
+    const lastFilterRef = useRef(filterKey)
     useEffect(() => {
-        if (!selectedWaId || selectedWaId === linkedWaId || !conversations.length) return
+        if (lastFilterRef.current === filterKey || listLoading || !conversations.length) return
+        lastFilterRef.current = filterKey
+        if (!selectedWaId || selectedWaId === linkedWaId) return
         if (!conversations.some((c) => c.wa_id === selectedWaId)) {
             setSelectedWaId(null)
         }
-    }, [conversations, selectedWaId, linkedWaId])
+    }, [conversations, filterKey, listLoading, selectedWaId, linkedWaId])
 
     // Un aviso puede abrir el chat de una prospecto estando en Clientas (o al revés): se pasa a su pestaña
     // una sola vez, al llegar; después la persona puede cambiar de pestaña con el chat abierto.
@@ -105,6 +111,7 @@ const WhatsAppInboxPage = () => {
         group,
         mode,
         search: searchInput,
+        followUpCount: stats?.follow_up_due,
         selectedWaId,
         onGroupChange: setGroup,
         onModeChange: setMode,
@@ -121,6 +128,8 @@ const WhatsAppInboxPage = () => {
         onTakeover: setTakeover,
         botAnswers: stats?.bot_answers,
         onSendTemplate: sendTemplate,
+        onSendAdFlow: sendAdFlow,
+        onRegisterPayment: registerPayment,
     }
 
     return (
