@@ -53,6 +53,8 @@ export const API_ROUTES = {
         /** Sólo clientas de otra empresa (Zermat): su grupo, tal como viene de su portal, y sus piezas terminadas */
         COMPANY_ROSTER: '/clients/{id}/company-roster',
         COMPANY_PIECES: '/clients/{id}/company-pieces',
+        /** Su acceso al portal de su empresa (Zermat: Mi Negocio), para el robot. La contraseña entra y no vuelve */
+        PORTAL_ACCESS: '/clients/{id}/portal-access',
     },
     PLANS: {
         LIST: '/plans',

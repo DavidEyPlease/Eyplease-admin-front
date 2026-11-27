@@ -24,6 +24,7 @@ import Hero from "./Hero";
 import Insights from "./Insights";
 import MonthPulse from "./MonthPulse";
 import PlanPicker from "./PlanPicker";
+import PortalAccess from "./PortalAccess";
 import useClientInsights from "./useClientInsights";
 import { countryOf } from "./utils";
 import "@/pages/Hoy/hoy.css";
@@ -120,6 +121,7 @@ const ClientProfile = () => {
             <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[360px_minmax(0,1fr)]">
                 <aside className="grid min-w-0 grid-cols-1 gap-4">
                     <AccountFacts ref={factsRef} client={client} editing={editing} onEditingChange={setEditing} />
+                    {companyHas(company, 'group_portal') && <PortalAccess clientId={client.id} company={company} />}
                     <LinkedAccounts clientId={client.id} />
                 </aside>
 

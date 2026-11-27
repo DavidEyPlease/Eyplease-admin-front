@@ -608,6 +608,8 @@ demoClients.push({
 
 /* Círculo Rosa de Colombia: consultoras INVENTADAS con sus 13 meses, del en curso al más viejo
    (S = llegó al 30%, . = no llegó, ? = en curso y aún no llega). La captura vive en memoria. */
+/* Acceso a Mi Negocio por clienta (sólo lo que contesta la API: nunca la contraseña) */
+const demoPortalAccess: Record<string, Record<string, unknown>> = {}
 const crCapturas: Record<string, number> = {}
 const crGente: Array<[string, string, string]> = [
     ['Consultora de ejemplo Uno', 'A2', '?SSSSSSSSSSSS'], ['Consultora de ejemplo Dos', 'A1', 'SSSSSSSSSSSSS'],
@@ -1605,6 +1607,17 @@ export const installMockApi = () => {
             response = form.get('person_code') === 'X'
                 ? new Response(JSON.stringify({ message: 'La persona ZM-X no está en su grupo: cárguela primero con su grupo.' }), { status: 422, headers: { 'Content-Type': 'application/json' } })
                 : respond({ uri: `zermat/demo/${form.get('section_key')}/${String((form.get('file') as File)?.name ?? 'pieza')}`, person: form.get('person_code') ? `ZM-${form.get('person_code')}` : 'ZM-00001', section: form.get('section_key'), date: form.get('date') })
+        }
+        /* Acceso a Mi Negocio (Zermat): en memoria. La contraseña NO se guarda ni en la demo: sólo «guardada el …» */
+        else if (/^\/clients\/c-\d+\/portal-access$/.test(path)) {
+            const id = path.split('/')[2]
+            const empty = { portal: 'mi_negocio', portal_name: 'Mi Negocio', portal_url: 'https://minegocio.wopzi.biz/', saved: false, username: null, saved_at: null, saved_by: null, login_rejected: false, last_run: null, summary: null, last_ok_at: null }
+            if (method === 'PUT') {
+                const body = JSON.parse(String(init?.body ?? '{}')) as { username?: string }
+                await wait(500)
+                demoPortalAccess[id] = { ...empty, saved: true, username: String(body.username ?? ''), saved_at: iso(0), saved_by: 'David' }
+            }
+            response = respond(demoPortalAccess[id] ?? empty)
         }
         else if (/^\/clients\/c-\d+\/clone-reel$/.test(path)) response = respond({ enabled: false, enabled_at: null, enabled_by_env: false, reels_this_month: 0, reels_total: 0 })
         else if (/^\/clients\/c-\d+\/accounts$/.test(path) && method === 'GET') {

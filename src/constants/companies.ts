@@ -19,8 +19,10 @@ export const DEFAULT_COMPANY: Company = 'mary_kay'
  * - `render`: «Generar lo suyo»: el motor arma sus piezas con las plantillas.
  * - `pink_circle`: Círculo Rosa (corazones, regalo), programa de Mary Kay.
  * - `manual`: «Su grupo y sus piezas»: su grupo se carga con un CSV y sus piezas se suben terminadas, a mano.
+ * - `group_portal`: «Acceso a <su portal>» (Zermat: Mi Negocio): usuario y contraseña del portal de SU empresa, con los
+ *   que el robot baja su grupo. No es el de InTouch (`portal`): va aparte y la contraseña nunca regresa al panel.
  */
-export type CompanyBlock = 'portal' | 'network_excel' | 'render' | 'pink_circle' | 'manual'
+export type CompanyBlock = 'portal' | 'network_excel' | 'render' | 'pink_circle' | 'manual' | 'group_portal'
 
 export interface CompanyOption {
     key: string
@@ -55,6 +57,8 @@ export interface CompanyInfo {
     ranks: CompanyOption[]
     /** Las secciones de piezas que se suben a mano (`section_key` de la API) */
     pieceSections: CompanyOption[]
+    /** El portal de su empresa del que el robot baja su grupo (bloque `group_portal`) */
+    groupPortal?: { name: string, url: string }
 }
 
 export const COMPANIES: CompanyInfo[] = [
@@ -65,7 +69,7 @@ export const COMPANIES: CompanyInfo[] = [
         countries: ['MEX', 'COL'],
         /* Rosa Mary Kay */
         color: { accent: '#E0559A', ink: '#B02D6E', inkDark: '#F38BBE' },
-        blocks: { portal: true, network_excel: true, render: true, pink_circle: true, manual: false },
+        blocks: { portal: true, network_excel: true, render: true, pink_circle: true, manual: false, group_portal: false },
         accountPrefix: '',
         ranks: [],
         pieceSections: [],
@@ -77,7 +81,8 @@ export const COMPANIES: CompanyInfo[] = [
         countries: ['MEX'],
         /* El ámbar de su logo */
         color: { accent: '#D98E35', ink: '#9E5E17', inkDark: '#F0B46A' },
-        blocks: { portal: false, network_excel: false, render: false, pink_circle: false, manual: true },
+        blocks: { portal: false, network_excel: false, render: false, pink_circle: false, manual: true, group_portal: true },
+        groupPortal: { name: 'Mi Negocio', url: 'https://minegocio.wopzi.biz/' },
         accountPrefix: 'ZM-',
         ranks: [
             { key: 'zermat_emprendedor', label: 'Emprendedor' },
