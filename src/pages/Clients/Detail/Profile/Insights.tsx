@@ -2,9 +2,11 @@ import { ReactNode } from "react";
 import { ActivityIcon, BriefcaseBusinessIcon, InfoIcon, SmartphoneIcon } from "lucide-react";
 
 import { Country } from "@/constants/countries";
-import { Company, companyHas } from "@/constants/companies";
+import { Company, companyHas, companyInfo, termsOf } from "@/constants/companies";
+import { moneyIn } from "@/constants/countries";
 import { periodLabel } from "@/utils/finance";
 import MiniBars from "./MiniBars";
+import { usePortalAccess } from "./usePortalAccess";
 import { ago, appDevices, ClientInsights } from "./useClientInsights";
 
 const Stat = ({ label, value, sub }: { label: string, value: ReactNode, sub?: ReactNode }) => (
@@ -25,6 +27,40 @@ const Section = ({ icon, title, sub, children }: { icon: ReactNode, title: strin
         <div className="mt-4 grid min-w-0 grid-cols-1 gap-5">{children}</div>
     </section>
 )
+
+/**
+ * Su negocio cuando su empresa no tiene reportes de InTouch (Zermat): lo que el robot baja de SU portal (personas,
+ * compraron este mes, activas, inactivas, nuevos y compra del grupo). Mientras no haya robot, sólo el tamaño de su grupo
+ * cargado a mano y «—» en lo demás: nada de puntos de unidad ni Reto de las 5, que son de Mary Kay.
+ */
+const GroupBusiness = ({ clientId, data, company }: { clientId: string, data: ClientInsights, company: Company }) => {
+    const terms = termsOf(company)
+    const portalName = companyInfo(company).groupPortal?.name ?? 'su portal'
+    const portal = usePortalAccess(clientId, companyHas(company, 'group_portal'))
+    const summary = portal.response?.summary ?? null
+    const count = (value: number | null | undefined) => typeof value === 'number' ? value.toLocaleString('es-MX') : '—'
+    const pending = `Llega con el robot de ${portalName}`
+    const lastOk = portal.response?.last_ok_at
+        ? new Date(portal.response.last_ok_at).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+        : null
+
+    return (
+        <Section
+            icon={<BriefcaseBusinessIcon className="size-4" />}
+            title="Su negocio"
+            sub={lastOk ? `Lo que bajó el robot de ${portalName} (${lastOk}).` : `${terms.yourGroup} cargado a mano. Lo demás llega cuando el robot entre a ${portalName}.`}
+        >
+            <div className="grid min-w-0 grid-cols-2 gap-2 md:grid-cols-3">
+                <Stat label={terms.yourGroup} value={count(summary?.people ?? data.indicators.unit_size)} sub={terms.members} />
+                <Stat label="Compraron este mes" value={count(summary?.active_month)} sub={summary ? '«Act. Mes» en su portal' : pending} />
+                <Stat label="Activas" value={count(summary?.active)} sub={summary ? 'compraron en los últimos meses' : pending} />
+                <Stat label="Inactivas" value={count(summary?.inactive)} sub={summary ? 'con meses sin compra' : pending} />
+                <Stat label="Nuevos del mes" value={count(summary?.new_month)} sub={summary ? 'altas de este mes' : pending} />
+                <Stat label="Compra del grupo" value={typeof summary?.group_purchase === 'number' ? moneyIn(summary.group_purchase, 'MXN') : '—'} sub={summary?.period ? `periodo ${summary.period}` : pending} />
+            </div>
+        </Section>
+    )
+}
 
 /** Los indicadores de su negocio: los mismos que ella ve en la pestaña Indicadores de su app. */
 const Business = ({ data, country, company }: { data: ClientInsights, country: Country, company: Company }) => {
@@ -199,7 +235,7 @@ const InsightsSkeleton = () => (
     </div>
 )
 
-const Insights = ({ data, loading, failed, country, company }: { data: ClientInsights | undefined, loading: boolean, failed: boolean, country: Country, company: Company }) => {
+const Insights = ({ clientId, data, loading, failed, country, company }: { clientId: string, data: ClientInsights | undefined, loading: boolean, failed: boolean, country: Country, company: Company }) => {
     if (loading && !data) return <InsightsSkeleton />
     if (!data) return (
         <section className="shell-glass rounded-3xl p-5 text-[13px] text-muted-foreground">
@@ -208,7 +244,9 @@ const Insights = ({ data, loading, failed, country, company }: { data: ClientIns
     )
     return (
         <div className="grid min-w-0 grid-cols-1 gap-4">
-            <Business data={data} country={country} company={company} />
+            {companyHas(company, 'unit_reports')
+                ? <Business data={data} country={country} company={company} />
+                : <GroupBusiness clientId={clientId} data={data} company={company} />}
             <Usage data={data} />
         </div>
     )

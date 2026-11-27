@@ -1,9 +1,9 @@
 import { ReactNode } from "react";
-import { ActivityIcon, FileChartColumnIcon, ImagesIcon, StarIcon, WalletIcon } from "lucide-react";
+import { ActivityIcon, FileChartColumnIcon, ImagesIcon, ShoppingBagIcon, StarIcon, UsersIcon, WalletIcon } from "lucide-react";
 
 import { API_ROUTES } from "@/constants/api";
 import { Country, moneyIn } from "@/constants/countries";
-import { companyHas, companyOf } from "@/constants/companies";
+import { companyHas, companyInfo, companyOf, termsOf } from "@/constants/companies";
 import useFetchQuery from "@/hooks/useFetchQuery";
 import { IClientListItem, IClientStats } from "@/interfaces/clients";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ import { ClientStatus } from "@/pages/Reports/useReports";
 import { periodLabel } from "@/utils/finance";
 import { queryKeys } from "@/utils/queryKeys";
 import useClientDebt from "../../List/useClientDebt";
+import { usePortalAccess } from "./usePortalAccess";
 import { ago, appDevices, ClientInsights } from "./useClientInsights";
 
 type Tone = 'ok' | 'warn' | 'bad' | 'plain'
@@ -70,6 +71,13 @@ const MonthPulse = ({ client, stats, country, pointsLoading, insights, insightsL
     /* Los reportes del mes los baja el robot del portal: a una clienta de otra empresa no se le bajan */
     const company = companyOf(client)
     const hasPortal = companyHas(company, 'portal')
+    /* Sin reportes de InTouch (Zermat): sus números salen de lo que el robot baja de SU portal */
+    const unitReports = companyHas(company, 'unit_reports')
+    const terms = termsOf(company)
+    const portalName = companyInfo(company).groupPortal?.name ?? 'su portal'
+    const portal = usePortalAccess(client.id, companyHas(company, 'group_portal'))
+    const summary = portal.response?.summary ?? null
+    const groupSize = summary?.people ?? insights?.indicators.unit_size
 
     /* La misma matriz y la misma llave que Reportes y el padrón: si ya se vio, sale del caché */
     const period = defaultPeriod()
@@ -101,14 +109,28 @@ const MonthPulse = ({ client, stats, country, pointsLoading, insights, insightsL
                         ? `${months === 1 ? '1 mes' : `${months} meses`}${debt!.days_overdue > 0 ? ` · ${debt!.days_overdue} días de atraso` : ''}`
                         : active ? 'No debe nada' : 'Dada de baja sin adeudo'}
             />
-            <Tile
+            {unitReports ? <Tile
                 icon={<StarIcon className="size-3.5" />}
                 label="Puntos del mes"
                 loading={pointsLoading}
                 value={points.toLocaleString(country === 'COL' ? 'es-CO' : 'es-MX')}
                 sub={`${previous.toLocaleString(country === 'COL' ? 'es-CO' : 'es-MX')} el mes pasado`}
-            />
-            {hasPortal ? <Tile
+            /> : <Tile
+                icon={<ShoppingBagIcon className="size-3.5" />}
+                label="Compra del grupo"
+                loading={portal.loading && !portal.response}
+                value={typeof summary?.group_purchase === 'number' ? moneyIn(summary.group_purchase, 'MXN') : '—'}
+                sub={typeof summary?.group_purchase === 'number' ? `${portalName}${summary.period ? ` · ${summary.period}` : ''}` : 'Llega con el robot'}
+            />}
+            {!unitReports ? <Tile
+                icon={<UsersIcon className="size-3.5" />}
+                label={terms.yourGroup}
+                loading={(portal.loading && !portal.response) || (insightsLoading && !insights)}
+                value={typeof groupSize === 'number' ? groupSize.toLocaleString('es-MX') : '—'}
+                sub={typeof summary?.active_month === 'number'
+                    ? `${summary.active_month} compraron este mes`
+                    : summary ? `${terms.members} en ${portalName}` : `${terms.members} · a mano`}
+            /> : hasPortal ? <Tile
                 icon={<FileChartColumnIcon className="size-3.5" />}
                 label="Reportes del mes"
                 loading={matrix.loading && !matrix.response}

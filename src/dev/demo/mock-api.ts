@@ -608,8 +608,16 @@ demoClients.push({
 
 /* Círculo Rosa de Colombia: consultoras INVENTADAS con sus 13 meses, del en curso al más viejo
    (S = llegó al 30%, . = no llegó, ? = en curso y aún no llega). La captura vive en memoria. */
-/* Acceso a Mi Negocio por clienta (sólo lo que contesta la API: nunca la contraseña) */
-const demoPortalAccess: Record<string, Record<string, unknown>> = {}
+/* Acceso a Mi Negocio por clienta (sólo lo que contesta la API: nunca la contraseña). Con `&robot=1` en la liga de la
+   demo, la líder de Zermat ya trae una vuelta buena del robot con cifras INVENTADAS, para ver la ficha llena. */
+const demoPortalAccess: Record<string, Record<string, unknown>> = new URLSearchParams(window.location.search).get('robot') === '1' ? {
+    'c-11': {
+        portal: 'mi_negocio', portal_name: 'Mi Negocio', portal_url: 'https://minegocio.wopzi.biz/', saved: true, username: 'usuario-de-ejemplo',
+        saved_at: iso(60 * 20), saved_by: 'David', login_rejected: false, last_run: { at: iso(30), status: 'ok', message: null },
+        summary: { period: '11/2026', leader_rank: 'Rubí', people: 100, active_month: 12, active: 30, inactive: 58, new_month: 7, birthdays_month: 10, group_purchase: 40000 },
+        last_ok_at: iso(30),
+    },
+} : {}
 const crCapturas: Record<string, number> = {}
 const crGente: Array<[string, string, string]> = [
     ['Consultora de ejemplo Uno', 'A2', '?SSSSSSSSSSSS'], ['Consultora de ejemplo Dos', 'A1', 'SSSSSSSSSSSSS'],

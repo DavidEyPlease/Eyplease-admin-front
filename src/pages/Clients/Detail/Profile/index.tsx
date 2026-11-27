@@ -122,7 +122,7 @@ const ClientProfile = () => {
                 <aside className="grid min-w-0 grid-cols-1 gap-4">
                     <AccountFacts ref={factsRef} client={client} editing={editing} onEditingChange={setEditing} />
                     {companyHas(company, 'group_portal') && <PortalAccess clientId={client.id} company={company} />}
-                    <LinkedAccounts clientId={client.id} />
+                    {companyHas(company, 'linked_accounts') && <LinkedAccounts clientId={client.id} />}
                 </aside>
 
                 <div className="grid min-w-0 grid-cols-1 gap-3">
@@ -143,7 +143,7 @@ const ClientProfile = () => {
                         ))}
                     </nav>
 
-                    {tab === 'insights' && <Insights data={insights.response} loading={insights.loading} failed={!!insights.error} country={country} company={company} />}
+                    {tab === 'insights' && <Insights clientId={client.id} data={insights.response} loading={insights.loading} failed={!!insights.error} country={country} company={company} />}
                     {tab === 'pink' && isColombia && companyHas(company, 'pink_circle') && <PinkCircleColombia clientId={client.id} />}
                     {tab === 'group' && companyHas(company, 'manual') && <CompanyGroup clientId={client.id} company={company} />}
                     {tab === 'plan' && (

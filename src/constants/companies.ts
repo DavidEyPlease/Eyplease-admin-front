@@ -21,8 +21,21 @@ export const DEFAULT_COMPANY: Company = 'mary_kay'
  * - `manual`: «Su grupo y sus piezas»: su grupo se carga con un CSV y sus piezas se suben terminadas, a mano.
  * - `group_portal`: «Acceso a <su portal>» (Zermat: Mi Negocio): usuario y contraseña del portal de SU empresa, con los
  *   que el robot baja su grupo. No es el de InTouch (`portal`): va aparte y la contraseña nunca regresa al panel.
+ * - `unit_reports`: los números que salen de los reportes de InTouch: puntos del mes y de la unidad, «Reportes del mes»,
+ *   quién pidió según el reporte de ventas y el Reto de las 5. Sin él, la ficha enseña lo que baja el robot de su portal.
+ * - `linked_accounts`: «Sus cuentas»: la misma Directora con unidad en otro país (Mary Kay le da otro número allá).
  */
-export type CompanyBlock = 'portal' | 'network_excel' | 'render' | 'pink_circle' | 'manual' | 'group_portal'
+export type CompanyBlock = 'portal' | 'network_excel' | 'render' | 'pink_circle' | 'manual' | 'group_portal' | 'unit_reports' | 'linked_accounts'
+
+/** Cómo nombra cada empresa a su gente (el espejo de `Companies::TERMS` de la API) */
+export interface CompanyTerms {
+    /** «unidad» / «grupo» */
+    group: string
+    /** «Su unidad» / «Su grupo» */
+    yourGroup: string
+    /** «consultoras» / «personas» */
+    members: string
+}
 
 export interface CompanyOption {
     key: string
@@ -59,6 +72,7 @@ export interface CompanyInfo {
     pieceSections: CompanyOption[]
     /** El portal de su empresa del que el robot baja su grupo (bloque `group_portal`) */
     groupPortal?: { name: string, url: string }
+    terms: CompanyTerms
 }
 
 export const COMPANIES: CompanyInfo[] = [
@@ -69,7 +83,8 @@ export const COMPANIES: CompanyInfo[] = [
         countries: ['MEX', 'COL'],
         /* Rosa Mary Kay */
         color: { accent: '#E0559A', ink: '#B02D6E', inkDark: '#F38BBE' },
-        blocks: { portal: true, network_excel: true, render: true, pink_circle: true, manual: false, group_portal: false },
+        blocks: { portal: true, network_excel: true, render: true, pink_circle: true, manual: false, group_portal: false, unit_reports: true, linked_accounts: true },
+        terms: { group: 'unidad', yourGroup: 'Su unidad', members: 'consultoras' },
         accountPrefix: '',
         ranks: [],
         pieceSections: [],
@@ -81,7 +96,8 @@ export const COMPANIES: CompanyInfo[] = [
         countries: ['MEX'],
         /* El ámbar de su logo */
         color: { accent: '#D98E35', ink: '#9E5E17', inkDark: '#F0B46A' },
-        blocks: { portal: false, network_excel: false, render: false, pink_circle: false, manual: true, group_portal: true },
+        blocks: { portal: false, network_excel: false, render: false, pink_circle: false, manual: true, group_portal: true, unit_reports: false, linked_accounts: false },
+        terms: { group: 'grupo', yourGroup: 'Su grupo', members: 'personas' },
         groupPortal: { name: 'Mi Negocio', url: 'https://minegocio.wopzi.biz/' },
         accountPrefix: 'ZM-',
         ranks: [
@@ -120,6 +136,9 @@ export const countriesOf = (company: Company): Country[] => companyInfo(company)
 
 /** ¿Este bloque del panel aplica a esa empresa? */
 export const companyHas = (company: Company, block: CompanyBlock): boolean => companyInfo(company).blocks[block]
+
+/** Las palabras de la empresa para su gente («unidad» o «grupo»…) */
+export const termsOf = (company: Company): CompanyTerms => companyInfo(company).terms
 
 /** Lo de otra empresa se marca con su nombre; lo de Mary Kay no lleva etiqueta (no ensucia lo de siempre). */
 export const isDefaultCompany = (company: Company) => company === DEFAULT_COMPANY
