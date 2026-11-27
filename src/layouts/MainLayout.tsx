@@ -9,6 +9,7 @@ import { HeaderActionsProvider } from "@/providers/HeaderActionsProvider";
 import TopShell from "./TopShell";
 import { isNewShell } from "./TopShell/useNewShell";
 import useNewVersion from "@/hooks/useNewVersion";
+import { CompanyTheme } from "@/components/generics/CompanyPicker";
 
 const MainLayout = () => {
     const navigate = useNavigate();
@@ -54,6 +55,8 @@ const MainLayout = () => {
                 )}
 
                 <UploadToastProgress />
+                {/* El color de la empresa que se mira y su país, para los dos marcos */}
+                <CompanyTheme />
             </HeaderActionsProvider>
         </section>
     )

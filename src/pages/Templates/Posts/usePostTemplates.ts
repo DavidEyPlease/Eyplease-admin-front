@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useMemo, useRef } from "react"
 
 import { API_ROUTES } from "@/constants/api"
 import { BROWSER_EVENTS } from "@/constants/browserEvents"
@@ -7,6 +7,8 @@ import { ITemplate } from "@/interfaces/templates"
 import { BrowserEvent, subscribeEvent, unsubscribeEvent } from "@/utils/events"
 import { queryKeys } from "@/utils/queryKeys"
 import { TEMPLATE_GROUP_REPORTS } from "../page-utils"
+import { companyOf } from "@/constants/companies"
+import useCompanyStore from "@/store/company"
 
 /** Todas menos las de boletín (reportes y anual): ésas tienen su propia pantalla */
 const PARAMS = { not_template_group: TEMPLATE_GROUP_REPORTS }
@@ -44,7 +46,11 @@ const usePostTemplates = () => {
         return () => unsubscribeEvent(BROWSER_EVENTS.TEMPLATES_LIST_UPDATED, onUpdated)
     }, [])
 
-    return { templates: response ?? [], loading, failed: !!error, retry: fetchRetry }
+    /* Sólo las de la empresa que se mira (cada plantilla trae la suya): las de Zermat no se mezclan con las de Mary Kay */
+    const company = useCompanyStore(state => state.company)
+    const templates = useMemo(() => (response ?? []).filter(template => companyOf(template) === company), [response, company])
+
+    return { templates, loading, failed: !!error, retry: fetchRetry }
 }
 
 export default usePostTemplates

@@ -180,6 +180,27 @@ const colombiaOverview = {
 }
 const countryAttention = [{ country: 'MEX', attention: 4 }, { country: 'COL', attention: 1 }]
 
+/* Otra empresa (Zermat): una clienta en su mes de prueba, sin cobros todavía, sus secciones sin piezas y su carril de
+   cumpleaños. Lo de Mary Kay (robot, reportes, novedades) no existe para ella */
+const zermatOverview = {
+    ...overview,
+    company: 'zermat',
+    revenue: (() => {
+        const none = { paid_count: 0, overdue_count: 0, in_review_count: 0, pending_count: 0, total_count: 0, card_pending_count: 0, card_pending_total: 0 }
+        return { current: { ...revenue(0, 0, 0), ...none }, previous: { ...revenue(1, 0, 0), ...none } }
+    })(),
+    publishing: {
+        ...overview.publishing,
+        daily: [{ key: 'zermat_birthday', name: 'Cumpleaños · Zermat', scheduled_at: '20:05', ran_today: true, today_status: 'ok', days_covered: 1, days_expected: 1, days_missing: 0, covered_days: [now.getDate()], empty_days: [], failed_jobs: 0, failed_today: 0, last_run_at: iso(60) }],
+        monthly: { covered: 0, total: 4, missing: [{ key: 'zermat_welcome', name: 'Bienvenida', posts: 0, data_period: ymd().slice(0, 7) }, { key: 'zermat_birthdays', name: 'Cumpleañeros', posts: 0, data_period: ymd().slice(0, 7) }, { key: 'zermat_comeback', name: 'Te extrañamos', posts: 0, data_period: ymd().slice(0, 7) }, { key: 'zermat_rank_up', name: 'Ascensos', posts: 0, data_period: ymd().slice(0, 7) }] },
+    },
+    service_requests: { new: 0, in_review: 0, latest: [] },
+    corrections: { count: 0, latest: [] },
+    clients: { active: 1, inactive: 0, new_this_month: 1 },
+    whatsapp_tickets: { open: 0, items: [] },
+}
+const zermatAttention = [{ country: 'MEX', attention: 0 }, { country: 'COL', attention: 0 }]
+
 const notifications = {
     unread: { whatsapp: 6, service_requests: 3, corrections: 1, delivery_failures: 0, card_failures: 1, assistant_reports: 0, late_designs: 0 }, unread_total: 11,
     seen_at: { whatsapp: null, service_requests: null, corrections: null, delivery_failures: null, card_failures: null, assistant_reports: null, late_designs: null },
@@ -1116,11 +1137,24 @@ export const installMockApi = () => {
         const method = (init?.method ?? 'GET').toUpperCase()
         let known = true
         let response: Response
+        /* La empresa que se mira (menú de la cuenta); sin ella, Mary Kay */
+        const zm = url.searchParams.get('company') === 'zermat'
+        if (zm && ['/plan-gifts', '/plan-interests', '/director-prospects', '/referrals', '/sales/deals', '/growth/prospects', '/finance/payments', '/finance/card-issues', '/finance/month-close', '/finance/clients'].includes(path) && method === 'GET') {
+            response = respond(path === '/finance/month-close'
+                ? { ...monthClosePreview(), pause: [], spared: [] }
+                : path === '/finance/clients' ? { ...page([]), total_overdue: 0, total_pending: 0, total_in_review: 0 }
+                : path === '/growth/prospects'
+                ? { items: [], summary: { lista: 0, nueva: 0, fria: 0, calentando: 0 }, bot: { allowed: true, available: false }, days: 60, company: 'zermat', generated_at: iso(0) }
+                : path === '/finance/payments' ? { ...page([]), total_amount: 0, total_collected: 0 }
+                : path === '/finance/card-issues' ? []
+                : page([]))
+            return response
+        }
 
         if (path === '/me') { if (SLOW_SESSION) await wait(6000); response = respond(me) }
         else if (path === '/util-data') response = respond(utilData)
-        else if (path === '/overview') response = respond(url.searchParams.get('country') === 'COL' ? colombiaOverview : overview)
-        else if (path === '/overview/attention') response = respond(countryAttention)
+        else if (path === '/overview') response = respond(zm ? zermatOverview : url.searchParams.get('country') === 'COL' ? colombiaOverview : overview)
+        else if (path === '/overview/attention') response = respond(zm ? zermatAttention : countryAttention)
         // Aviso a clientas: el API sólo lo encola (el cuerpo queda en window.__demoLastNotice para revisarlo)
         else if (path === '/notifications/clients' && method === 'POST') {
             Object.assign(window, { __demoLastNotice: typeof init?.body === 'string' ? JSON.parse(init.body) : null })
@@ -1148,8 +1182,12 @@ export const installMockApi = () => {
         else if (path === '/copilot/conversations') response = respond({ items: Object.values(copilotThreads).sort((a, b) => b.last_message_at.localeCompare(a.last_message_at)).map(({ id, title, last_message_at, created_at }) => ({ id, title, last_message_at, created_at })), pagination_token: null, previous_pagination_token: null, per_page: 20, last_page: true })
         else if (/^\/copilot\/conversations\/[^/]+\/messages$/.test(path)) response = respond(copilotThreads[path.split('/')[3]]?.messages ?? [])
         else if (/^\/copilot\/conversations\/[^/]+$/.test(path) && method === 'DELETE') { delete copilotThreads[path.split('/')[3]]; response = respond(true) }
-        else if (path === '/finance/summary') response = respond(financeSummary(Number(url.searchParams.get('month')) || now.getMonth() + 1))
-        else if (path === '/finance/balance') response = respond(financeBalance())
+        else if (path === '/finance/summary') response = respond(zm
+            ? { ...financeSummary(Number(url.searchParams.get('month')) || now.getMonth() + 1), active_clients: 1, churn_rate: 0, company: 'zermat', plan_distribution: [{ plan: 'Plan Zermat', count: 1, revenue: 659 }], month_summary: { ...summaryMonth(Number(url.searchParams.get('month')) || now.getMonth() + 1), income: 0, overdue_total: 0, pending_total: 0, card_pending_total: 0, card_pending_count: 0, overdue_clients: 0, avg_ticket: 0, total_clients: 1 }, months: monthsSoFar.map(month => ({ ...summaryMonth(month), income: 0, overdue_total: 0, pending_total: 0, card_pending_total: 0, card_pending_count: 0, overdue_clients: 0, avg_ticket: 0, total_clients: 1 })) }
+            : financeSummary(Number(url.searchParams.get('month')) || now.getMonth() + 1))
+        else if (path === '/finance/balance') response = respond(zm
+            ? (() => { const b = financeBalance(); const months = b.months.map(item => ({ ...item, income: 0, expense: 0, balance: 0 })); return { ...b, company: 'zermat', expenses_shared: true, expenses_included: false, year_income: 0, year_expense: 0, year_balance: 0, months } })()
+            : { ...financeBalance(), company: 'mary_kay', expenses_shared: true, expenses_included: true })
         else if (path === '/finance/expenses') response = respond(method === 'GET' ? financeExpenses() : [])
         else if (path === '/promotions' && method === 'GET') response = respond([])
         /* Ojo: son DOS rutas con formas distintas. Ésta la usa «Gestionar» de Cobranza; `/config`, la pestaña Métodos de pago */
@@ -1230,6 +1268,7 @@ export const installMockApi = () => {
             await wait(300)
             response = respond([])
         }
+        else if (path === '/pulse' && zm) response = respond({ ...pulse, company: 'zermat', schedule: [{ time: '20:05', key: 'zermat_birthday', label: 'Cumpleaños de Zermat', hint: 'Las piezas de mañana', kind: 'publishing', sections: ['zermat_birthday'] }], pieces: [{ section_key: 'zermat_birthday', section_name: 'Cumpleaños · Zermat', live: false, posts: 1, clients: 1, last_at: iso(60), thumbs: [] }] })
         else if (path === '/pulse') response = respond(url.searchParams.get('country') === 'COL' ? { ...pulse, pieces: pulse.pieces.slice(0, 1).map(item => ({ ...item, posts: 1, clients: 1 })) } : pulse)
         else if (path === '/reports/download-runs' && method === 'GET') response = respond(TORRE_CAUSAS ? causasRuns : downloadRuns)
         /* Bajar ahora (México o Colombia): la corrida entra arriba de la lista, «en cola» */
@@ -1288,7 +1327,9 @@ export const installMockApi = () => {
             response = respond(post)
         }
         // Crecimiento: el embudo y a quién escribirle (datos de EJEMPLO)
-        else if (path === '/growth/funnel') response = respond(growthFunnel(url.searchParams.get('period') ?? 'semana'))
+        else if (path === '/growth/funnel') response = respond(zm
+            ? { ...growthFunnel(url.searchParams.get('period') ?? 'semana'), company: 'zermat', current: { registered: 0, uses: 0, wants: 0, pays: 0, lost: 0, monthly: 0, by_source: [] }, previous: { registered: 0, uses: 0, wants: 0, pays: 0, lost: 0, monthly: 0 } }
+            : growthFunnel(url.searchParams.get('period') ?? 'semana'))
         else if (path === '/growth/prospects') response = respond(growthProspects())
         // Pestaña «Web»: las visitas reales de octubre reconstruidas de los registros del servidor (sin datos de nadie)
         else if (path === '/growth/web') response = respond(growthWeb[(url.searchParams.get('period') ?? 'semana') as keyof typeof growthWeb] ?? growthWeb.semana)

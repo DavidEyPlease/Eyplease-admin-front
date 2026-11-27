@@ -8,11 +8,14 @@ import { API_ROUTES } from '@/constants/api'
 import { GrowthContact, GrowthFunnelResponse, GrowthPeriod, GrowthProspect, GrowthProspectsResponse, GrowthWebResponse } from '@/interfaces/growth'
 import { firstName } from '@/pages/Sales/sales.utils'
 import { queryKeys } from '@/utils/queryKeys'
+import useCompanyStore from '@/store/company'
 
 import { GROUPS, recentlyWritten } from './growth.utils'
 
+/** El embudo de la empresa que se mira (las altas de Zermat no se cuentan en el de Mary Kay). */
 export const useGrowthFunnel = (period: GrowthPeriod) => {
-    const queryParams = useMemo(() => ({ period }), [period])
+    const company = useCompanyStore(state => state.company)
+    const queryParams = useMemo(() => ({ period, company }), [period, company])
     return useFetchQuery<GrowthFunnelResponse>(API_ROUTES.GROWTH.FUNNEL, {
         queryParams,
         customQueryKey: queryKeys.list('growth/funnel', queryParams),
@@ -37,7 +40,9 @@ const GROUP_ORDER = Object.fromEntries(GROUPS.map((group, index) => [group.key, 
  * (o le escribiste hace más de 2 días sin respuesta) y luego lo más reciente.
  */
 export const useGrowthProspects = () => {
-    const queryParams = useMemo(() => ({ days: 60 }), [])
+    /* De la empresa que se mira; los contactos del WhatsApp sólo salen en Mary Kay (el bot no atiende a otra empresa) */
+    const company = useCompanyStore(state => state.company)
+    const queryParams = useMemo(() => ({ days: 60, company }), [company])
     const query = useFetchQuery<GrowthProspectsResponse>(API_ROUTES.GROWTH.PROSPECTS, {
         queryParams,
         customQueryKey: queryKeys.list('growth/prospects', queryParams),

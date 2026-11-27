@@ -10,6 +10,7 @@ import { queryKeys } from "@/utils/queryKeys"
 import { replaceRecordIdInPath } from "@/utils"
 import { PAYMENTS_ENTITY } from "./useFinancePayments"
 import useCountryStore from "@/store/country"
+import useCompanyStore from "@/store/company"
 
 const CLIENTS_ENTITY = "finance-clients"
 
@@ -141,6 +142,8 @@ export interface UseFinanceClientsPageParams {
 export const useFinanceClientsPage = ({ year, page, search = "", perPage = 15, billingType, overdueMonthsMin, overdueMonthsMax, minOverdue, paymentDay, collectionStatus = DEFAULT_COLLECTION_STATUS, inactive = false }: UseFinanceClientsPageParams) => {
     /* Sólo las del país que se mira arriba: cada país cobra en su moneda y los totales no se pueden mezclar */
     const country = useCountryStore(state => state.country)
+    /* Y de la empresa que se mira: lo que debe una de Zermat no entra en la cobranza de Mary Kay */
+    const company = useCompanyStore(state => state.company)
     const { response, loading, isRefetching, error, fetchRetry } = useFetchQuery<PaginatedClients>(
         API_ROUTES.FINANCE.CLIENTS,
         {
@@ -154,8 +157,9 @@ export const useFinanceClientsPage = ({ year, page, search = "", perPage = 15, b
                 collection_status: collectionStatus,
                 inactive: inactive ? 1 : undefined,
                 country,
+                company,
             },
-            customQueryKey: queryKeys.list(CLIENTS_ENTITY, { year, page, perPage, search, billingType, overdueMonthsMin, overdueMonthsMax, minOverdue, paymentDay, collectionStatus, inactive, country }),
+            customQueryKey: queryKeys.list(CLIENTS_ENTITY, { year, page, perPage, search, billingType, overdueMonthsMin, overdueMonthsMax, minOverdue, paymentDay, collectionStatus, inactive, country, company }),
         }
     )
 

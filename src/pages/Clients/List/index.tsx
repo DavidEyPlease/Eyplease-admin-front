@@ -25,7 +25,6 @@ import useCountryStore from "@/store/country"
 import { countryInfo } from "@/constants/countries"
 import useCompanyStore from "@/store/company"
 import { companyInfo, companyOf, isDefaultCompany } from "@/constants/companies"
-import CompanySwitch from "@/components/generics/CompanySwitch"
 
 const ClientsListPage = () => {
     const navigate = useNavigate()
@@ -78,7 +77,6 @@ const ClientsListPage = () => {
     return (
         <div className="grid grid-cols-[minmax(0,1fr)] pt-2 gap-y-4">
             <PageHead eyebrow={`Clientas · ${isDefaultCompany(company) ? '' : `${companyInfo(company).label} · `}${countryInfo(country).label}`} title={<>Todas las clientas · <em>una fila, todo su estado</em></>} sub="Plan, pago, reportes del mes, puntos y acceso sin salir de la lista. Entra a una para verla a fondo.">
-                <CompanySwitch />
                 <div className="inline-flex rounded-xl bg-foreground/5 p-[3px]">
                     {([['board', 'Estado'], ['table', 'Tabla de trabajo']] as const).map(([key, label]) => (
                         <button key={key} type="button" onClick={() => setView(key)} className={cn('h-8 cursor-pointer rounded-[9px] px-3.5 text-[12.5px] font-bold transition-colors', view === key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>{label}</button>
@@ -93,8 +91,6 @@ const ClientsListPage = () => {
             {view === 'table' && <>
             {!newShell && <ClientsMetrics />}
             <div className="flex items-center gap-x-2">
-                {/* Con el marco de siempre no hay encabezado: el selector de empresa va junto a los filtros */}
-                {!newShell && <CompanySwitch />}
                 <div className="flex-1">
                     <FiltersAndSearch
                         title="Filtros de clientes"

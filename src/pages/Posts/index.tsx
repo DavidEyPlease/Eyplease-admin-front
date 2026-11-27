@@ -13,7 +13,6 @@ import { useMonthPrep, useMonthPrepActions, useMonthPrepRefresh } from './useMon
 import { useClientCoverage, useDeliveries, useLaunchClosing, usePostPauses, usePostRenderRuns, usePostsCoverage, usePublishForClient, usePublishPosts } from './usePosts'
 import PageHead from "@/layouts/TopShell/PageHead"
 import { isNewShell } from "@/layouts/TopShell/useNewShell"
-import CompanySwitch from "@/components/generics/CompanySwitch"
 import { DEFAULT_COMPANY } from "@/constants/companies"
 import useCompanyStore from "@/store/company"
 import '@/pages/Hoy/hoy.css'
@@ -43,14 +42,13 @@ const PostsPage = () => {
     const [period, setPeriod] = useState(defaultPeriod)
     const [page, setPage] = useState(1)
     const [search, setSearch] = useState('')
-    /* «Qué falta» y «Por clienta» se miran por empresa (la API separa secciones y clientas); otra empresa es otra lista */
+    /* «Qué falta» y «Por clienta» son de la empresa que se mira (se elige en el menú de la cuenta); otra empresa es otra lista */
     const company = useCompanyStore(state => state.company)
     const [lastCompany, setLastCompany] = useState(company)
     if (lastCompany !== company) {
         setLastCompany(company)
         setPage(1)
     }
-    const companyTab = tab === 'control' || tab === 'coverage'
 
     const { coverage, loading, isRefetching } = usePostsCoverage(period, undefined, company)
     /* Entregas es el cierre de Mary Kay: sus formatos salen siempre de las secciones de Mary Kay (si es la que se mira, es la misma consulta) */
@@ -89,14 +87,11 @@ const PostsPage = () => {
     return (
         <div className="flex min-w-0 flex-col gap-4">
             {isNewShell() ? (
-                <PageHead eyebrow="Operación · Publicaciones" title={(HEAD[tab] ?? HEAD.control).title} sub={(HEAD[tab] ?? HEAD.control).sub}>
-                    {companyTab && <CompanySwitch />}
-                </PageHead>
+                <PageHead eyebrow="Operación · Publicaciones" title={(HEAD[tab] ?? HEAD.control).title} sub={(HEAD[tab] ?? HEAD.control).sub} />
             ) : (
                 <div className="flex items-center gap-2.5">
                     <span className="h-7 w-1.5 rounded-full bg-brand-gradient-v" />
                     <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Publicaciones</h1>
-                    {companyTab && <CompanySwitch className="ml-auto" />}
                 </div>
             )}
 

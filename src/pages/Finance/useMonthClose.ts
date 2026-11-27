@@ -3,6 +3,7 @@ import useFetchQuery from "@/hooks/useFetchQuery"
 import useRequestQuery from "@/hooks/useRequestQuery"
 import HttpService from "@/services/http"
 import { queryKeys } from "@/utils/queryKeys"
+import useCompanyStore from "@/store/company"
 
 /** Una clienta del cierre de mes (MonthCloseService en la API). */
 export interface MonthCloseRow {
@@ -39,8 +40,11 @@ const MONTH_CLOSE_KEY = queryKeys.generic("finance-month-close")
  * Métodos de pago (`month_close_enabled`), por eso al cambiarlo se refrescan las dos cosas.
  */
 export const useMonthClose = () => {
+    /* La vista previa es de la empresa que se mira; el cierre de verdad (el día 1) es de todas */
+    const company = useCompanyStore(state => state.company)
     const { response, loading } = useFetchQuery<MonthClosePreview>(API_ROUTES.FINANCE.MONTH_CLOSE, {
-        customQueryKey: MONTH_CLOSE_KEY,
+        queryParams: { company },
+        customQueryKey: queryKeys.generic("finance-month-close", { company }),
         staleTime: 60_000,
     })
     const { request, requestState } = useRequestQuery({

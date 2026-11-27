@@ -5,6 +5,7 @@ import { PaginationResponse } from "@/interfaces/common"
 import useFetchQuery from "@/hooks/useFetchQuery"
 import { PaymentMethod, PaymentRecord, PaymentSource, PaymentStatus } from "@/interfaces/finance"
 import { queryKeys } from "@/utils/queryKeys"
+import useCompanyStore from "@/store/company"
 
 export const PAYMENTS_ENTITY = "finance-payments"
 
@@ -73,11 +74,13 @@ export const useFinancePaymentsPage = ({
     search = "",
     perPage = 15,
 }: UseFinancePaymentsPageParams) => {
+    /* Los pagos de la empresa que se mira */
+    const company = useCompanyStore(state => state.company)
     const { response, loading, isRefetching, error, fetchRetry } = useFetchQuery<PaymentsPageResponse>(
         API_ROUTES.FINANCE.PAYMENTS.LIST,
         {
-            queryParams: { year, page, perPage, month, status, source, search },
-            customQueryKey: queryKeys.list(PAYMENTS_ENTITY, { year, page, perPage, month, status, source, search }),
+            queryParams: { year, page, perPage, month, status, source, search, company },
+            customQueryKey: queryKeys.list(PAYMENTS_ENTITY, { year, page, perPage, month, status, source, search, company }),
         }
     )
 

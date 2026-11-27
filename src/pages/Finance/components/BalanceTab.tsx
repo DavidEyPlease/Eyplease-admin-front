@@ -8,6 +8,8 @@ import { formatMoney, MONTH_LABELS } from "@/utils/finance"
 import { useFinanceBalance } from "../useFinanceBalance"
 import useExpenses from "../useExpenses"
 import { HeroTile, KpiTile, Panel } from "./ui"
+import { companyInfo, isDefaultCompany } from "@/constants/companies"
+import useCompanyStore from "@/store/company"
 
 const CYAN = "#16B8C4"
 const VIOLET = "#5B47E0"
@@ -28,6 +30,7 @@ interface BalanceTabProps {
 
 const BalanceTab = ({ period, onSelectMonth, onEditExpenses }: BalanceTabProps) => {
     const { balance, loading } = useFinanceBalance(period.year)
+    const company = useCompanyStore((state) => state.company)
     // Es la misma consulta que usa la pestaña Gastos (el año completo): al pasar de una a otra ya está en caché
     const { expenses, loading: expensesLoading } = useExpenses(period.year)
 
@@ -59,13 +62,22 @@ const BalanceTab = ({ period, onSelectMonth, onEditExpenses }: BalanceTabProps) 
     const yearIncome = balance.year_income
     const yearExpense = balance.year_expense
     const yearBalance = balance.year_balance
+    /* Los gastos de Eyplease+ no se reparten entre empresas: van con Mary Kay. El balance de otra empresa es sólo lo que entra */
+    const noExpenses = balance.expenses_included === false
+    const companyLabel = companyInfo(company).label
 
     return (
         <div className="grid min-w-0 grid-cols-1 gap-y-5 sm:gap-y-6">
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-                <HeroTile label={`Balance anual ${period.year}`} value={formatMoney(yearBalance)} sub={yearBalance < 0 ? "El año va en pérdida" : "El año va en positivo"} />
-                <KpiTile label="Ingreso anual" value={formatMoney(yearIncome)} accent="cyan" sub="Suma de ingresos del año" />
-                <KpiTile label="Gasto anual" value={formatMoney(yearExpense)} accent="violet" sub="Suma de gastos del año" />
+                {noExpenses ? <>
+                    <HeroTile label={`Lo que entra de ${companyLabel} · ${period.year}`} value={formatMoney(yearIncome)} sub="Sin gastos: los de Eyplease+ van con Mary Kay" />
+                    <KpiTile label="Ingreso anual" value={formatMoney(yearIncome)} accent="cyan" sub={`Lo cobrado a las de ${companyLabel}`} />
+                    <KpiTile label="Gasto anual" value="—" accent="violet" sub="No se reparten entre empresas" />
+                </> : <>
+                    <HeroTile label={`Balance anual ${period.year}`} value={formatMoney(yearBalance)} sub={yearBalance < 0 ? "El año va en pérdida" : "El año va en positivo"} />
+                    <KpiTile label="Ingreso anual" value={formatMoney(yearIncome)} accent="cyan" sub="Suma de ingresos del año" />
+                    <KpiTile label="Gasto anual" value={formatMoney(yearExpense)} accent="violet" sub="Suma de gastos del año" />
+                </>}
             </div>
 
             <Panel>
@@ -75,6 +87,17 @@ const BalanceTab = ({ period, onSelectMonth, onEditExpenses }: BalanceTabProps) 
                         Barras = ingreso (cyan) y gasto (gris). La línea morada es el balance del mes.
                         {onSelectMonth && " Toca un mes para ver sus gastos aquí abajo."}
                     </p>
+                    {/* Lo cobrado es de la empresa que se mira; los gastos de Eyplease+ van con Mary Kay */}
+                    {noExpenses && (
+                        <p className="mt-1.5 text-xs font-medium text-amber-700 dark:text-amber-300">
+                            Sólo lo que entra de {companyLabel}. Los gastos de Eyplease+ no se reparten entre empresas: se ven en Mary Kay.
+                        </p>
+                    )}
+                    {!noExpenses && balance.expenses_shared && isDefaultCompany(company) && (
+                        <p className="mt-1.5 text-xs text-muted-foreground">
+                            Ingresos: sólo de Mary Kay. Gastos: todos los de Eyplease+.
+                        </p>
+                    )}
                 </div>
                 <div className="p-4 pt-2">
                     <ResponsiveContainer width="100%" height={300}>
@@ -109,6 +132,7 @@ const BalanceTab = ({ period, onSelectMonth, onEditExpenses }: BalanceTabProps) 
                 </div>
             </Panel>
 
+            {!noExpenses && (
             <Panel className="p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -156,6 +180,7 @@ const BalanceTab = ({ period, onSelectMonth, onEditExpenses }: BalanceTabProps) 
                         ))}
                 </div>
             </Panel>
+            )}
 
             <Panel className="overflow-hidden">
                 <div className="overflow-x-auto">

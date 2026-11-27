@@ -373,3 +373,21 @@
     }
   }
 }
+
+/* La empresa que se está mirando (CompanyTheme pone las variables): la marca de la barra y su franja. Sólo el panel. */
+:root {
+  --company-accent: #E0559A;
+  --company-ink: #B02D6E;
+  --company-ink-dark: #F38BBE;
+}
+.company-badge {
+  color: var(--company-ink);
+  border-color: color-mix(in srgb, var(--company-accent) 50%, transparent);
+  background: color-mix(in srgb, var(--company-accent) 14%, transparent);
+}
+.dark .company-badge {
+  color: var(--company-ink-dark);
+}
+.company-stripe {
+  background: var(--company-accent);
+}

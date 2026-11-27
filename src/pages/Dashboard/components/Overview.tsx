@@ -14,6 +14,8 @@ import LiveNewsPanel from "./LiveNewsPanel"
 import { monthName } from "../overview.utils"
 import PageHead from "@/layouts/TopShell/PageHead"
 import { isNewShell } from "@/layouts/TopShell/useNewShell"
+import { companyHas } from "@/constants/companies"
+import useCompanyStore from "@/store/company"
 
 /** Aviso de cabecera: para enterarse sin bajar la vista. */
 const HeaderPill = ({ className, children }: { className: string; children: React.ReactNode }) => (
@@ -41,8 +43,12 @@ const REFRESH_MS = 2 * 60_000
  * que salir publicado está saliendo.
  */
 const Overview = () => {
+    /* De la empresa que se mira (menú de la cuenta): el dinero, las clientas y lo publicado de Zermat no se suman en Mary Kay */
+    const company = useCompanyStore((state) => state.company)
+    const hasPortal = companyHas(company, "portal")
     const { response, loading } = useFetchQuery<AdminOverview>("/overview", {
-        customQueryKey: ["admin", "overview"],
+        queryParams: { company },
+        customQueryKey: ["admin", "overview", "classic", company],
         staleTime: 60_000,
         refetchInterval: REFRESH_MS,
     })
@@ -135,7 +141,8 @@ const Overview = () => {
             {/* Los reportes ANTES de las publicaciones: son la materia prima. Si uno no
                 bajó, las piezas de ese día salen con datos viejos o no salen, y verlo
                 después obliga a deducir la causa desde el efecto. */}
-            <DailyReportsCard />
+            {/* Los reportes del día son del portal de Mary Kay: otra empresa no tiene */}
+            {hasPortal && <DailyReportsCard />}
 
             <section className="grid min-w-0 gap-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -218,7 +225,7 @@ const Overview = () => {
                 </div>
             </section>
 
-            <LiveNewsPanel />
+            {hasPortal && <LiveNewsPanel />}
         </div>
     )
 }

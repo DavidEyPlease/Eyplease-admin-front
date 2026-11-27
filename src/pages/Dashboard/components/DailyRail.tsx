@@ -55,6 +55,10 @@ const DailyRail = ({ sections, daysInMonth, daysElapsed }: Props) => {
                 const pct = section.days_expected
                     ? Math.round((section.days_covered / section.days_expected) * 100)
                     : 100
+                /* El primer día que se le exige: una sección que se encendió a medio mes (el cumpleaños de Zermat) no
+                   tiene huecos antes de existir. En las de siempre es el día 1 */
+                const dueToday = section.today_status !== "scheduled"
+                const firstRequired = (dueToday ? daysElapsed : daysElapsed - 1) - section.days_expected + 1
 
                 return (
                     <div
@@ -112,9 +116,10 @@ const DailyRail = ({ sections, daysInMonth, daysElapsed }: Props) => {
                                     // hueco: pintarlo en rojo contradice el
                                     // "Programado" que dice la línea de arriba.
                                     const pending = isToday && section.today_status === "scheduled"
+                                    const notYet = !done && day < firstRequired
 
                                     const tone =
-                                        isFuture || pending
+                                        isFuture || pending || notYet
                                             ? "bg-muted"
                                             : empty
                                               ? "bg-slate-300 dark:bg-slate-600"
@@ -124,6 +129,8 @@ const DailyRail = ({ sections, daysInMonth, daysElapsed }: Props) => {
 
                                     const label = isFuture
                                         ? "aún no llega"
+                                        : notYet
+                                          ? "todavía no se pedía"
                                         : empty
                                           ? "sin piezas: no había a quién"
                                           : done

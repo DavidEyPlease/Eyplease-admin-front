@@ -1,6 +1,8 @@
+import { countriesOf } from '@/constants/companies'
 import { COUNTRIES, Country } from '@/constants/countries'
 import useFetchQuery from '@/hooks/useFetchQuery'
 import { cn } from '@/lib/utils'
+import useCompanyStore from '@/store/company'
 import useCountryStore from '@/store/country'
 
 interface CountryAttention {
@@ -12,11 +14,18 @@ interface CountryAttention {
  * «México | Colombia» para TODO el panel. El país que no se está mirando no esconde trabajo: si
  * tiene algo por atender (archivos rechazados hoy, solicitudes sin asignar, correcciones), su botón
  * lleva un punto rojo con cuántos.
+ *
+ * Sólo los países de la empresa que se mira (Zermat trabaja sólo en México: ahí no aparece Colombia), y el punto rojo
+ * cuenta lo de esa empresa.
  */
 const CountrySwitch = ({ className }: { className?: string }) => {
     const { country, setCountry } = useCountryStore()
+    const company = useCompanyStore(state => state.company)
+    const allowed = countriesOf(company)
+    const options = COUNTRIES.filter(option => allowed.includes(option.value))
     const { response } = useFetchQuery<CountryAttention[]>('/overview/attention', {
-        customQueryKey: ['admin', 'country-attention'],
+        queryParams: { company },
+        customQueryKey: ['admin', 'country-attention', company],
         staleTime: 60_000,
         refetchInterval: 120_000,
     })
@@ -24,7 +33,7 @@ const CountrySwitch = ({ className }: { className?: string }) => {
 
     return (
         <div role="group" aria-label="País" className={cn('inline-flex shrink-0 items-center rounded-full border border-border bg-card/70 p-0.5 backdrop-blur', className)}>
-            {COUNTRIES.map(option => {
+            {options.map(option => {
                 const active = option.value === country
                 const pending = active ? 0 : attentionOf(option.value)
                 return (

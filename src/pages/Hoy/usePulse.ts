@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { API_ROUTES } from '@/constants/api'
 import { APP_ROUTES } from '@/constants/app'
+import { companyHas, isDefaultCompany } from '@/constants/companies'
 import { DEFAULT_COUNTRY } from '@/constants/countries'
 import useFetchQuery from '@/hooks/useFetchQuery'
 import { LiveNews } from '@/interfaces/liveNews'
@@ -14,6 +15,7 @@ import { IPostRenderRun } from '@/interfaces/posts'
 import { AdminPulse, PulseLane, PulsePieces } from '@/interfaces/pulse'
 import { DownloadRun } from '@/pages/Reports/useReports'
 import HttpService from '@/services/http'
+import useCompanyStore from '@/store/company'
 import useCountryStore from '@/store/country'
 import { clock, dayKey, isToday, lanesFromDaily } from './lib'
 import { afterImport, baseAccount, dailySectionOf, diagnoseRobot, MissingAccount, namesByLabel, PulseProblem, REPORT_NAME, RobotPerson, robotSectionOf } from './problems'
@@ -189,22 +191,25 @@ const taskEvent = (task: ServiceRequest, kind: 'request' | 'correction'): PulseE
  */
 const usePulse = () => {
     const opts = { staleTime: 60_000, refetchInterval: REFRESH_MS }
-    /* Lo del negocio se pide del país que se mira; las corridas (piezas y robot) son maquinaria
-       compartida y sólo se cuentan en México, que es donde corre el robot */
+    /* Lo del negocio se pide del país y la empresa que se miran; las corridas (piezas y robot) son maquinaria
+       compartida y sólo se cuentan en México y en Mary Kay, que es donde corre el robot. En otra empresa se cuentan
+       SUS piezas, y sus reportes no existen (no tiene portal) */
     const country = useCountryStore(state => state.country)
-    const machinery = country === DEFAULT_COUNTRY
-    const byCountry = { country }
-    const overview = useFetchQuery<AdminOverview>('/overview', { queryParams: byCountry, customQueryKey: ['admin', 'overview', country], ...opts })
-    const reports = useFetchQuery<DailyReport[]>('/reports/daily-reports', { queryParams: byCountry, customQueryKey: ['admin', 'daily-reports', country], ...opts })
+    const company = useCompanyStore(state => state.company)
+    const machinery = country === DEFAULT_COUNTRY && isDefaultCompany(company)
+    const hasPortal = companyHas(company, 'portal')
+    const byCountry = { country, company }
+    const overview = useFetchQuery<AdminOverview>('/overview', { queryParams: byCountry, customQueryKey: ['admin', 'overview', country, company], ...opts })
+    const reports = useFetchQuery<DailyReport[]>('/reports/daily-reports', { queryParams: byCountry, customQueryKey: ['admin', 'daily-reports', country, company], enabled: hasPortal, ...opts })
     const renderRuns = useFetchQuery<IPostRenderRun[]>(API_ROUTES.POSTS.RUNS, { customQueryKey: ['admin', 'pulse', 'render-runs'], ...opts })
     const robotRuns = useFetchQuery<DownloadRun[]>(API_ROUTES.REPORTS.DOWNLOAD_RUNS, { customQueryKey: ['admin', 'pulse', 'robot-runs'], ...opts })
-    const liveNews = useFetchQuery<LiveNews>('/live-news', { queryParams: byCountry, customQueryKey: ['admin', 'live-news', country], ...opts })
-    const pulse = useFetchQuery<AdminPulse>('/pulse', { queryParams: byCountry, customQueryKey: ['admin', 'pulse', 'today', country], ...opts })
+    const liveNews = useFetchQuery<LiveNews>('/live-news', { queryParams: byCountry, customQueryKey: ['admin', 'live-news', country, company], enabled: hasPortal, ...opts })
+    const pulse = useFetchQuery<AdminPulse>('/pulse', { queryParams: byCountry, customQueryKey: ['admin', 'pulse', 'today', country, company], ...opts })
     /* Entregas del mes: son de todos los países (como las corridas), así que sólo se cuentan en México */
     const deliveries = useFetchQuery<DeliveryAlertsResponse>(API_ROUTES.POSTS.DELIVERY_ALERTS, { customQueryKey: ['admin', 'pulse', 'deliveries'], enabled: machinery, ...opts })
 
     const data = overview.response
-    const dailyReports = useMemo(() => Array.isArray(reports.response) ? reports.response : [], [reports.response])
+    const dailyReports = useMemo(() => hasPortal && Array.isArray(reports.response) ? reports.response : [], [hasPortal, reports.response])
     const allRobotRuns = useMemo(() => machinery && Array.isArray(robotRuns.response) ? robotRuns.response : [], [machinery, robotRuns.response])
 
     /* Quién es cada cuenta que falló hoy: nombre y ficha. Sólo de esas (suelen ser 0 a 3), no de todo el padrón */
@@ -298,7 +303,7 @@ const usePulse = () => {
             })
         })
 
-        /* Las piezas de hoy de las clientas de ese país (fuera de México) */
+        /* Las piezas de hoy de las clientas de ese país o empresa (fuera de México o de Mary Kay) */
         if (!machinery) {
             pieces.forEach(item => out.push({
                 id: `pieces-${item.section_key}-${item.live ? 'live' : 'batch'}`,
@@ -415,13 +420,16 @@ const usePulse = () => {
     return {
         loading: overview.loading && !data,
         country,
-        /** El robot y las corridas se cuentan aquí (México); en otro país, sólo lo suyo */
+        company,
+        /** El robot y las corridas se cuentan aquí (México, Mary Kay); en otro país o empresa, sólo lo suyo */
         machinery,
+        /** La empresa tiene portal (Mary Kay): reportes del día, robot y novedades. Otra empresa no los tiene */
+        hasPortal,
         overview: data,
         dailyReports,
         schedule,
-        /** El calendario completo sólo llega de `/pulse`; sin él se avisa que es parcial */
-        scheduleIsPartial: !pulse.response?.schedule?.length,
+        /** El calendario completo sólo llega de `/pulse`; sin él se avisa que es parcial (otra empresa puede no tener carriles) */
+        scheduleIsPartial: !pulse.response?.schedule?.length && isDefaultCompany(company),
         pieces,
         liveNews: liveNews.response,
         events,

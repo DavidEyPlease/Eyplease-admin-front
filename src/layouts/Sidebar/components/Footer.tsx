@@ -26,6 +26,7 @@ import { useNavigate } from "react-router"
 import { APP_ROUTES } from "@/constants/app"
 import LoggedUserAvatar from "@/components/generics/LoggedUserAvatar"
 import { IAuthUser } from "@/interfaces/auth"
+import { CompanyMenuSection } from "@/components/generics/CompanyPicker"
 
 
 
@@ -78,6 +79,11 @@ const SidebarFooter = ({ user }: Props) => {
                                     </div>
                                 </div>
                             </DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            {/* La empresa que se mira en todo el panel se elige aquí */}
+                            <DropdownMenuGroup>
+                                <CompanyMenuSection labelClassName="text-xs font-semibold text-muted-foreground" />
+                            </DropdownMenuGroup>
                             <DropdownMenuSeparator />
                             <DropdownMenuGroup>
                                 <DropdownMenuItem onClick={() => navigate(APP_ROUTES.HOME.PROFILE)}>

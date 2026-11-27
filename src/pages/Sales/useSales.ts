@@ -10,6 +10,7 @@ import { DirectorProspect, PlanGift, PlanInterest, Referral, SalesDeal, SalesDea
 import { money, monthName } from '@/pages/Hoy/lib'
 import { titleCase } from '@/pages/Clients/List/names'
 import { queryKeys } from '@/utils/queryKeys'
+import useCompanyStore from '@/store/company'
 
 import { agoText, dealMessage, featureText, firstName, giftMessage, helloDirector, interestMessage, prospectConsultantMessage, prospectDirectorMessage, signalsText, waLink, waitDays } from './sales.utils'
 
@@ -326,7 +327,9 @@ const itemsOf = <T,>(page: AnyPage<T>): T[] => page?.items ?? page?.data ?? []
 const totalOf = (page: AnyPage<unknown>): number => page?.total_items ?? page?.total ?? 0
 
 const useSalesQuery = <T,>(kind: SalesKind, url: string, days: number | undefined, perPage: number) => {
-    const queryParams = useMemo(() => ({ perPage, ...(days ? { days } : {}) }), [perPage, days])
+    /* De la empresa que se mira: los tratos y pedidos de Zermat no se suman en los de Mary Kay */
+    const company = useCompanyStore(state => state.company)
+    const queryParams = useMemo(() => ({ perPage, company, ...(days ? { days } : {}) }), [perPage, company, days])
 
     return useFetchQuery<PaginationResponse<T>>(url, {
         queryParams,

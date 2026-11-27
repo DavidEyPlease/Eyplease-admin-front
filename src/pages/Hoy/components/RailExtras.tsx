@@ -11,8 +11,11 @@ const Row = ({ value, label, tone }: { value: number, label: string, tone?: stri
     </div>
 )
 
-/** Lo que el detector vio hoy en los reportes (todavía en validación: no publica solo) y las mensuales que faltan. */
-const RailExtras = ({ liveNews, monthly, clients }: { liveNews?: LiveNews, monthly: AdminOverview['publishing']['monthly'], clients: AdminOverview['clients'] }) => (
+/**
+ * Lo que el detector vio hoy en los reportes (todavía en validación: no publica solo) y las mensuales que faltan.
+ * Las novedades salen de los reportes de Mary Kay: con otra empresa (`showNews` en falso) no se enseñan.
+ */
+const RailExtras = ({ liveNews, showNews = true, monthly, clients }: { liveNews?: LiveNews, showNews?: boolean, monthly: AdminOverview['publishing']['monthly'], clients: AdminOverview['clients'] }) => (
     <>
         {monthly.missing.length > 0 && (
             <section className="shell-glass pulse-rise rounded-3xl border-amber-400/40 p-[18px]" style={{ '--i': 2 } as React.CSSProperties}>
@@ -27,14 +30,16 @@ const RailExtras = ({ liveNews, monthly, clients }: { liveNews?: LiveNews, month
             </section>
         )}
 
-        <section className="shell-glass pulse-rise rounded-3xl p-[18px]" style={{ '--i': 3 } as React.CSSProperties}>
-            <h2 className="text-[14.5px] font-extrabold tracking-tight">Novedades que vio el detector</h2>
-            <div className="mt-1.5 divide-y divide-border">
-                <Row value={liveNews?.totals.star_level_up ?? 0} label="Subieron de estrella hoy" tone="text-[#DB2777] dark:text-[#F472B6]" />
-                <Row value={liveNews?.totals.star_close ?? 0} label="A un paso de la siguiente" />
-                <Row value={liveNews?.totals.new_beginning ?? 0} label="Nuevos inicios" />
-            </div>
-        </section>
+        {showNews && (
+            <section className="shell-glass pulse-rise rounded-3xl p-[18px]" style={{ '--i': 3 } as React.CSSProperties}>
+                <h2 className="text-[14.5px] font-extrabold tracking-tight">Novedades que vio el detector</h2>
+                <div className="mt-1.5 divide-y divide-border">
+                    <Row value={liveNews?.totals.star_level_up ?? 0} label="Subieron de estrella hoy" tone="text-[#DB2777] dark:text-[#F472B6]" />
+                    <Row value={liveNews?.totals.star_close ?? 0} label="A un paso de la siguiente" />
+                    <Row value={liveNews?.totals.new_beginning ?? 0} label="Nuevos inicios" />
+                </div>
+            </section>
+        )}
 
         <section className="shell-glass pulse-rise rounded-3xl p-[18px]" style={{ '--i': 4 } as React.CSSProperties}>
             <h2 className="text-[14.5px] font-extrabold tracking-tight">Clientas</h2>

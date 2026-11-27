@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { LayoutGridIcon } from 'lucide-react'
 
 import CountrySwitch from '@/components/generics/CountrySwitch'
+import { CompanyBadge } from '@/components/generics/CompanyPicker'
 import { useNotificationCenter } from '@/hooks/useNotificationCenter'
 import { MenuItem } from '@/interfaces/common'
 import { PermissionKeys } from '@/interfaces/permissions'
@@ -108,7 +109,12 @@ const MobileNav = () => {
                     </SheetHeader>
 
                     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-[max(18px,env(safe-area-inset-bottom))]">
-                        {/* En teléfono el interruptor de país no cabe en la barra de arriba: vive aquí */}
+                        {/* En teléfono la empresa y el país no caben en la barra de arriba: viven aquí. La empresa se cambia en
+                            el menú de tu cuenta (tu foto, arriba a la derecha) */}
+                        <div className="flex items-center justify-between gap-3 rounded-2xl px-2.5 py-2">
+                            <span className="text-[13px] font-bold">Empresa que estás viendo<small className="block text-[11px] font-medium text-muted-foreground">Se cambia en el menú de tu cuenta</small></span>
+                            <CompanyBadge />
+                        </div>
                         <div className="flex items-center justify-between gap-3 rounded-2xl px-2.5 py-2">
                             <span className="text-[13px] font-bold">País que estás viendo</span>
                             <CountrySwitch />

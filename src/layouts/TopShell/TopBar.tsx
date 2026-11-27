@@ -4,6 +4,7 @@ import { BadgeCheckIcon, ChevronDownIcon, LogOutIcon, SparklesIcon, UndoIcon } f
 import ISOTIPO from '@/assets/images/icon-white.png'
 import ButtonBack from '@/components/generics/ButtonBack'
 import CountrySwitch from '@/components/generics/CountrySwitch'
+import { CompanyBadge, CompanyMenuSection } from '@/components/generics/CompanyPicker'
 import { DarkModeSelector } from '@/components/generics/DarkModeSelector'
 import LoggedUserAvatar from '@/components/generics/LoggedUserAvatar'
 import NetworkPeopleSearch from '@/components/generics/NetworkPeopleSearch'
@@ -109,6 +110,8 @@ const TopBar = ({ copilot, copilotOpen, onToggleCopilot }: Props) => {
 
     return (
         <header className="shell-glass sticky top-3 z-40 mx-auto mt-3 flex h-[62px] w-[min(1560px,calc(100%-28px))] items-center gap-1.5 rounded-[20px] pr-2.5 pl-3.5">
+            {/* La franja del color de la empresa que se mira: se sabe en cuál estás sin leer nada */}
+            <span aria-hidden className="company-stripe pointer-events-none absolute inset-x-6 top-0 h-[3px] rounded-b-full" />
             <Link to={APP_ROUTES.HOME.INITIAL} className="flex items-center gap-2.5 pr-2">
                 <span className="shell-grad shell-mark grid size-9 place-items-center rounded-xl shadow-[0_8px_18px_-8px_rgba(108,71,255,.9)]">
                     <img src={ISOTIPO} alt="" className="relative z-[1] w-[21px]" />
@@ -139,7 +142,9 @@ const TopBar = ({ copilot, copilotOpen, onToggleCopilot }: Props) => {
                 {/* Las acciones que cada página sube a la cabecera (HeaderActionsProvider) conservan su sitio */}
                 {headerActions && <div className="flex items-center gap-2">{headerActions}</div>}
                 {isSuperAdmin && <span className="hidden 2xl:block"><NetworkPeopleSearch /></span>}
-                {/* México | Colombia: todo el panel se ve un país a la vez */}
+                {/* La empresa y el país que se miran: todo el panel se ve una empresa y un país a la vez. La empresa se
+                    cambia en el menú de la cuenta; el país, aquí (sólo los de esa empresa) */}
+                <CompanyBadge className="hidden sm:inline-flex" />
                 <CountrySwitch className="hidden sm:inline-flex" />
                 {isSuperAdmin && <NotificationCenter />}
                 {copilot && (
@@ -175,6 +180,12 @@ const TopBar = ({ copilot, copilotOpen, onToggleCopilot }: Props) => {
                             <span className="text-[12.5px] font-semibold text-muted-foreground">Tema</span>
                             <DarkModeSelector />
                         </div>
+                        <DropdownMenuSeparator />
+                        <CompanyMenuSection
+                            labelClassName="px-2.5 pt-1.5 pb-1 text-[10px] font-extrabold tracking-[.12em] text-muted-foreground uppercase"
+                            itemClassName="rounded-xl px-2.5 py-2"
+                        />
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem className="cursor-pointer gap-2.5 rounded-xl px-2.5 py-2" onClick={() => navigate(APP_ROUTES.HOME.PROFILE)}>
                             <BadgeCheckIcon /> Perfil
                         </DropdownMenuItem>

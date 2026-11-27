@@ -267,6 +267,12 @@ export interface BalanceMonth {
 
 export interface FinanceBalance {
     year: number
+    /** La empresa de lo cobrado (desde el 26-nov-2026) */
+    company?: string
+    /** Los gastos son de todo Eyplease+: no se separan por empresa */
+    expenses_shared?: boolean
+    /** Falso en otra empresa: sus gastos van con Mary Kay y su balance es sólo lo que entra */
+    expenses_included?: boolean
     year_income: number
     year_expense: number
     year_balance: number

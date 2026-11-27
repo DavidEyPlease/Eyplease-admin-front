@@ -6,6 +6,8 @@
  * (`companyHas(company, 'portal')`). Una empresa nueva es una entrada más en `COMPANIES`, con sus bloques en «no»
  * hasta que alguien los encienda aquí a propósito.
  */
+import { Country } from './countries'
+
 export type Company = 'mary_kay' | 'zermat'
 
 export const DEFAULT_COMPANY: Company = 'mary_kay'
@@ -25,11 +27,27 @@ export interface CompanyOption {
     label: string
 }
 
+/**
+ * El color con que el PANEL distingue la empresa que se está mirando (la marca en la barra de arriba y en el menú de la
+ * cuenta). Sólo el panel: la app y la web de las clientas siguen con los colores de Eyplease+ (David, 26-nov-2026).
+ */
+export interface CompanyColor {
+    /** Puntos, franjas y fondos */
+    accent: string
+    /** Letra sobre fondo claro: el acento es muy claro para leerse */
+    ink: string
+    /** Letra sobre fondo oscuro (modo oscuro) */
+    inkDark: string
+}
+
 export interface CompanyInfo {
     value: Company
     label: string
     /** Para donde no cabe el nombre */
     short: string
+    /** Los países donde trabaja: el selector de país sólo enseña éstos (Zermat, sólo México) */
+    countries: Country[]
+    color: CompanyColor
     blocks: Record<CompanyBlock, boolean>
     /** El prefijo con que la API guarda el número de cuenta (Mary Kay, ninguno) */
     accountPrefix: string
@@ -44,6 +62,9 @@ export const COMPANIES: CompanyInfo[] = [
         value: 'mary_kay',
         label: 'Mary Kay',
         short: 'MK',
+        countries: ['MEX', 'COL'],
+        /* Rosa Mary Kay */
+        color: { accent: '#E0559A', ink: '#B02D6E', inkDark: '#F38BBE' },
         blocks: { portal: true, network_excel: true, render: true, pink_circle: true, manual: false },
         accountPrefix: '',
         ranks: [],
@@ -53,6 +74,9 @@ export const COMPANIES: CompanyInfo[] = [
         value: 'zermat',
         label: 'Zermat',
         short: 'ZM',
+        countries: ['MEX'],
+        /* El ámbar de su logo */
+        color: { accent: '#D98E35', ink: '#9E5E17', inkDark: '#F0B46A' },
         blocks: { portal: false, network_excel: false, render: false, pink_circle: false, manual: true },
         accountPrefix: 'ZM-',
         ranks: [
@@ -85,6 +109,9 @@ export const companyOf = (value?: string | { company?: string | null } | null): 
 
 export const companyInfo = (company: Company): CompanyInfo =>
     COMPANIES.find(item => item.value === company) ?? COMPANIES[0]
+
+/** Los países de la empresa, en el orden del selector */
+export const countriesOf = (company: Company): Country[] => companyInfo(company).countries
 
 /** ¿Este bloque del panel aplica a esa empresa? */
 export const companyHas = (company: Company, block: CompanyBlock): boolean => companyInfo(company).blocks[block]
