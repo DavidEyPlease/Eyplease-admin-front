@@ -24,6 +24,9 @@ export interface PortalSummary {
     period?: string | null
     leader_rank?: string | null
     people?: number | null
+    /** Quien compró algo en el mes: «Con movimientos» de su cierre de líderes (lo que ve la líder) */
+    bought_month?: number | null
+    /** Quien compró el mínimo del mes («Act. Mes» / «Emprendedor Activo») */
     active_month?: number | null
     active?: number | null
     inactive?: number | null

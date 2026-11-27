@@ -614,7 +614,7 @@ const demoPortalAccess: Record<string, Record<string, unknown>> = new URLSearchP
     'c-11': {
         portal: 'mi_negocio', portal_name: 'Mi Negocio', portal_url: 'https://minegocio.wopzi.biz/', saved: true, username: 'usuario-de-ejemplo',
         saved_at: iso(60 * 20), saved_by: 'David', login_rejected: false, last_run: { at: iso(30), status: 'ok', message: null },
-        summary: { period: '11/2026', leader_rank: 'Rubí', people: 100, active_month: 12, active: 30, inactive: 58, new_month: 7, birthdays_month: 10, group_purchase: 40000 },
+        summary: { period: '11/2026', leader_rank: 'Rubí', people: 100, bought_month: 20, active_month: 12, active: 30, inactive: 58, new_month: 7, birthdays_month: 10, group_purchase: 40000 },
         last_ok_at: iso(30),
     },
 } : {}

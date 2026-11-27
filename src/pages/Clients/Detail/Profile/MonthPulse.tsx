@@ -127,8 +127,8 @@ const MonthPulse = ({ client, stats, country, pointsLoading, insights, insightsL
                 label={terms.yourGroup}
                 loading={(portal.loading && !portal.response) || (insightsLoading && !insights)}
                 value={typeof groupSize === 'number' ? groupSize.toLocaleString('es-MX') : '—'}
-                sub={typeof summary?.active_month === 'number'
-                    ? `${summary.active_month} compraron este mes`
+                sub={typeof (summary?.bought_month ?? summary?.active_month) === 'number'
+                    ? `${summary?.bought_month ?? summary?.active_month} compraron este mes`
                     : summary ? `${terms.members} en ${portalName}` : `${terms.members} · a mano`}
             /> : hasPortal ? <Tile
                 icon={<FileChartColumnIcon className="size-3.5" />}

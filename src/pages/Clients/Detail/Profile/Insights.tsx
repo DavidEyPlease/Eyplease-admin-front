@@ -52,7 +52,11 @@ const GroupBusiness = ({ clientId, data, company }: { clientId: string, data: Cl
         >
             <div className="grid min-w-0 grid-cols-2 gap-2 md:grid-cols-3">
                 <Stat label={terms.yourGroup} value={count(summary?.people ?? data.indicators.unit_size)} sub={terms.members} />
-                <Stat label="Compraron este mes" value={count(summary?.active_month)} sub={summary ? '«Act. Mes» en su portal' : pending} />
+                <Stat
+                    label="Compraron este mes"
+                    value={count(summary?.bought_month ?? summary?.active_month)}
+                    sub={typeof summary?.active_month === 'number' ? `${summary.active_month} con el mínimo del mes` : pending}
+                />
                 <Stat label="Activas" value={count(summary?.active)} sub={summary ? 'compraron en los últimos meses' : pending} />
                 <Stat label="Inactivas" value={count(summary?.inactive)} sub={summary ? 'con meses sin compra' : pending} />
                 <Stat label="Nuevos del mes" value={count(summary?.new_month)} sub={summary ? 'altas de este mes' : pending} />
