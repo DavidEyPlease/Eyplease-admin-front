@@ -267,12 +267,24 @@ const usePulse = () => {
 
         /* Corridas de publicación de hoy. Imagen, cuadrada y video de la misma sección arrancan
            juntas y son UN hecho: se juntan por sección y cuarto de hora. Fuera de México no se
-           cuentan (son de todos los países): abajo se cuentan SUS piezas. */
-        const runs = (machinery && Array.isArray(renderRuns.response) ? renderRuns.response : []).filter(run => isToday(run.started_at))
+           cuentan (son de todos los países): abajo se cuentan SUS piezas. De otra empresa (Zermat),
+           sólo las de SUS carriles (sus secciones sólo son suyas), juntas por carril: las cinco
+           secciones de «Piezas en vivo» son un hecho, el de la corrida de las 8:00 o el de las 19:30. */
+        const ownSections = isDefaultCompany(company) ? null : new Set(schedule.flatMap(lane => lane.sections ?? []))
+        const ownLane = (run: IPostRenderRun) => {
+            if (!ownSections) return undefined
+            const lanes = schedule.filter(lane => lane.sections?.includes(run.section_key))
+            return [...lanes].filter(lane => lane.time <= clock(run.started_at)).pop() ?? lanes[0]
+        }
+        const runs = (Array.isArray(renderRuns.response) ? renderRuns.response : [])
+            // En la de Mary Kay no entran las de otra empresa (sus secciones llevan su prefijo: `zermat_…`)
+            .filter(run => machinery ? !OTHER_COMPANY_SECTION.test(run.section_key) : ownSections?.has(run.section_key) ?? false)
+            .filter(run => isToday(run.started_at))
         const grouped = new Map<string, IPostRenderRun[]>()
         runs.forEach(run => {
             const slot = Math.floor(new Date(run.started_at).getTime() / (15 * 60_000))
-            const key = `${run.section_key}|${run.sub_section ?? ''}|${slot}`
+            const own = ownLane(run)
+            const key = own ? `${own.key}||${slot}` : `${run.section_key}|${run.sub_section ?? ''}|${slot}`
             grouped.set(key, [...(grouped.get(key) ?? []), run])
         })
         grouped.forEach((group, key) => {
@@ -281,7 +293,7 @@ const usePulse = () => {
             const ok = group.reduce((sum, run) => sum + run.succeeded_jobs, 0)
             const failed = group.reduce((sum, run) => sum + run.failed_jobs, 0)
             const active = group.some(run => run.status === 'queued' || run.status === 'running')
-            const lane = laneOf(first.section_key)
+            const lane = ownLane(first) ?? laneOf(first.section_key)
             const live = lane?.kind === 'live' || first.section_key.startsWith('live_')
             const name = lane?.label ?? first.section_name
             const formats = [...new Set(group.map(run => ARTIFACT[run.artifact] ?? run.artifact))].join(' + ')
@@ -301,7 +313,7 @@ const usePulse = () => {
                     errors,
                     first.trigger_source === 'manual' ? `Lanzada a mano${first.triggered_by ? ` por ${first.triggered_by}` : ''}.` : '',
                 ].filter(Boolean).join(' '),
-                thumbs: thumbsOf(first.section_key),
+                thumbs: thumbsOf(ownLane(first)?.key ?? first.section_key),
                 actions: [{ label: failed > 0 ? 'Relanzar en Publicaciones' : 'Ver en Publicaciones', to: APP_ROUTES.POSTS.DASHBOARD }],
             })
         })
@@ -453,6 +465,9 @@ const usePulse = () => {
 }
 
 /* ---------- El robot del portal de otra empresa (Zermat: Mi Negocio) ---------- */
+
+/** Las secciones de otra empresa (las de Zermat empiezan con `zermat_`): no son de la torre de Mary Kay */
+const OTHER_COMPANY_SECTION = /^zermat_/
 
 const runOk = (run: PortalRun) => run.status === 'ok'
 

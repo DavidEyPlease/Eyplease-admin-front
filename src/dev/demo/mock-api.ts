@@ -367,6 +367,14 @@ const postRuns = [
     postRun('r8', 'honor_roll', 'Cuadro de Honor', 'live-consolidated', 'image', 25, 25, 'completed', 1300, 1290, null),
 ]
 
+/* Zermat: las piezas en vivo de las 8:00 (cinco secciones, un solo carril) y su cumpleaños; en la de Mary Kay no salen */
+const zermatPostRuns = [
+    postRun('z1', 'zermat_live_welcome', 'Bienvenida del día', null, 'image', 2, 2, 'completed', 100, 99, null),
+    postRun('z2', 'zermat_live_welcome', 'Bienvenida del día', null, 'image_square', 2, 2, 'completed', 100, 99, null),
+    postRun('z3', 'zermat_live_order', 'Pedido del mes', null, 'image', 3, 3, 'completed', 100, 99, null),
+    postRun('z4', 'zermat_live_grew', 'Hizo crecer el grupo', null, 'image', 0, 0, 'completed', 100, 100, null),
+]
+
 /* El robot: la descarga de la mañana, la de corazones (deja 2 colgadas) y su reintento */
 const downloadRuns = ([
     ['dr-1', ['early'], null, 29, 29, 0, 6, 0], ['dr-2', ['pink_circle_hearts', 'pink_circle_vip_plus'], null, 196, 194, 2, 11, 30], ['dr-3', ['pink_circle_hearts'], ['EJ-001', 'EJ-002'], 2, 2, 0, 12, 30],
@@ -1231,7 +1239,7 @@ export const installMockApi = () => {
             const items = clientCoverage.items.filter(item => !term || item.client_name.toLowerCase().includes(term) || item.client_account.toLowerCase().includes(term))
             response = respond({ ...clientCoverage, items, total_items: items.length })
         }
-        else if (path === '/posts/runs') response = respond(postRuns)
+        else if (path === '/posts/runs') response = respond([...postRuns, ...zermatPostRuns])
         // Entregas del mes: datos reales del 9-nov-2026 con nombres y cuentas cambiados (abrir con `?hoy=2026-11-09`)
         else if (path === '/posts/deliveries') response = respond(entregas)
         else if (path === '/posts/deliveries/alerts') response = respond({ generated_at: entregas.generated_at, alerts: entregas.alerts })
@@ -1281,6 +1289,7 @@ export const installMockApi = () => {
         else if (path === '/pulse' && zm) response = respond({ ...pulse, company: 'zermat', schedule: [
             { time: '07:00', key: 'zermat_robot_0700', label: 'Robot de Mi Negocio', hint: 'Baja el grupo de cada líder y los datos de su boletín', kind: 'robot', sections: [] },
             { time: '07:40', key: 'zermat_robot_0740', label: 'Reintento del robot', hint: 'Sólo la líder cuya vuelta falló', kind: 'robot', sections: [] },
+            { time: '08:00', key: 'zermat_live', label: 'Piezas en vivo de Zermat', hint: 'Quién entró, pidió, invitó, regresó o subió de categoría', kind: 'live', sections: ['zermat_live_welcome', 'zermat_live_order', 'zermat_live_grew', 'zermat_live_returned', 'zermat_live_rank_up'] },
             { time: '19:00', key: 'zermat_robot_1900', label: 'Robot de Mi Negocio', hint: 'Baja el grupo de cada líder y los datos de su boletín', kind: 'robot', sections: [] },
             { time: '19:40', key: 'zermat_robot_1940', label: 'Reintento del robot', hint: 'Sólo la líder cuya vuelta falló', kind: 'robot', sections: [] },
             { time: '20:05', key: 'zermat_birthday', label: 'Cumpleaños de Zermat', hint: 'Las piezas de mañana', kind: 'publishing', sections: ['zermat_birthday'] },
