@@ -25,8 +25,40 @@ export interface PulsePieces {
     thumbs: string[]
 }
 
+/** Una vuelta de HOY del robot del portal de otra empresa (Zermat: Mi Negocio). Mary Kay no: su robot va aparte. */
+export interface PortalRun {
+    id: string
+    /** El carril del calendario al que corresponde (`zermat_robot_0700`…) o `<empresa>_robot_manual` si fue a mano */
+    lane: string
+    account: string | null
+    name: string | null
+    trigger: 'programada' | 'reintento' | string
+    started_at: string
+    finished_at: string | null
+    status: 'ok' | 'failed' | 'login_rejected' | string
+    message: string | null
+    summary: {
+        people?: number | null
+        bought_month?: number | null
+        active_month?: number | null
+        new_month?: number | null
+        created?: number
+        deactivated?: number
+        rank_ups?: number
+        boletin?: Record<string, string>
+    } | null
+}
+
+/** Cómo le fue hoy a un carril del robot: salió bien, falló, o falló y otra vuelta posterior ya lo recuperó */
+export interface LaneNote {
+    state: 'ok' | 'bad' | 'recovered'
+    note: string
+}
+
 export interface AdminPulse {
     date: string
     schedule: PulseLane[]
     pieces: PulsePieces[]
+    /** Sólo otra empresa con portal propio (Zermat); en Mary Kay viene vacío */
+    portal_runs?: PortalRun[]
 }

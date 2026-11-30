@@ -1278,7 +1278,18 @@ export const installMockApi = () => {
             await wait(300)
             response = respond([])
         }
-        else if (path === '/pulse' && zm) response = respond({ ...pulse, company: 'zermat', schedule: [{ time: '20:05', key: 'zermat_birthday', label: 'Cumpleaños de Zermat', hint: 'Las piezas de mañana', kind: 'publishing', sections: ['zermat_birthday'] }], pieces: [{ section_key: 'zermat_birthday', section_name: 'Cumpleaños · Zermat', live: false, posts: 1, clients: 1, last_at: iso(60), thumbs: [] }] })
+        else if (path === '/pulse' && zm) response = respond({ ...pulse, company: 'zermat', schedule: [
+            { time: '07:00', key: 'zermat_robot_0700', label: 'Robot de Mi Negocio', hint: 'Baja el grupo de cada líder y los datos de su boletín', kind: 'robot', sections: [] },
+            { time: '07:40', key: 'zermat_robot_0740', label: 'Reintento del robot', hint: 'Sólo la líder cuya vuelta falló', kind: 'robot', sections: [] },
+            { time: '19:00', key: 'zermat_robot_1900', label: 'Robot de Mi Negocio', hint: 'Baja el grupo de cada líder y los datos de su boletín', kind: 'robot', sections: [] },
+            { time: '19:40', key: 'zermat_robot_1940', label: 'Reintento del robot', hint: 'Sólo la líder cuya vuelta falló', kind: 'robot', sections: [] },
+            { time: '20:05', key: 'zermat_birthday', label: 'Cumpleaños de Zermat', hint: 'Las piezas de mañana', kind: 'publishing', sections: ['zermat_birthday'] },
+            { time: '20:40', key: 'zermat_robot_2040', label: 'Reintento del robot', hint: 'Sólo la líder cuya vuelta falló', kind: 'robot', sections: [] },
+        ], portal_runs: [
+            { id: 'r1', lane: 'zermat_robot_0700', account: 'ZM-65132', name: 'Vianey Gutiérrez Silva', trigger: 'programada', started_at: iso(200), finished_at: iso(199), status: 'failed', message: 'Mi Negocio no dio «leaders/lineagebirthday» (HTTP 200).', summary: null },
+            { id: 'r2', lane: 'zermat_robot_0740', account: 'ZM-65132', name: 'Vianey Gutiérrez Silva', trigger: 'reintento', started_at: iso(160), finished_at: iso(159), status: 'failed', message: 'Mi Negocio no dio «leaders/lineagebirthday» (HTTP 200).', summary: null },
+            { id: 'r3', lane: 'zermat_robot_manual', account: 'ZM-65132', name: 'Vianey Gutiérrez Silva', trigger: 'programada', started_at: iso(120), finished_at: iso(119), status: 'ok', message: null, summary: { people: 161, bought_month: 46, active_month: 30, new_month: 9, created: 0, deactivated: 1, rank_ups: 0, boletin: { '2026-11': 'abierto' } } },
+        ], pieces: [{ section_key: 'zermat_birthday', section_name: 'Cumpleaños · Zermat', live: false, posts: 1, clients: 1, last_at: iso(60), thumbs: [] }] })
         else if (path === '/pulse') response = respond(url.searchParams.get('country') === 'COL' ? { ...pulse, pieces: pulse.pieces.slice(0, 1).map(item => ({ ...item, posts: 1, clients: 1 })) } : pulse)
         else if (path === '/reports/download-runs' && method === 'GET') response = respond(TORRE_CAUSAS ? causasRuns : downloadRuns)
         /* Bajar ahora (México o Colombia): la corrida entra arriba de la lista, «en cola» */

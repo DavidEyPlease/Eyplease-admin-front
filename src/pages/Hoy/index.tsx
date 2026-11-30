@@ -31,7 +31,7 @@ const Kpi = ({ label, value, suffix, sub, index }: { label: string, value: numbe
  * No reutiliza la pantalla del Inicio de siempre (sigue intacta tras el interruptor), sólo sus datos.
  */
 const HoyPage = () => {
-    const { loading, country, company, machinery, hasPortal, overview, dailyReports, schedule, scheduleIsPartial, liveNews, pieces, events, problems, resolved, explained, importAt } = usePulse()
+    const { loading, country, company, machinery, hasPortal, overview, dailyReports, schedule, scheduleIsPartial, liveNews, pieces, events, problems, resolved, explained, importAt, laneNotes } = usePulse()
 
     const ranKeys = useMemo(() => new Set(events.filter(event => event.id.startsWith('run-')).map(event => event.id.slice(4).split('|')[0])), [events])
 
@@ -57,7 +57,7 @@ const HoyPage = () => {
             <aside className="pulse-rail order-2 grid gap-3.5 xl:order-none xl:sticky xl:top-[90px] xl:max-h-[calc(100vh-106px)] xl:overflow-y-auto xl:pr-0.5">
                 {/* Los reportes del día y lo que ve el detector salen del portal de Mary Kay: otra empresa no los tiene */}
                 {hasPortal && <ReportsCard reports={dailyReports} explained={explained} importAt={importAt} />}
-                <ScheduleCard lanes={schedule} daily={overview.publishing.daily} ranKeys={ranKeys} partial={scheduleIsPartial} />
+                <ScheduleCard lanes={schedule} daily={overview.publishing.daily} ranKeys={ranKeys} partial={scheduleIsPartial} laneNotes={laneNotes} />
                 <RailExtras liveNews={hasPortal ? liveNews : undefined} showNews={hasPortal} monthly={overview.publishing.monthly} clients={overview.clients} />
             </aside>
 

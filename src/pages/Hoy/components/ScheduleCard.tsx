@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { DailySection } from '@/interfaces/overview'
-import { PulseLane } from '@/interfaces/pulse'
+import { LaneNote, PulseLane } from '@/interfaces/pulse'
 import { cn } from '@/lib/utils'
 import { clock } from '../lib'
 
@@ -11,6 +11,8 @@ interface Props {
     /** Llaves de carril que hoy ya dejaron una corrida (de publicación o del robot) */
     ranKeys: Set<string>
     partial: boolean
+    /** Cómo le fue hoy a cada carril del robot de otra empresa (Zermat); manda sobre el reloj */
+    laneNotes?: Record<string, LaneNote>
 }
 
 /**
@@ -18,7 +20,7 @@ interface Props {
  * la API sabe más (una diaria que ya pasó su hora y no corrió) se marca en rojo en vez de darla
  * por hecha.
  */
-const ScheduleCard = ({ lanes, daily, ranKeys, partial }: Props) => {
+const ScheduleCard = ({ lanes, daily, ranKeys, partial, laneNotes }: Props) => {
     const [now, setNow] = useState(() => clock(new Date()))
     useEffect(() => {
         const id = window.setInterval(() => setNow(clock(new Date())), 30_000)
@@ -43,11 +45,12 @@ const ScheduleCard = ({ lanes, daily, ranKeys, partial }: Props) => {
                     const running = section?.today_status === 'running'
                     const past = lane.time <= now
                     const isNow = running || (current?.key === lane.key && current.time === lane.time && !missing)
-                    const state = missing ? 'bad' : isNow ? 'now' : past || ranKeys.has(lane.key) ? 'done' : ''
+                    const note = laneNotes?.[lane.key]
+                    const state = missing || note?.state === 'bad' ? 'bad' : note ? 'done' : isNow ? 'now' : past || ranKeys.has(lane.key) ? 'done' : ''
                     return (
                         <div key={`${lane.time}-${lane.key}`} className={cn('lane', state)}>
                             <time>{lane.time}</time><i />
-                            <span><b>{lane.label}</b><small>{missing ? 'Le tocaba y no ha salido' : running ? 'En curso: generando las piezas' : failed ? `Salió, con ${failed} ${failed === 1 ? 'falla' : 'fallas'}` : empty ? 'Sin piezas hoy' : lane.hint}</small></span>
+                            <span><b>{lane.label}</b><small>{note ? note.note : missing ? 'Le tocaba y no ha salido' : running ? 'En curso: generando las piezas' : failed ? `Salió, con ${failed} ${failed === 1 ? 'falla' : 'fallas'}` : empty ? 'Sin piezas hoy' : lane.hint}</small></span>
                         </div>
                     )
                 })}

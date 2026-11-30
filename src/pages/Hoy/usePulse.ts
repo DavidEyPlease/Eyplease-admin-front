@@ -12,7 +12,7 @@ import { ApiResponse } from '@/interfaces/common'
 import { DeliveryAlert, DeliveryAlertsResponse } from '@/interfaces/deliveries'
 import { AdminOverview, OverviewWaTicket, ServiceRequest } from '@/interfaces/overview'
 import { IPostRenderRun } from '@/interfaces/posts'
-import { AdminPulse, PulseLane, PulsePieces } from '@/interfaces/pulse'
+import { AdminPulse, LaneNote, PortalRun, PulseLane, PulsePieces } from '@/interfaces/pulse'
 import { DownloadRun } from '@/pages/Reports/useReports'
 import HttpService from '@/services/http'
 import useCompanyStore from '@/store/company'
@@ -246,6 +246,9 @@ const usePulse = () => {
         if (robot.newlySeen.length) saveFirstSeen(robot.newlySeen)
     }, [robot.newlySeen])
     const pieces = useMemo<PulsePieces[]>(() => pulse.response?.pieces ?? [], [pulse.response])
+    /* Las vueltas de hoy del robot del portal de otra empresa (Zermat: Mi Negocio, 30-nov-2026); en Mary Kay vacío */
+    const portalRuns = useMemo<PortalRun[]>(() => pulse.response?.portal_runs ?? [], [pulse.response])
+    const laneNotes = useMemo(() => portalLaneNotes(portalRuns), [portalRuns])
 
     const schedule = useMemo<PulseLane[]>(() => {
         if (pulse.response?.schedule?.length) return pulse.response.schedule
@@ -400,13 +403,16 @@ const usePulse = () => {
             deliveries.response.alerts.forEach(alert => out.push(deliveryEvent(alert, deliveries.response!.generated_at)))
         }
 
+        /* Las vueltas del robot de otra empresa (Zermat). El id empieza con `run-<carril>|` para que el calendario lo dé por corrido */
+        portalRuns.forEach(run => out.push(portalRunEvent(run, portalRuns)))
+
         data?.service_requests.latest.forEach(task => out.push(taskEvent(task, 'request')))
         data?.corrections.latest.forEach(task => out.push(taskEvent(task, 'correction')))
         data?.whatsapp_tickets?.items.forEach(ticket => out.push(ticketEvent(ticket)))
 
         /* Lo de hoy primero y del más reciente al más viejo; lo arrastrado de otros días, al final */
         return out.sort((a, b) => Number(!!a.carried) - Number(!!b.carried) || b.at.localeCompare(a.at))
-    }, [renderRuns.response, robotRuns.response, dailyReports, data, schedule, pieces, machinery, robot.explained, importAt, deliveries.response])
+    }, [renderRuns.response, robotRuns.response, dailyReports, data, schedule, pieces, machinery, robot.explained, importAt, deliveries.response, portalRuns])
 
     /* Lo que hay que atender, por causa: el robot y los reportes ya vienen agrupados por clienta y motivo; lo demás
        (publicaciones, lo que no salió, pedidos y correcciones) es un hecho por tarjeta */
@@ -414,8 +420,8 @@ const usePulse = () => {
         const others = events
             .filter(event => event.group !== 'reports' && (event.tone === 'bad' || event.tone === 'warn'))
             .map(event => ({ id: event.id, tone: event.tone as 'bad' | 'warn', tag: event.tag, title: event.title, what: event.text, actions: event.actions }))
-        return [...robot.problems, ...others].sort((a, b) => Number(a.tone !== 'bad') - Number(b.tone !== 'bad'))
-    }, [events, robot.problems])
+        return [...robot.problems, ...portalProblems(portalRuns), ...others].sort((a, b) => Number(a.tone !== 'bad') - Number(b.tone !== 'bad'))
+    }, [events, robot.problems, portalRuns])
 
     return {
         loading: overview.loading && !data,
@@ -441,7 +447,85 @@ const usePulse = () => {
         explained: robot.explained,
         /** Hora de carga de cada reporte del día */
         importAt,
+        /** Cómo le fue hoy a cada carril del robot de otra empresa (Zermat), para el calendario */
+        laneNotes,
     }
+}
+
+/* ---------- El robot del portal de otra empresa (Zermat: Mi Negocio) ---------- */
+
+const runOk = (run: PortalRun) => run.status === 'ok'
+
+/** La primera vuelta buena DESPUÉS de esta (de cualquier carril o a mano): si existe, la falla ya se recuperó */
+const recoveredBy = (run: PortalRun, runs: PortalRun[]) =>
+    runs.find(other => runOk(other) && other.started_at > run.started_at && other.account === run.account)
+
+const runSummaryText = (run: PortalRun) => {
+    const s = run.summary ?? {}
+    const parts = [
+        s.people != null ? `${s.people} personas` : '',
+        s.bought_month != null ? `${s.bought_month} compraron este mes` : '',
+        s.new_month != null ? `${s.new_month} ${s.new_month === 1 ? 'nueva' : 'nuevas'} del mes` : '',
+        s.created ? `${s.created} ${s.created === 1 ? 'entró' : 'entraron'} a Eyplease+` : '',
+        s.rank_ups ? `${s.rank_ups} ${s.rank_ups === 1 ? 'ascenso' : 'ascensos'}` : '',
+    ].filter(Boolean)
+    const boletin = Object.entries(s.boletin ?? {}).map(([month, state]) => `boletín ${month}: ${state}`)
+    return [...parts, ...boletin].join(' · ')
+}
+
+/** Por carril del calendario, cómo le fue hoy (la última vuelta de ese carril manda) */
+const portalLaneNotes = (runs: PortalRun[]): Record<string, LaneNote> => {
+    const notes: Record<string, LaneNote> = {}
+    runs.forEach(run => {
+        if (runOk(run)) {
+            notes[run.lane] = { state: 'ok', note: run.summary?.people != null ? `Bajó ${run.summary.people} personas` : 'Bajó su grupo' }
+            return
+        }
+        const later = recoveredBy(run, runs)
+        notes[run.lane] = later
+            ? { state: 'recovered', note: `Falló; la recuperó la vuelta de las ${clock(later.started_at)}` }
+            : { state: 'bad', note: run.status === 'login_rejected' ? 'Su portal rechazó el acceso' : 'Falló: no pudo bajar su grupo' }
+    })
+    return notes
+}
+
+/** Un hecho del pulso por cada vuelta del robot */
+const portalRunEvent = (run: PortalRun, runs: PortalRun[]): PulseEvent => {
+    const ok = runOk(run)
+    const later = ok ? undefined : recoveredBy(run, runs)
+    const who = run.name ?? run.account ?? 'su líder'
+    return {
+        id: `run-${run.lane}|${run.id}`,
+        at: run.started_at,
+        time: clock(run.started_at),
+        group: 'reports',
+        tag: 'Robot',
+        tone: ok ? 'ok' : later ? 'warn' : 'bad',
+        title: `Robot de Mi Negocio · ${who}: ${ok ? 'bajó su grupo' : run.status === 'login_rejected' ? 'su portal rechazó el acceso' : 'no pudo bajar su grupo'}`,
+        text: ok
+            ? `${runSummaryText(run)}${run.trigger === 'reintento' ? ' · reintento' : ''}`
+            : `${run.message ?? 'Sin detalle.'}${later ? ` La recuperó la vuelta de las ${clock(later.started_at)}.` : ''}`,
+        thumbs: [],
+        actions: [],
+    }
+}
+
+/** Lo que hay que atender del robot: una líder cuya última vuelta falló y nada la ha recuperado */
+const portalProblems = (runs: PortalRun[]): PulseProblem[] => {
+    const lastByAccount = new Map<string, PortalRun>()
+    runs.forEach(run => lastByAccount.set(run.account ?? run.id, run))
+    return [...lastByAccount.values()].filter(run => !runOk(run)).map(run => ({
+        id: `portal-${run.account ?? run.id}`,
+        tone: 'bad' as const,
+        tag: 'Robot',
+        title: run.status === 'login_rejected'
+            ? `Mi Negocio rechazó el acceso de ${run.name ?? run.account}`
+            : `El robot de Mi Negocio falló para ${run.name ?? run.account}`,
+        what: run.message ?? 'Sin detalle.',
+        todo: run.status === 'login_rejected'
+            ? 'Su usuario o contraseña del portal cambió: captura el nuevo en su ficha («Acceso a Mi Negocio»).'
+            : 'Se vuelve a intentar solo en el siguiente reintento (7:40, 19:40 o 20:40).',
+    }))
 }
 
 export default usePulse
