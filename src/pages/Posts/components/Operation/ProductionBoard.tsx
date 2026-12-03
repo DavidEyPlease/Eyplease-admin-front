@@ -97,19 +97,31 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
 
     const batches = section.batches?.filter(batch => batch.format === stepKey) ?? []
     if (batches.length) {
+        const agentBatches = batches.filter(batch => batch.source === 'agent')
+        const renderBatches = batches.filter(batch => batch.source === 'render')
+        const primary = agentBatches.length ? agentBatches : renderBatches
+        const total = primary.reduce((sum, batch) => sum + batch.total, 0)
+        const made = primary.reduce((sum, batch) => sum + batch.made, 0)
+        const reviewed = agentBatches.reduce((sum, batch) => sum + (batch.reviewed ?? 0), 0)
+        const failures = renderBatches.reduce((sum, batch) => sum + (batch.failed ?? 0), 0)
         return (
             <div className="prod-step now">
                 <div className="t"><FormatIcon step={stepKey} />{STEP_TITLES[stepKey]}</div>
-                {batches.map((batch, index) => (
-                    <div className="prod-batch" key={index}>
-                        {(batches.length > 1 || batch.source === 'render') && <small>{batch.name}</small>}
-                        <div className="c">{formatNumber(batch.made)} <small>/ {formatNumber(batch.total)}</small></div>
-                        <small>{batch.source === 'agent' ? 'Montadas en el servidor' : 'Generadas en la corrida'}</small>
-                        <Bar done={batch.made} total={batch.total} tone={batch.total > 0 && batch.made === batch.total ? 'ok' : undefined} />
-                        {batch.reviewed !== null && <small>Con revisión aprobada · {formatNumber(batch.reviewed)}</small>}
-                        {!!batch.failed && <small>Con error · {formatNumber(batch.failed)}</small>}
-                    </div>
-                ))}
+                <div className="prod-batch">
+                    <div className="c">{formatNumber(made)} <small>/ {formatNumber(total)}</small></div>
+                    <small>{agentBatches.length ? 'Montadas en el servidor' : 'Generadas en las corridas'}</small>
+                    <Bar done={made} total={total} tone={total > 0 && made === total ? 'ok' : undefined} />
+                    {agentBatches.length > 0 && <small>Con revisión aprobada · {formatNumber(reviewed)}</small>}
+                    {!agentBatches.length && failures > 0 && <small>Con error · {formatNumber(failures)}</small>}
+                </div>
+                {batches.length > 1 && <details className="prod-batch-detail">
+                    <summary>Ver {batches.length} lotes</summary>
+                    {batches.map((batch, index) => <p key={index}>
+                        {batch.name} · {formatNumber(batch.made)} / {formatNumber(batch.total)}
+                        {batch.source === 'render' ? ' generadas' : ' montadas'}
+                        {!!batch.failed && ` · ${formatNumber(batch.failed)} con error`}
+                    </p>)}
+                </details>}
                 <small className="prod-catalog">En publicaciones de la sección · {formatNumber(step.done + (step.provisional ?? 0))}</small>
             </div>
         )

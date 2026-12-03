@@ -186,3 +186,7 @@
 .prod-batch { display: grid; gap: .2rem; margin: .3rem 0; }
 .prod-batch > small, .prod-catalog { display: block; font-size: .72rem; line-height: 1.35; overflow-wrap: anywhere; }
 .prod-catalog { margin-top: .45rem; color: var(--muted-foreground); }
+
+.prod-batch-detail { font-size: .72rem; margin-top: .3rem; }
+.prod-batch-detail summary { cursor: pointer; }
+.prod-batch-detail p { margin: .3rem 0; overflow-wrap: anywhere; }
