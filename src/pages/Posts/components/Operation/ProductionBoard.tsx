@@ -95,6 +95,43 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
                 step.queued ? `${formatNumber(step.queued)} en fila` : '',
             ].filter(Boolean).join(' · ')
 
+    const batches = section.batches?.filter(batch => batch.format === stepKey) ?? []
+    if (batches.length) {
+        return (
+            <div className="prod-step now">
+                <div className="t"><FormatIcon step={stepKey} />{STEP_TITLES[stepKey]}</div>
+                {batches.map((batch, index) => (
+                    <div className="prod-batch" key={index}>
+                        {(batches.length > 1 || batch.source === 'render') && <small>{batch.name}</small>}
+                        <div className="c">{formatNumber(batch.made)} <small>/ {formatNumber(batch.total)}</small></div>
+                        <small>{batch.source === 'agent' ? 'Montadas en el servidor' : 'Generadas en la corrida'}</small>
+                        <Bar done={batch.made} total={batch.total} tone={batch.total > 0 && batch.made === batch.total ? 'ok' : undefined} />
+                        {batch.reviewed !== null && <small>Con revisión aprobada · {formatNumber(batch.reviewed)}</small>}
+                        {!!batch.failed && <small>Con error · {formatNumber(batch.failed)}</small>}
+                    </div>
+                ))}
+                <small className="prod-catalog">En publicaciones de la sección · {formatNumber(step.done + (step.provisional ?? 0))}</small>
+            </div>
+        )
+    }
+    const designReports = stepKey === 'design' ? section.reports.filter(report => report.work === 'diseno') : []
+    if (designReports.length) {
+        return (
+            <div className="prod-step">
+                <div className="t">Plantillas</div>
+                {designReports.map(report => {
+                    const made = Math.min(report.total, ...Object.values(report.done))
+                    return <div className="prod-batch" key={report.id}>
+                        {designReports.length > 1 && <small>{report.assignment}</small>}
+                        <div className="c">{formatNumber(made)} <small>de {formatNumber(report.total)}</small></div>
+                        <small>{['entregado', 'aplicado'].includes(report.status) ? 'Modelos entregados' : 'Modelos preparados'}</small>
+                        <Bar done={made} total={report.total} tone={made === report.total ? 'ok' : undefined} />
+                    </div>
+                })}
+                <small className="prod-catalog" title={title}>Activas en catálogo · {formatNumber(step.done)} de {formatNumber(step.total)}</small>
+            </div>
+        )
+    }
     return (
         <div className={cn('prod-step', state)} title={title}>
             <div className="t"><FormatIcon step={stepKey} />{STEP_TITLES[stepKey]}</div>
@@ -109,7 +146,7 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
 }
 
 const Meta = ({ section }: { section: ProductionSection }) => {
-    const parts: React.ReactNode[] = [<>Tocan <b>{formatNumber(section.total)}</b></>]
+    const parts: React.ReactNode[] = [<>Previstas para entrega <b>{formatNumber(section.total)}</b></>]
     if (section.clients) parts.push(<>{formatNumber(section.clients)} clientas</>)
     if (section.makers.astra) parts.push(<>Astra <b>{formatNumber(section.makers.astra)}</b></>)
     if (section.makers.agent) parts.push(<>agente IA <b>{formatNumber(section.makers.agent)}</b></>)
@@ -128,7 +165,12 @@ const SectionRow = ({ section, onSamples }: { section: ProductionSection, onSamp
     const done = section.status.code === 'done'
     const [open, setOpen] = useState(!done)
     const active = !done && section.current !== null && ['running', 'agent', 'incomplete', 'missing'].includes(section.status.code)
-    const steps = STEP_ORDER.filter(key => section.steps[key])
+    const steps = STEP_ORDER.filter(key => section.steps[key] || section.batches?.some(batch => batch.format === key))
+    const privateBatches = section.batches?.filter(batch => batch.source === 'agent') ?? []
+    const tracked = privateBatches.length ? privateBatches : section.batches ?? []
+    const targets = tracked.reduce((sum, batch) => sum + batch.total, 0)
+    const made = tracked.reduce((sum, batch) => sum + batch.made, 0)
+    const percent = targets ? Math.round(1000 * made / targets) / 10 : section.percent
 
     return (
         <div className={cn('prod-sec', done && 'done', active && 'active', !open && 'slim')}>
@@ -141,13 +183,13 @@ const SectionRow = ({ section, onSamples }: { section: ProductionSection, onSamp
                     </div>
                     <Meta section={section} />
                 </div>
-                <div className="big">{pctLabel(section.percent)}<small>de la sección</small></div>
+                <div className="big">{pctLabel(percent)}<small>{privateBatches.length ? 'del montaje privado' : targets ? 'de las corridas' : 'de la sección'}</small></div>
             </div>
 
             {open && (
                 <>
                     <div className="prod-steps" style={{ '--cols': steps.length } as CSSProperties}>
-                        {steps.map(key => <StepBox key={key} section={section} stepKey={key} step={section.steps[key]!} />)}
+                        {steps.map(key => <StepBox key={key} section={section} stepKey={key} step={section.steps[key] ?? {label: STEP_TITLES[key], done: 0, total: 0, complete: false}} />)}
                     </div>
                     {section.notes.length > 0 && (
                         <div className="prod-why">
@@ -234,6 +276,12 @@ const ProductionBoard = ({ production, closingLabel, monthLabel, today }: Props)
     const { summary } = production
     const { vertical, square, video } = summary.formats
     const { start, day } = dayChips(today)
+    const batchHint = (format: 'vertical' | 'square' | 'video', fallback: string) => {
+        const batches = production.sections.flatMap(section => section.batches ?? []).filter(batch => batch.source === 'agent' && batch.format === format)
+        return batches.length
+            ? `${formatNumber(batches.reduce((sum, batch) => sum + batch.made, 0))} de ${formatNumber(batches.reduce((sum, batch) => sum + batch.total, 0))} en montaje privado`
+            : fallback
+    }
 
     return (
         <div className="grid min-w-0 gap-3.5">
@@ -260,15 +308,15 @@ const ProductionBoard = ({ production, closingLabel, monthLabel, today }: Props)
             <div className="prod-meters">
                 <Meter
                     step="vertical" title="Verticales" done={vertical.done} total={vertical.total} striped={vertical.provisional + vertical.queued}
-                    hint={vertical.provisional ? `${formatNumber(vertical.provisional)} con arte provisional (rayado)` : vertical.queued ? `${formatNumber(vertical.queued)} en fila` : 'Ninguna con arte provisional'}
+                    hint={batchHint('vertical', vertical.provisional ? `${formatNumber(vertical.provisional)} con arte provisional (rayado)` : vertical.queued ? `${formatNumber(vertical.queued)} en fila` : 'Ninguna con arte provisional')}
                 />
                 <Meter
                     step="square" title="Cuadradas" done={square.done} total={square.total} striped={square.provisional + square.queued}
-                    hint="Salen del mismo arte que la vertical"
+                    hint={batchHint('square', 'Salen del mismo arte que la vertical')}
                 />
                 <Meter
                     step="video" title="Videos" done={video.done} total={video.total} striped={video.provisional + video.queued}
-                    hint={`Nacen de la vertical final, por capas${video.queued ? ` · ${formatNumber(video.queued)} en fila` : ''}`}
+                    hint={batchHint('video', `Nacen de la vertical final, por capas${video.queued ? ` · ${formatNumber(video.queued)} en fila` : ''}`)}
                 />
                 <Meter
                     step="delivered" title="Entregadas" done={summary.delivered.done} total={summary.delivered.total}

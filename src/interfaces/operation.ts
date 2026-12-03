@@ -155,7 +155,20 @@ export interface ProductionStep {
     waiting?: number
 }
 
+export interface ProductionBatch {
+    name: string
+    section: string
+    format: 'vertical' | 'square' | 'video'
+    source: 'agent' | 'render'
+    made: number
+    total: number
+    reviewed: number | null
+    failed?: number
+    status: string
+}
+
 export interface ProductionSection {
+    batches?: ProductionBatch[]
     key: string
     name: string
     order: number

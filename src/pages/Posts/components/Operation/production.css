@@ -182,3 +182,7 @@
     .prod-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .prod-steps .prod-step:first-child { grid-column: span 2; }
 }
+
+.prod-batch { display: grid; gap: .2rem; margin: .3rem 0; }
+.prod-batch > small, .prod-catalog { display: block; font-size: .72rem; line-height: 1.35; overflow-wrap: anywhere; }
+.prod-catalog { margin-top: .45rem; color: var(--muted-foreground); }
