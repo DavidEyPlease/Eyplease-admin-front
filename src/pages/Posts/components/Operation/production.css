@@ -168,6 +168,10 @@
 .prod-batch { display: grid; gap: .2rem; margin: .3rem 0; }
 .prod-batch > small, .prod-catalog { display: block; font-size: .72rem; line-height: 1.35; overflow-wrap: anywhere; }
 .prod-catalog { margin-top: .45rem; color: var(--muted-foreground); }
+.prod-pace { display: block; margin-top: .35rem; font-size: .72rem; line-height: 1.35; font-weight: 600; color: #5B3BF0; overflow-wrap: anywhere; }
+.prod-pace.bad { color: #E11D48; }
+.dark .prod-pace { color: #A794FF; }
+.dark .prod-pace.bad { color: #FB7185; }
 
 .prod-batch-detail { font-size: .72rem; margin-top: .3rem; }
 .prod-batch-detail summary { cursor: pointer; }

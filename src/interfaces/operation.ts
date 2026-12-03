@@ -147,6 +147,15 @@ export interface ProductionStep {
     /** Formatos: cuántas esperan en la fila del servidor, y desde cuándo */
     queued?: number
     queued_since?: string | null
+    /**
+     * Formatos en fila: el ritmo que midió la API con los archivos que se van subiendo. `queued_since` es cuando se lanzó;
+     * `started_at`, cuando el servidor de verdad empezó (sin él, espera turno detrás de otra sección).
+     */
+    measured?: boolean
+    started_at?: string | null
+    last_at?: string | null
+    per_hour?: number | null
+    eta?: string | null
     /** Plantillas: cuáles faltan */
     missing?: string[]
     report?: Pick<ProductionReport, 'agent' | 'agent_label' | 'assignment' | 'status' | 'total' | 'done' | 'blocked_by' | 'reported_at'> | null

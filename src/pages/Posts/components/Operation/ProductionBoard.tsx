@@ -78,6 +78,20 @@ const stepState = (section: ProductionSection, key: ProductionStepKey, step: Pro
     return step.done === 0 && !moving ? 'wait' : ''
 }
 
+/** La hora de México de una fecha de la API, como la escriben sus notas («13:40»). */
+const clock = (iso?: string | null) => iso
+    ? new Date(iso).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: 'America/Mexico_City' })
+    : ''
+
+/** El ritmo de lo que está en fila, como lo midió la API: a cuántas por hora y cuándo termina, o si espera turno. */
+const paceLabel = (step: ProductionStep) => {
+    if (!step.queued) return ''
+    if (step.per_hour && step.eta) return `${formatNumber(step.queued)} en fila · ~${formatNumber(step.per_hour)} por hora · terminan como a las ${clock(step.eta)}`
+    if (step.started_at) return `${formatNumber(step.queued)} en fila · sin avance desde las ${clock(step.last_at)}`
+    if (step.measured) return `${formatNumber(step.queued)} en fila · esperando turno`
+    return `${formatNumber(step.queued)} en fila`
+}
+
 const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepKey: ProductionStepKey, step: ProductionStep }) => {
     const state = stepState(section, stepKey, step)
     const striped = (step.provisional ?? 0) + (step.queued ?? 0)
@@ -92,7 +106,7 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
             : [
                 `${formatNumber(step.done)} terminadas`,
                 step.provisional ? `${formatNumber(step.provisional)} con arte provisional` : '',
-                step.queued ? `${formatNumber(step.queued)} en fila` : '',
+                paceLabel(step),
             ].filter(Boolean).join(' · ')
 
     const batches = section.batches?.filter(batch => batch.format === stepKey) ?? []
@@ -113,6 +127,7 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
                     <Bar done={made} total={total} tone={total > 0 && made === total ? 'ok' : undefined} />
                     {agentBatches.length > 0 && <small title="Piezas cuyo recibo de revisión confirma la aprobación del formato.">Aprobadas tras revisión · {formatNumber(reviewed)}</small>}
                     {!agentBatches.length && failures > 0 && <small>Con error · {formatNumber(failures)}</small>}
+                    {!!step.queued && <small className={cn('prod-pace', step.started_at && !step.per_hour && 'bad')}>{paceLabel(step)}</small>}
                 </div>
                 {batches.length > 1 && <details className="prod-batch-detail">
                     <summary>Ver {batches.length} lotes</summary>
@@ -153,6 +168,7 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
                     : <>{formatNumber(step.done)} <small>/ {formatNumber(step.total)}</small></>}
             </div>
             <Bar done={step.done} striped={stepKey === 'design' ? 0 : striped} total={step.total} tone={state === 'done' ? 'ok' : state === 'block' ? 'warn' : undefined} />
+            {!!step.queued && <small className={cn('prod-pace', step.started_at && !step.per_hour && 'bad')}>{paceLabel(step)}</small>}
         </div>
     )
 }

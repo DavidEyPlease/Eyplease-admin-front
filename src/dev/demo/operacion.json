@@ -1129,6 +1129,11 @@
       "provisional": 0,
       "queued": 241,
       "queued_since": "2026-12-03T14:15:00+00:00",
+      "measured": true,
+      "started_at": "2026-12-03T16:00:12+00:00",
+      "last_at": "2026-12-03T17:58:40+00:00",
+      "per_hour": 72,
+      "eta": "2026-12-03T21:21:00+00:00",
       "total": 1523,
       "complete": false
      },
@@ -1200,7 +1205,7 @@
      },
      {
       "tone": "run",
-      "text": "241 videos en fila desde las 8:15"
+      "text": "241 videos en fila · ~72 por hora · terminan como a las 15:21"
      },
      {
       "tone": "bad",
@@ -1829,7 +1834,7 @@
    {
     "tone": "run",
     "title": "Armando videos de Estrellas",
-    "text": "241 en fila desde las 8:15",
+    "text": "241 en fila · ~72 por hora · terminan como a las 15:21",
     "section": "stars"
    },
    {
