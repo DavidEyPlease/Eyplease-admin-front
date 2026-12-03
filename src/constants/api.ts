@@ -155,6 +155,8 @@ export const API_ROUTES = {
         /* Entregas del mes: el cierre, los carriles en vivo y las clientas por poner al corriente; y sólo sus avisos (torre) */
         DELIVERIES: '/posts/deliveries',
         DELIVERY_ALERTS: '/posts/deliveries/alerts',
+        /* Operación: si salió cada entrega y cada carril, quién la hizo, sus diseños y los motores */
+        OPERATION: '/posts/operation',
     },
     /* Preparar el mes: lo que falta para el mes que viene (casi todo se palomea solo), las marcas a mano y los pendientes propios */
     MONTH_PREP: {

@@ -6,6 +6,7 @@ import { Company, DEFAULT_COMPANY } from '@/constants/companies'
 import useFetchQuery from '@/hooks/useFetchQuery'
 import useRequestQuery from '@/hooks/useRequestQuery'
 import { DeliveriesResponse } from '@/interfaces/deliveries'
+import { OperationResponse } from '@/interfaces/operation'
 import {
     IClientCoverageResponse,
     IPostRenderRun,
@@ -22,6 +23,7 @@ const coverageKey = (period: string, newsletter: string | undefined, company: Co
 const clientCoverageKey = (params: Record<string, unknown>) => queryKeys.list('posts/coverage/clients', params)
 const RUNS_QUERY_KEY = queryKeys.generic('posts/render-runs')
 const DELIVERIES_QUERY_KEY = queryKeys.generic('posts/deliveries')
+const OPERATION_QUERY_KEY = queryKeys.generic('posts/operation')
 
 const EMPTY_COVERAGE: IPostsCoverageResponse = {
     period: '',
@@ -209,6 +211,18 @@ export const useDeliveries = () => {
     })
 
     return { deliveries: response, loading: loading && !response, isRefetching }
+}
+
+/** Operación: se pide cada 2 minutos mientras la pestaña está abierta (la API la guarda 5). */
+export const useOperation = (enabled: boolean) => {
+    const { response, loading, isRefetching } = useFetchQuery<OperationResponse>(API_ROUTES.POSTS.OPERATION, {
+        customQueryKey: OPERATION_QUERY_KEY,
+        staleTime: 60_000,
+        refetchInterval: 2 * 60_000,
+        enabled,
+    })
+
+    return { operation: response, loading: loading && !response, isRefetching }
 }
 
 /**

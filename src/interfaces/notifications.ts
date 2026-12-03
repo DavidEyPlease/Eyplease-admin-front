@@ -11,6 +11,8 @@ export type NotificationChannel =
     | "assistant_reports"
     /** Pedidos de diseño que pasaron su fecha compromiso sin entrega (ref = el pedido). */
     | "late_designs"
+    /** Lo que se detuvo en la operación de las publicaciones: un carril que no corrió, uno sin diseño, un motor parado (ref = el bloque). */
+    | "operation"
 
 export interface NotificationItem {
     id: string

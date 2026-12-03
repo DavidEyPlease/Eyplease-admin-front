@@ -1,0 +1,1037 @@
+{
+ "period": "2026-12",
+ "closing_of": "2026-11",
+ "month_label": "diciembre",
+ "closing_label": "noviembre",
+ "today": "2026-12-02",
+ "generated_at": "2026-12-02T17:36:33-06:00",
+ "designs_checked_at": "2026-12-02T23:36:33+00:00",
+ "days": [
+  "2026-12-01",
+  "2026-12-02"
+ ],
+ "closing": [
+  {
+   "key": "honor_roll",
+   "name": "Cuadro de Honor",
+   "mode": "auto",
+   "when": "Sale sola del 1 al 7, 1:00 pm",
+   "status": {
+    "code": "done",
+    "tone": "ok",
+    "label": "Salió",
+    "no_design": 0
+   },
+   "published": true,
+   "pieces": 433,
+   "clients": 108,
+   "pending": 0,
+   "pending_no_design": 0,
+   "ready_since": null,
+   "notified": 433,
+   "makers": [
+    {
+     "code": "astra",
+     "label": "Astra",
+     "pieces": 103
+    },
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 329
+    }
+   ],
+   "designs": {
+    "state": "ready",
+    "ready": 4,
+    "total": 4,
+    "missing": []
+   }
+  },
+  {
+   "key": "stars",
+   "name": "Estrellas",
+   "mode": "manual",
+   "when": "Se lanza a mano",
+   "status": {
+    "code": "done",
+    "tone": "ok",
+    "label": "Salió",
+    "no_design": 0
+   },
+   "published": true,
+   "pieces": 911,
+   "clients": 101,
+   "pending": 0,
+   "pending_no_design": 0,
+   "ready_since": "2026-12-01",
+   "notified": 0,
+   "makers": [
+    {
+     "code": "astra",
+     "label": "Astra",
+     "pieces": 670
+    },
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 241
+    }
+   ],
+   "designs": {
+    "state": "ready",
+    "ready": 9,
+    "total": 9,
+    "missing": []
+   }
+  },
+  {
+   "key": "road_to_success",
+   "name": "Camino al Éxito",
+   "mode": "manual",
+   "when": "Se lanza a mano",
+   "status": {
+    "code": "ready",
+    "tone": "plain",
+    "label": "Lista para lanzar",
+    "no_design": 138,
+    "days": 1
+   },
+   "published": false,
+   "pieces": 0,
+   "clients": 0,
+   "pending": 549,
+   "pending_no_design": 138,
+   "ready_since": "2026-12-01",
+   "notified": 0,
+   "makers": [],
+   "designs": {
+    "state": "partial",
+    "ready": 1,
+    "total": 3,
+    "missing": [
+     "Futura Directora",
+     "Target DIQ"
+    ]
+   }
+  },
+  {
+   "key": "new_beginnings",
+   "name": "Nuevos Inicios y Herramientas",
+   "mode": "manual",
+   "when": "Se lanza a mano",
+   "status": {
+    "code": "no_design",
+    "tone": "warn",
+    "label": "Falta el diseño",
+    "no_design": 345
+   },
+   "published": false,
+   "pieces": 0,
+   "clients": 0,
+   "pending": 0,
+   "pending_no_design": 345,
+   "ready_since": "2026-12-01",
+   "notified": 0,
+   "makers": [],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 3,
+    "missing": [
+     "2.ª Herramienta",
+     "3.ª Herramienta",
+     "4.ª Herramienta"
+    ]
+   }
+  },
+  {
+   "key": "pink_circle",
+   "name": "Círculo Rosa",
+   "mode": "manual",
+   "when": "Se lanza a mano",
+   "status": {
+    "code": "no_design",
+    "tone": "warn",
+    "label": "Falta el diseño",
+    "no_design": 1145
+   },
+   "published": false,
+   "pieces": 0,
+   "clients": 0,
+   "pending": 0,
+   "pending_no_design": 1145,
+   "ready_since": "2026-12-02",
+   "notified": 0,
+   "makers": [],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 5,
+    "missing": [
+     "Rosa",
+     "Target Rosa",
+     "VIP",
+     "VIP Plus",
+     "Gold"
+    ]
+   }
+  },
+  {
+   "key": "cuts",
+   "name": "Cortes del Área",
+   "mode": "manual",
+   "when": "Se lanza a mano",
+   "status": {
+    "code": "no_design",
+    "tone": "warn",
+    "label": "Falta el diseño",
+    "no_design": 181
+   },
+   "published": false,
+   "pieces": 0,
+   "clients": 0,
+   "pending": 0,
+   "pending_no_design": 181,
+   "ready_since": "2026-12-01",
+   "notified": 0,
+   "makers": [],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 5,
+    "missing": [
+     "Diseño",
+     "Target 450",
+     "Target 600",
+     "Target 750"
+    ]
+   }
+  },
+  {
+   "key": "honor_roll_national",
+   "name": "Cuadro de Honor del Área",
+   "mode": "auto",
+   "when": "Sale sola del 1 al 7, 4:15 pm",
+   "status": {
+    "code": "done",
+    "tone": "ok",
+    "label": "Salió",
+    "no_design": 88
+   },
+   "published": true,
+   "pieces": 99,
+   "clients": 14,
+   "pending": 0,
+   "pending_no_design": 88,
+   "ready_since": null,
+   "notified": 99,
+   "makers": [
+    {
+     "code": "agent",
+     "label": "Agente IA",
+     "pieces": 11
+    },
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 88
+    }
+   ],
+   "designs": {
+    "state": "partial",
+    "ready": 16,
+    "total": 32,
+    "missing": [
+     "Podio · Ventas personales",
+     "Podio · Ventas personales · Plan Área",
+     "Reina · Ventas personales",
+     "Reina · Ventas personales · Plan Área",
+     "1.ª Princesa · Ventas personales",
+     "1.ª Princesa · Ventas personales · Plan Área",
+     "2.ª Princesa · Ventas personales",
+     "2.ª Princesa · Ventas personales · Plan Área"
+    ]
+   }
+  }
+ ],
+ "live": [
+  {
+   "key": "early",
+   "name": "Ordenantes",
+   "time": "09:00",
+   "note": "Quien ordenó",
+   "alert": true,
+   "today": {
+    "state": "ran",
+    "pieces": 0,
+    "failed": 0,
+    "at": "09:00"
+   },
+   "last_ran": "2026-12-02",
+   "cells": {
+    "2026-12-01": {
+     "state": "ran",
+     "pieces": 934,
+     "failed": 0,
+     "at": "09:00"
+    },
+    "2026-12-02": {
+     "state": "ran",
+     "pieces": 0,
+     "failed": 0,
+     "at": "09:00"
+    }
+   },
+   "makers": [
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 346
+    }
+   ],
+   "designs": {
+    "state": "ready",
+    "ready": 2,
+    "total": 2,
+    "missing": []
+   },
+   "status": {
+    "code": "empty",
+    "tone": "plain",
+    "label": "Corrió · 0 piezas"
+   }
+  },
+  {
+   "key": "live_stars",
+   "name": "Estrellas en vivo",
+   "time": "09:30",
+   "note": "Quien cruzó un nivel",
+   "alert": true,
+   "today": {
+    "state": "missing",
+    "pieces": 0,
+    "failed": 0,
+    "at": null
+   },
+   "last_ran": null,
+   "cells": {
+    "2026-12-01": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    },
+    "2026-12-02": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    }
+   },
+   "makers": [],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 9,
+    "missing": [
+     "Zafiro",
+     "Zafiro · Colombia",
+     "Rubí",
+     "Rubí · Colombia",
+     "Diamante",
+     "Diamante · Colombia",
+     "Esmeralda",
+     "Esmeralda · Colombia"
+    ]
+   },
+   "status": {
+    "code": "missing",
+    "tone": "bad",
+    "label": "No corrió"
+   }
+  },
+  {
+   "key": "live_welcome",
+   "name": "Bienvenidas",
+   "time": "09:45",
+   "note": "Quien entró a la unidad",
+   "alert": true,
+   "today": {
+    "state": "ran",
+    "pieces": 99,
+    "failed": 0,
+    "at": "09:45"
+   },
+   "last_ran": "2026-12-02",
+   "cells": {
+    "2026-12-01": {
+     "state": "ran",
+     "pieces": 144,
+     "failed": 0,
+     "at": "09:45"
+    },
+    "2026-12-02": {
+     "state": "ran",
+     "pieces": 99,
+     "failed": 0,
+     "at": "09:45"
+    }
+   },
+   "makers": [
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 81
+    }
+   ],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 1,
+    "missing": [
+     "Bienvenida"
+    ]
+   },
+   "status": {
+    "code": "no_design",
+    "tone": "warn",
+    "label": "Salió · le falta el diseño"
+   }
+  },
+  {
+   "key": "live_honor_roll",
+   "name": "Cuadro de Honor en vivo",
+   "time": "11:30",
+   "note": "Cuando cambia el podio",
+   "alert": true,
+   "today": {
+    "state": "ran",
+    "pieces": 640,
+    "failed": 128,
+    "at": "11:30"
+   },
+   "last_ran": "2026-12-02",
+   "cells": {
+    "2026-12-01": {
+     "state": "ran",
+     "pieces": 440,
+     "failed": 0,
+     "at": "11:30"
+    },
+    "2026-12-02": {
+     "state": "ran",
+     "pieces": 640,
+     "failed": 128,
+     "at": "11:30"
+    }
+   },
+   "makers": [
+    {
+     "code": "astra",
+     "label": "Astra",
+     "pieces": 103
+    },
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 329
+    }
+   ],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 4,
+    "missing": [
+     "En vivo · Podio",
+     "En vivo · Reina",
+     "En vivo · 1.ª Princesa",
+     "En vivo · 2.ª Princesa"
+    ]
+   },
+   "status": {
+    "code": "failed",
+    "tone": "warn",
+    "label": "Corrió con 128 fallas"
+   }
+  },
+  {
+   "key": "live_honor_roll_cierre",
+   "name": "Cuadro de Honor del cierre",
+   "time": "13:00",
+   "note": "Del 1 al 7",
+   "alert": true,
+   "today": {
+    "state": "ran",
+    "pieces": 183,
+    "failed": 2,
+    "at": "13:00"
+   },
+   "last_ran": "2026-12-02",
+   "cells": {
+    "2026-12-01": {
+     "state": "ran",
+     "pieces": 85,
+     "failed": 0,
+     "at": "13:00"
+    },
+    "2026-12-02": {
+     "state": "ran",
+     "pieces": 183,
+     "failed": 2,
+     "at": "13:00"
+    }
+   },
+   "makers": [
+    {
+     "code": "astra",
+     "label": "Astra",
+     "pieces": 103
+    },
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 329
+    }
+   ],
+   "designs": {
+    "state": "ready",
+    "ready": 4,
+    "total": 4,
+    "missing": []
+   },
+   "status": {
+    "code": "failed",
+    "tone": "warn",
+    "label": "Corrió con 2 fallas"
+   }
+  },
+  {
+   "key": "live_initiators",
+   "name": "Nuevo Inicio",
+   "time": "14:00",
+   "note": "La Iniciadora que sumó",
+   "alert": true,
+   "today": {
+    "state": "missing",
+    "pieces": 0,
+    "failed": 0,
+    "at": null
+   },
+   "last_ran": null,
+   "cells": {
+    "2026-12-01": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    },
+    "2026-12-02": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    }
+   },
+   "makers": [],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 1,
+    "missing": [
+     "Felicitación a la Iniciadora"
+    ]
+   },
+   "status": {
+    "code": "missing",
+    "tone": "bad",
+    "label": "No corrió"
+   }
+  },
+  {
+   "key": "live_production_goal",
+   "name": "¡Logró su meta!",
+   "time": "14:15",
+   "note": "Sólo en días de reto",
+   "alert": false,
+   "today": {
+    "state": "missing",
+    "pieces": 0,
+    "failed": 0,
+    "at": null
+   },
+   "last_ran": null,
+   "cells": {
+    "2026-12-01": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    },
+    "2026-12-02": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    }
+   },
+   "makers": [],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 1,
+    "missing": [
+     "¡Logró su meta!"
+    ]
+   },
+   "status": {
+    "code": "quiet",
+    "tone": "plain",
+    "label": "Sin reto hoy"
+   }
+  },
+  {
+   "key": "live_pink_circle",
+   "name": "Círculo Rosa en vivo",
+   "time": "14:30",
+   "note": "Quien movió corazones",
+   "alert": true,
+   "today": {
+    "state": "missing",
+    "pieces": 0,
+    "failed": 0,
+    "at": null
+   },
+   "last_ran": "2026-12-01",
+   "cells": {
+    "2026-12-01": {
+     "state": "ran",
+     "pieces": 1593,
+     "failed": 0,
+     "at": "14:30"
+    },
+    "2026-12-02": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    }
+   },
+   "makers": [
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 565
+    }
+   ],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 15,
+    "missing": [
+     "En vivo · Target Rosa · con producto",
+     "En vivo · Target Rosa · sin producto",
+     "En vivo · Rosa · con producto",
+     "En vivo · Rosa · sin producto",
+     "En vivo · VIP · con producto",
+     "En vivo · VIP · sin producto",
+     "En vivo · VIP Plus · con producto",
+     "En vivo · VIP Plus · sin producto"
+    ]
+   },
+   "status": {
+    "code": "missing",
+    "tone": "bad",
+    "label": "No corrió"
+   }
+  },
+  {
+   "key": "live_honor_roll_national",
+   "name": "Cuadro de Honor del Área",
+   "time": "15:15",
+   "note": "Cuando cambia el podio",
+   "alert": true,
+   "today": {
+    "state": "ran",
+    "pieces": 198,
+    "failed": 11,
+    "at": "15:15"
+   },
+   "last_ran": "2026-12-02",
+   "cells": {
+    "2026-12-01": {
+     "state": "ran",
+     "pieces": 0,
+     "failed": 0,
+     "at": "15:15"
+    },
+    "2026-12-02": {
+     "state": "ran",
+     "pieces": 198,
+     "failed": 11,
+     "at": "15:15"
+    }
+   },
+   "makers": [
+    {
+     "code": "agent",
+     "label": "Agente IA",
+     "pieces": 11
+    },
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 88
+    }
+   ],
+   "designs": {
+    "state": "partial",
+    "ready": 4,
+    "total": 16,
+    "missing": [
+     "En vivo · Podio · Ventas personales",
+     "En vivo · Reina · Ventas personales",
+     "En vivo · 1.ª Princesa · Ventas personales",
+     "En vivo · 2.ª Princesa · Ventas personales",
+     "En vivo · Podio · Producción de unidad",
+     "En vivo · Podio · Producción de unidad · Plan Área",
+     "En vivo · Reina · Producción de unidad",
+     "En vivo · Reina · Producción de unidad · Plan Área"
+    ]
+   },
+   "status": {
+    "code": "failed",
+    "tone": "warn",
+    "label": "Corrió con 11 fallas"
+   }
+  },
+  {
+   "key": "live_honor_roll_national_cierre",
+   "name": "CdH del Área · cierre",
+   "time": "16:15",
+   "note": "Del 1 al 7",
+   "alert": true,
+   "today": {
+    "state": "ran",
+    "pieces": 0,
+    "failed": 99,
+    "at": "16:15"
+   },
+   "last_ran": "2026-12-02",
+   "cells": {
+    "2026-12-01": {
+     "state": "ran",
+     "pieces": 0,
+     "failed": 0,
+     "at": "16:15"
+    },
+    "2026-12-02": {
+     "state": "ran",
+     "pieces": 0,
+     "failed": 99,
+     "at": "16:15"
+    }
+   },
+   "makers": [
+    {
+     "code": "agent",
+     "label": "Agente IA",
+     "pieces": 11
+    },
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 88
+    }
+   ],
+   "designs": {
+    "state": "ready",
+    "ready": 16,
+    "total": 16,
+    "missing": []
+   },
+   "status": {
+    "code": "failed",
+    "tone": "warn",
+    "label": "Corrió con 99 fallas"
+   }
+  },
+  {
+   "key": "birthdays",
+   "name": "Cumpleaños y aniversarios",
+   "time": "20:00",
+   "note": "Los de mañana",
+   "alert": true,
+   "today": {
+    "state": "later",
+    "pieces": 0,
+    "failed": 0,
+    "at": null
+   },
+   "last_ran": "2026-12-01",
+   "cells": {
+    "2026-12-01": {
+     "state": "ran",
+     "pieces": 123,
+     "failed": 0,
+     "at": "20:00"
+    },
+    "2026-12-02": {
+     "state": "later",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    }
+   },
+   "makers": [
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 75
+    }
+   ],
+   "designs": {
+    "state": "ready",
+    "ready": 7,
+    "total": 7,
+    "missing": []
+   },
+   "status": {
+    "code": "later",
+    "tone": "plain",
+    "label": "A las 20:00"
+   }
+  }
+ ],
+ "engines": [
+  {
+   "key": "agent_images",
+   "name": "Agente de imágenes",
+   "note": "Ordenantes y Círculo Rosa",
+   "agent": true,
+   "waiting": 0,
+   "running": 0,
+   "scheduled": 0,
+   "oldest_minutes": 0,
+   "failed_24h": 0,
+   "last_failed_at": null,
+   "worker": true,
+   "socket": true,
+   "status": {
+    "code": "idle",
+    "tone": "ok",
+    "label": "Al día"
+   }
+  },
+  {
+   "key": "agent_unit",
+   "name": "Agente del Cuadro de Honor",
+   "note": "De la unidad",
+   "agent": true,
+   "waiting": 0,
+   "running": 0,
+   "scheduled": 0,
+   "oldest_minutes": 0,
+   "failed_24h": 0,
+   "last_failed_at": null,
+   "worker": true,
+   "socket": true,
+   "status": {
+    "code": "idle",
+    "tone": "ok",
+    "label": "Al día"
+   }
+  },
+  {
+   "key": "agent_area",
+   "name": "Agente del Cuadro de Honor del Área",
+   "note": "Del Área",
+   "agent": true,
+   "waiting": 0,
+   "running": 0,
+   "scheduled": 0,
+   "oldest_minutes": 0,
+   "failed_24h": 1,
+   "last_failed_at": "2026-12-02T23:34:19+00:00",
+   "worker": true,
+   "socket": true,
+   "status": {
+    "code": "idle",
+    "tone": "ok",
+    "label": "Al día"
+   }
+  },
+  {
+   "key": "fill",
+   "name": "Piezas con plantilla",
+   "note": "Llenado y publicación",
+   "agent": false,
+   "waiting": 0,
+   "running": 0,
+   "scheduled": 0,
+   "oldest_minutes": 0,
+   "failed_24h": 0,
+   "last_failed_at": null,
+   "worker": true,
+   "socket": null,
+   "status": {
+    "code": "idle",
+    "tone": "ok",
+    "label": "Al día"
+   }
+  },
+  {
+   "key": "videos",
+   "name": "Videos",
+   "note": "Los arma el servidor",
+   "agent": false,
+   "waiting": 294,
+   "running": 2,
+   "scheduled": 0,
+   "oldest_minutes": 41,
+   "failed_24h": 1,
+   "last_failed_at": "2026-12-02T13:35:59+00:00",
+   "worker": true,
+   "socket": null,
+   "status": {
+    "code": "working",
+    "tone": "plain",
+    "label": "Trabajando"
+   }
+  },
+  {
+   "key": "notices",
+   "name": "Avisos a las clientas",
+   "note": "Notificaciones y herramientas",
+   "agent": false,
+   "waiting": 0,
+   "running": 0,
+   "scheduled": 684,
+   "oldest_minutes": 0,
+   "failed_24h": 0,
+   "last_failed_at": null,
+   "worker": true,
+   "socket": null,
+   "status": {
+    "code": "idle",
+    "tone": "ok",
+    "label": "Al día"
+   }
+  }
+ ],
+ "tmp": 31,
+ "alerts": [
+  {
+   "id": "live-live_stars-2026-12-02",
+   "tone": "bad",
+   "block": "live",
+   "title": "Estrellas en vivo no corrió hoy",
+   "text": "Le tocaba a las 09:30 y no dejó registro. No tiene diseño de diciembre activo.",
+   "at": "2026-12-02T23:36:33+00:00"
+  },
+  {
+   "id": "live-live_initiators-2026-12-02",
+   "tone": "bad",
+   "block": "live",
+   "title": "Nuevo Inicio no corrió hoy",
+   "text": "Le tocaba a las 14:00 y no dejó registro. No tiene diseño de diciembre activo.",
+   "at": "2026-12-02T23:36:33+00:00"
+  },
+  {
+   "id": "live-live_pink_circle-2026-12-02",
+   "tone": "bad",
+   "block": "live",
+   "title": "Círculo Rosa en vivo no corrió hoy",
+   "text": "Le tocaba a las 14:30 y no dejó registro. No tiene diseño de diciembre activo.",
+   "at": "2026-12-02T23:36:33+00:00"
+  },
+  {
+   "id": "closing-road_to_success-design",
+   "tone": "warn",
+   "block": "closing",
+   "title": "Camino al Éxito del cierre: falta el diseño",
+   "text": "138 piezas sin plantilla del mes. Si no va este mes, apágala en «Qué falta».",
+   "at": "2026-12-02T23:36:33+00:00"
+  },
+  {
+   "id": "closing-new_beginnings-design",
+   "tone": "warn",
+   "block": "closing",
+   "title": "Nuevos Inicios y Herramientas del cierre: falta el diseño",
+   "text": "345 piezas sin plantilla del mes. Si no va este mes, apágala en «Qué falta».",
+   "at": "2026-12-02T23:36:33+00:00"
+  },
+  {
+   "id": "closing-pink_circle-design",
+   "tone": "warn",
+   "block": "closing",
+   "title": "Círculo Rosa del cierre: falta el diseño",
+   "text": "1145 piezas sin plantilla del mes. Si no va este mes, apágala en «Qué falta».",
+   "at": "2026-12-02T23:36:33+00:00"
+  },
+  {
+   "id": "closing-cuts-design",
+   "tone": "warn",
+   "block": "closing",
+   "title": "Cortes del Área del cierre: falta el diseño",
+   "text": "181 piezas sin plantilla del mes. Si no va este mes, apágala en «Qué falta».",
+   "at": "2026-12-02T23:36:33+00:00"
+  },
+  {
+   "id": "closing-honor_roll_national-design",
+   "tone": "warn",
+   "block": "closing",
+   "title": "Cuadro de Honor del Área del cierre: falta el diseño",
+   "text": "88 piezas sin plantilla del mes. Si no va este mes, apágala en «Qué falta».",
+   "at": "2026-12-02T23:36:33+00:00"
+  },
+  {
+   "id": "designs-live_welcome-2026-12",
+   "tone": "warn",
+   "block": "designs",
+   "title": "Bienvenidas: sin diseño de diciembre",
+   "text": "Hoy salió, pero no encuentra diseño activo del mes: dejará de salir. Faltan Bienvenida.",
+   "at": "2026-12-02T23:36:33+00:00"
+  },
+  {
+   "id": "live-live_honor_roll-2026-12-02-failed",
+   "tone": "warn",
+   "block": "live",
+   "title": "Cuadro de Honor en vivo: 128 piezas fallaron hoy",
+   "text": "Salieron 640. Las que fallaron no le llegaron a su clienta.",
+   "at": "2026-12-02T23:36:33+00:00"
+  },
+  {
+   "id": "designs-live_honor_roll-2026-12",
+   "tone": "warn",
+   "block": "designs",
+   "title": "Cuadro de Honor en vivo: sin diseño de diciembre",
+   "text": "Hoy salió, pero no encuentra diseño activo del mes: dejará de salir. Faltan En vivo · Podio, En vivo · Reina, En vivo · 1.ª Princesa y En vivo · 2.ª Princesa.",
+   "at": "2026-12-02T23:36:33+00:00"
+  },
+  {
+   "id": "live-live_honor_roll_cierre-2026-12-02-failed",
+   "tone": "warn",
+   "block": "live",
+   "title": "Cuadro de Honor del cierre: 2 piezas fallaron hoy",
+   "text": "Salieron 183. Las que fallaron no le llegaron a su clienta.",
+   "at": "2026-12-02T23:36:33+00:00"
+  },
+  {
+   "id": "live-live_honor_roll_national-2026-12-02-failed",
+   "tone": "warn",
+   "block": "live",
+   "title": "Cuadro de Honor del Área: 11 piezas fallaron hoy",
+   "text": "Salieron 198. Las que fallaron no le llegaron a su clienta.",
+   "at": "2026-12-02T23:36:33+00:00"
+  },
+  {
+   "id": "live-live_honor_roll_national_cierre-2026-12-02-failed",
+   "tone": "warn",
+   "block": "live",
+   "title": "CdH del Área · cierre: 99 piezas fallaron hoy",
+   "text": "Salieron 0. Las que fallaron no le llegaron a su clienta.",
+   "at": "2026-12-02T23:36:33+00:00"
+  }
+ ]
+}

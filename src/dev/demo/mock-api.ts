@@ -9,6 +9,7 @@ import demoCumplePieceImg from './plantillas-base/cumple-pieza.jpg'
 import growthWeb from './growth-web.json'
 import entregas from './entregas.json'
 import monthPrep from './month-prep.json'
+import operacion from './operacion.json'
 
 const now = new Date()
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -202,9 +203,10 @@ const zermatOverview = {
 const zermatAttention = [{ country: 'MEX', attention: 0 }, { country: 'COL', attention: 0 }]
 
 const notifications = {
-    unread: { whatsapp: 6, service_requests: 3, corrections: 1, delivery_failures: 0, card_failures: 1, assistant_reports: 0, late_designs: 0 }, unread_total: 11,
-    seen_at: { whatsapp: null, service_requests: null, corrections: null, delivery_failures: null, card_failures: null, assistant_reports: null, late_designs: null },
+    unread: { whatsapp: 6, service_requests: 3, corrections: 1, delivery_failures: 0, card_failures: 1, assistant_reports: 0, late_designs: 0, operation: 3 }, unread_total: 14,
+    seen_at: { whatsapp: null, service_requests: null, corrections: null, delivery_failures: null, card_failures: null, assistant_reports: null, late_designs: null, operation: null },
     items: [
+        ...operacion.alerts.filter(alert => alert.tone === 'bad').map((alert, index) => ({ id: `op:${alert.id}`, channel: 'operation', title: alert.title, detail: alert.text, at: iso(5 + index), count: 1, ref: alert.block })),
         { id: 'n1', channel: 'whatsapp', title: 'Clienta de ejemplo A', detail: '¿Ya quedó mi invitación?', at: iso(12), count: 2, ref: null },
         { id: 'n2', channel: 'service_requests', title: '#581 Invitación · Junta de unidad', detail: 'Sin asignar', at: iso(40), count: 1, ref: 'task-581' },
         { id: 'n3', channel: 'corrections', title: '#572 Invitación · cambiar la hora', detail: 'Pidió corrección', at: iso(95), count: 1, ref: 'task-572' },
@@ -1241,6 +1243,7 @@ export const installMockApi = () => {
         }
         else if (path === '/posts/runs') response = respond([...postRuns, ...zermatPostRuns])
         // Entregas del mes: datos reales del 9-nov-2026 con nombres y cuentas cambiados (abrir con `?hoy=2026-11-09`)
+        else if (path === '/posts/operation') response = respond(operacion)
         else if (path === '/posts/deliveries') response = respond(entregas)
         else if (path === '/posts/deliveries/alerts') response = respond({ generated_at: entregas.generated_at, alerts: entregas.alerts })
         else if (path === '/month-prep') { if (url.searchParams.get('fresh')) await wait(1500); response = respond(monthPrepResponse(url.searchParams.get('period') ?? String(monthPrep.period))) }

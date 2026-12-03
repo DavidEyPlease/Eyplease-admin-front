@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { useNavigate } from "react-router"
 import {
+    ActivityIcon,
     BellIcon,
     CheckCheckIcon,
     ClockAlertIcon,
@@ -34,6 +35,7 @@ const CHANNEL = {
     card_failures: { label: "Cobro con tarjeta", icon: CreditCardIcon, tone: "bg-rose-100 dark:bg-rose-400/15 text-rose-700 dark:text-rose-300" },
     assistant_reports: { label: "Reportó una falla", icon: LifeBuoyIcon, tone: "bg-sky-100 dark:bg-sky-400/15 text-sky-700 dark:text-sky-300" },
     late_designs: { label: "Diseño atrasado", icon: ClockAlertIcon, tone: "bg-orange-100 dark:bg-orange-400/15 text-orange-800 dark:text-orange-200" },
+    operation: { label: "Operación", icon: ActivityIcon, tone: "bg-fuchsia-100 dark:bg-fuchsia-400/15 text-fuchsia-700 dark:text-fuchsia-300" },
 } as const satisfies Record<NotificationChannel, { label: string; icon: typeof BellIcon; tone: string }>
 
 /* Un canal que la API estrene antes que el panel no debe tumbar la campana: se pinta genérico. */
@@ -74,6 +76,10 @@ const NotificationCenter = () => {
         }
         if (item.channel === "assistant_reports") {
             navigate(ref ? APP_ROUTES.CLIENTS.DETAIL.replace(":id", ref) : APP_ROUTES.CLIENTS.LIST)
+            return
+        }
+        if (item.channel === "operation") {
+            navigate(`${APP_ROUTES.POSTS.DASHBOARD}?tab=operacion`)
             return
         }
         if (item.channel === "card_failures") {

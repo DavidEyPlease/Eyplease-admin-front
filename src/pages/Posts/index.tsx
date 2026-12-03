@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { CalendarCheckIcon, CalendarClockIcon, GridIcon, ListChecksIcon } from 'lucide-react'
+import { ActivityIcon, CalendarCheckIcon, CalendarClockIcon, GridIcon, ListChecksIcon } from 'lucide-react'
 
 import { PostArtifact } from '@/interfaces/posts'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/uishadcn/ui/tabs'
@@ -8,9 +8,10 @@ import Board from './components/Board'
 import ClientsTab from './components/Clients'
 import Deliveries from './components/Deliveries'
 import MonthPrep from './components/MonthPrep'
+import Operation from './components/Operation'
 import { currentPeriod, defaultPeriod, shiftPeriod } from './page-utils'
 import { useMonthPrep, useMonthPrepActions, useMonthPrepRefresh } from './useMonthPrep'
-import { useClientCoverage, useDeliveries, useLaunchClosing, usePostPauses, usePostRenderRuns, usePostsCoverage, usePublishForClient, usePublishPosts } from './usePosts'
+import { useClientCoverage, useDeliveries, useLaunchClosing, useOperation, usePostPauses, usePostRenderRuns, usePostsCoverage, usePublishForClient, usePublishPosts } from './usePosts'
 import PageHead from "@/layouts/TopShell/PageHead"
 import { isNewShell } from "@/layouts/TopShell/useNewShell"
 import { DEFAULT_COMPANY } from "@/constants/companies"
@@ -21,6 +22,7 @@ import '@/pages/Growth/growth.css'
 import './posts.css'
 
 const TABS = [
+    { value: 'operacion', label: 'Operación', icon: <ActivityIcon /> },
     { value: 'entregas', label: 'Entregas', icon: <CalendarCheckIcon /> },
     { value: 'preparar', label: 'Próximo mes', icon: <CalendarClockIcon /> },
     { value: 'control', label: 'Qué falta', icon: <ListChecksIcon /> },
@@ -28,6 +30,7 @@ const TABS = [
 ]
 
 const HEAD: Record<string, { title: React.ReactNode, sub: string }> = {
+    operacion: { title: <>¿Ya salió <em>todo</em>?</>, sub: 'Cada cierre y cada carril en vivo: si salió, quién lo hizo, si están sus diseños y si algo se detuvo. Lo que se detiene también llega a la campana.' },
     entregas: { title: <>Lo que se entrega <em>este mes</em></>, sub: 'El cierre, lo en vivo y las clientas pendientes. Lo atrasado, arriba.' },
     preparar: { title: <>Lo que falta para <em>el mes que viene</em></>, sub: 'Para adelantarlo: diseños, boletín, Biblioteca y revistas. Se palomea solo en cuanto se sube.' },
     control: { title: <>Qué falta por publicar <em>y por qué</em></>, sub: 'Cada archivo que todavía no sale, según lo que lo detiene: falta arte, está listo para generarse, se está generando o está apagado a propósito.' },
@@ -59,6 +62,7 @@ const PostsPage = () => {
     const { pause, resume, saving } = usePostPauses()
     const { publishForClient, publishingClient } = usePublishForClient(period)
     const { deliveries, loading: loadingDeliveries, isRefetching: refetchingDeliveries } = useDeliveries()
+    const { operation, loading: loadingOperation, isRefetching: refetchingOperation } = useOperation(tab === 'operacion')
     const { launch, launching } = useLaunchClosing()
     const { publishForClient: publishClientNow, publishingClient: publishingClientNow } = usePublishForClient(currentPeriod())
 
@@ -104,6 +108,10 @@ const PostsPage = () => {
                         </TabsTrigger>
                     ))}
                 </TabsList>
+
+                <TabsContent value="operacion">
+                    <Operation data={operation} loading={loadingOperation} isRefetching={refetchingOperation} />
+                </TabsContent>
 
                 <TabsContent value="entregas">
                     <Deliveries
