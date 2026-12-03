@@ -1,0 +1,309 @@
+import { CSSProperties, useState } from 'react'
+import { ChevronDownIcon, ImageIcon } from 'lucide-react'
+
+import {
+    OperationProduction,
+    ProductionSection,
+    ProductionStep,
+    ProductionStepKey,
+    ProductionTone,
+} from '@/interfaces/operation'
+import { cn } from '@/lib/utils'
+import { formatNumber } from '../../page-utils'
+import ProductionAgents from './ProductionAgents'
+import ProductionSamplesModal from './ProductionSamples'
+import './production.css'
+
+/** Cuántos renglones de «Ahora mismo» se ven de entrada. */
+const NOW_SHOWN = 6
+
+const STEP_ORDER: ProductionStepKey[] = ['design', 'vertical', 'square', 'video', 'delivered']
+
+const STEP_TITLES: Record<ProductionStepKey, string> = {
+    design: 'Plantillas',
+    vertical: 'Verticales',
+    square: 'Cuadradas',
+    video: 'Capas y video',
+    delivered: 'Entregadas',
+}
+
+const CHIP: Record<ProductionTone, string> = { ok: 'ok', run: 'run', warn: 'warn', bad: 'bad', plain: 'off' }
+
+const pct = (part: number, total: number) => (total > 0 ? Math.min(100, (100 * part) / total) : 0)
+const pctLabel = (value: number | null) => (value === null ? '—' : `${Number.isInteger(value) ? value : value.toFixed(1)}%`)
+
+/** El dibujito de cada formato: vertical, cuadrada, video (triángulo) y entregada (círculo). */
+export const FormatIcon = ({ step }: { step: ProductionStepKey }) => {
+    if (step === 'design') return null
+    return <i className={cn('prod-fmt', step)} aria-hidden="true" />
+}
+
+/** La barra: lo terminado lleno; lo provisional y lo que está en fila, rayado. */
+const Bar = ({ done, striped = 0, total, tone }: { done: number, striped?: number, total: number, tone?: 'ok' | 'warn' }) => (
+    <span className={cn('prod-bar', tone)}>
+        <i className="d" style={{ width: `${pct(done, total)}%` }} />
+        {striped > 0 && <i className="p" style={{ width: `${Math.min(pct(striped, total), 100 - pct(done, total))}%` }} />}
+    </span>
+)
+
+const Meter = ({ step, title, done, total, striped, hint, hintTone }: {
+    step: ProductionStepKey, title: string, done: number, total: number, striped?: number, hint: string, hintTone?: 'bad' | 'warn'
+}) => (
+    <div className="prod-meter shell-glass pulse-rise rounded-3xl">
+        <div className="top">
+            <span className="lbl"><FormatIcon step={step} />{title}</span>
+            <span className="pct">{pctLabel(total > 0 ? Math.round(pct(done, total)) : null)}</span>
+        </div>
+        <div className="num"><b>{formatNumber(done)}</b> de {formatNumber(total)} {step === 'delivered' ? 'avisadas' : step === 'video' ? 'terminados' : 'terminadas'}</div>
+        <Bar done={done} striped={striped} total={total} tone={total > 0 && done >= total ? 'ok' : undefined} />
+        <div className={cn('hint', hintTone)}>{hint}</div>
+    </div>
+)
+
+/**
+ * Cómo se ve un paso: terminado, el de ahora, detenido o esperando su turno. Un formato está detenido cuando se queda
+ * atrás de donde nace (la vertical de lo publicado; la cuadrada y el video, de la vertical) y nada lo está haciendo.
+ */
+const stepState = (section: ProductionSection, key: ProductionStepKey, step: ProductionStep) => {
+    if (step.complete) return 'done'
+    if (key === 'design') return 'block'
+
+    const working = ['running', 'agent'].includes(section.status.code)
+    if (key === 'delivered') return (step.incomplete ?? 0) > 0 ? 'block' : working && section.current === key ? 'now' : step.done === 0 ? 'wait' : ''
+
+    const moving = (step.queued ?? 0) > 0 || (step.provisional ?? 0) > 0
+    const source = key === 'vertical' ? section.posts : section.steps.vertical?.done ?? section.posts
+    if (!moving && step.done + (step.provisional ?? 0) < source) return 'block'
+    if ((working || moving) && section.current === key) return 'now'
+    return step.done === 0 && !moving ? 'wait' : ''
+}
+
+const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepKey: ProductionStepKey, step: ProductionStep }) => {
+    const state = stepState(section, stepKey, step)
+    const striped = (step.provisional ?? 0) + (step.queued ?? 0)
+    const title = stepKey === 'design'
+        ? (step.missing?.length ? `Faltan: ${step.missing.join(', ')}` : 'Todas las plantillas del mes están activas')
+        : stepKey === 'delivered'
+            ? [
+                `${formatNumber(step.done)} avisadas con todos sus formatos`,
+                step.incomplete ? `${formatNumber(step.incomplete)} avisadas a medias` : '',
+                step.waiting ? `${formatNumber(step.waiting)} completas sin avisar` : '',
+            ].filter(Boolean).join(' · ')
+            : [
+                `${formatNumber(step.done)} terminadas`,
+                step.provisional ? `${formatNumber(step.provisional)} con arte provisional` : '',
+                step.queued ? `${formatNumber(step.queued)} en fila` : '',
+            ].filter(Boolean).join(' · ')
+
+    return (
+        <div className={cn('prod-step', state)} title={title}>
+            <div className="t"><FormatIcon step={stepKey} />{STEP_TITLES[stepKey]}</div>
+            <div className="c">
+                {stepKey === 'design'
+                    ? <>{formatNumber(step.done)} <small>de {formatNumber(step.total)}</small></>
+                    : <>{formatNumber(step.done)} <small>/ {formatNumber(step.total)}</small></>}
+            </div>
+            <Bar done={step.done} striped={stepKey === 'design' ? 0 : striped} total={step.total} tone={state === 'done' ? 'ok' : state === 'block' ? 'warn' : undefined} />
+        </div>
+    )
+}
+
+const Meta = ({ section }: { section: ProductionSection }) => {
+    const parts: React.ReactNode[] = [<>Tocan <b>{formatNumber(section.total)}</b></>]
+    if (section.clients) parts.push(<>{formatNumber(section.clients)} clientas</>)
+    if (section.makers.astra) parts.push(<>Astra <b>{formatNumber(section.makers.astra)}</b></>)
+    if (section.makers.agent) parts.push(<>agente IA <b>{formatNumber(section.makers.agent)}</b></>)
+    if (section.makers.template) parts.push(<>plantilla <b>{formatNumber(section.makers.template)}</b></>)
+    if (section.when) parts.push(<>{section.when.charAt(0).toLowerCase() + section.when.slice(1)}</>)
+    if (section.paused) parts.push(<>{formatNumber(section.paused)} apagadas a propósito</>)
+
+    return (
+        <div className="meta">
+            {parts.map((part, index) => <span key={index}>{index > 0 && ' · '}{part}</span>)}
+        </div>
+    )
+}
+
+const SectionRow = ({ section, onSamples }: { section: ProductionSection, onSamples: (section: ProductionSection) => void }) => {
+    const done = section.status.code === 'done'
+    const [open, setOpen] = useState(!done)
+    const active = !done && section.current !== null && ['running', 'agent', 'incomplete', 'missing'].includes(section.status.code)
+    const steps = STEP_ORDER.filter(key => section.steps[key])
+
+    return (
+        <div className={cn('prod-sec', done && 'done', active && 'active', !open && 'slim')}>
+            <div className="head">
+                <span className="n">{done ? '✓' : section.order}</span>
+                <div className="min-w-0">
+                    <div className="name">
+                        {section.name}
+                        <span className={cn('prod-chip', CHIP[section.status.tone])}>{section.status.label}</span>
+                    </div>
+                    <Meta section={section} />
+                </div>
+                <div className="big">{pctLabel(section.percent)}<small>de la sección</small></div>
+            </div>
+
+            {open && (
+                <>
+                    <div className="prod-steps" style={{ '--cols': steps.length } as CSSProperties}>
+                        {steps.map(key => <StepBox key={key} section={section} stepKey={key} step={section.steps[key]!} />)}
+                    </div>
+                    {section.notes.length > 0 && (
+                        <div className="prod-why">
+                            {section.notes.map((note, index) => <span key={index} className={note.tone}>{note.text}</span>)}
+                        </div>
+                    )}
+                </>
+            )}
+
+            <div className="prod-sec-actions">
+                <button type="button" className="prod-link" onClick={() => setOpen(value => !value)}>
+                    <ChevronDownIcon className={cn('size-3.5 transition-transform', open && 'rotate-180')} />
+                    {open ? 'Ocultar detalle' : 'Ver detalle'}
+                </button>
+                <button type="button" className="prod-link" onClick={() => onSamples(section)}>
+                    <ImageIcon className="size-3.5" />Ver el arte
+                </button>
+            </div>
+        </div>
+    )
+}
+
+/** Cómo trabaja la línea. Las reglas que el sistema aún no cumple van marcadas: la página no promete lo que no hace. */
+const Rules = () => (
+    <section className="prod-card shell-glass pulse-rise rounded-3xl">
+        <h3>Así trabaja la línea</h3>
+        <div className="prod-flow">
+            <span>Datos</span><em>→</em><span>Vertical</span><em>→</em><span>Cuadrada</span><em>→</em><span>Capas</span><em>→</em><span>Video</span><em>→</em><span>Entrega</span>
+        </div>
+        <ol className="prod-rules">
+            <li><b>Arranca solo el día 1</b> con los datos del mes cerrado: cuántas piezas tocan por sección.</li>
+            <li><b>Igual a la de en vivo → se reusa. Cambió → se hace nueva.</b> Las dos se entregan como cierre. <span className="todo">Aún no: hoy se hacen todas de nuevo.</span></li>
+            <li><b>El video nace de la vertical final</b>, por capas. Con arte provisional no arranca.</li>
+            <li><b>Se avisa cuando la pieza tiene sus 3 formatos.</b> Nada se avisa a medias. <span className="todo">Aún no se impide: aquí se marca en rojo.</span></li>
+            <li><b>Cierre al 100 % → la página pasa al en vivo.</b></li>
+        </ol>
+    </section>
+)
+
+const NowCard = ({ production }: { production: OperationProduction }) => {
+    const [all, setAll] = useState(false)
+    const items = all ? production.now : production.now.slice(0, NOW_SHOWN)
+
+    return (
+        <section className="prod-card shell-glass pulse-rise rounded-3xl">
+            <h3>Ahora mismo</h3>
+            {production.now.length === 0 && <p className="prod-empty">Nada en marcha ni esperando.</p>}
+            {items.map((item, index) => (
+                <div key={index} className="prod-now">
+                    <i className={cn('dot', item.tone)} />
+                    <div><b>{item.title}</b><small>{item.text}</small></div>
+                </div>
+            ))}
+            {production.now.length > NOW_SHOWN && (
+                <button type="button" className="prod-link mt-2" onClick={() => setAll(value => !value)}>
+                    {all ? 'Ver menos' : `Ver ${production.now.length - NOW_SHOWN} más`}
+                </button>
+            )}
+        </section>
+    )
+}
+
+const dayChips = (today: string) => {
+    const date = new Date(`${today}T12:00:00`)
+    const month = date.toLocaleDateString('es-MX', { month: 'short' }).replace('.', '')
+    return { start: `1-${month}`, day: date.getDate() }
+}
+
+interface Props {
+    production: OperationProduction
+    /** El mes que se cierra («noviembre») y el que corre («diciembre») */
+    closingLabel: string
+    monthLabel: string
+    today: string
+}
+
+/**
+ * Producción del cierre (3-dic-2026, la maqueta que aprobó David): cuánto toca entregar por sección y cómo van las
+ * verticales, cuadradas, videos y avisos; qué se está haciendo ahora y quién reporta. Los agentes (Astra, Sol…) reportan
+ * su avance con su llave y aquí sale como provisional hasta que su arte se pega.
+ */
+const ProductionBoard = ({ production, closingLabel, monthLabel, today }: Props) => {
+    const [samplesOf, setSamplesOf] = useState<ProductionSection | null>(null)
+    const { summary } = production
+    const { vertical, square, video } = summary.formats
+    const { start, day } = dayChips(today)
+
+    return (
+        <div className="grid min-w-0 gap-3.5">
+            <section className="prod-hero shell-glass pulse-rise rounded-3xl">
+                <div className="min-w-0">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                        {summary.complete
+                            ? <span className="prod-chip ok">Cierre entregado</span>
+                            : <span className="prod-chip run">En producción</span>}
+                        <span className="prod-chip off">Arrancó solo el {start}</span>
+                        <span className="prod-chip off">Día {day}</span>
+                    </div>
+                    <h2>Cierre de {closingLabel}</h2>
+                    <p className="sub">
+                        Hay que entregar <b>{formatNumber(summary.total)} piezas</b> en {summary.sections} secciones, cada una en{' '}
+                        <b>vertical, cuadrada y video</b>. Cuando esto llegue a 100 %, la página pasa al en vivo de {monthLabel}.
+                    </p>
+                </div>
+                <div className="prod-ring" style={{ '--p': summary.percent ?? 0 } as CSSProperties}>
+                    <div><b>{pctLabel(summary.percent === null ? null : Math.round(summary.percent))}</b><small>del cierre</small></div>
+                </div>
+            </section>
+
+            <div className="prod-meters">
+                <Meter
+                    step="vertical" title="Verticales" done={vertical.done} total={vertical.total} striped={vertical.provisional + vertical.queued}
+                    hint={vertical.provisional ? `${formatNumber(vertical.provisional)} con arte provisional (rayado)` : vertical.queued ? `${formatNumber(vertical.queued)} en fila` : 'Ninguna con arte provisional'}
+                />
+                <Meter
+                    step="square" title="Cuadradas" done={square.done} total={square.total} striped={square.provisional + square.queued}
+                    hint="Salen del mismo arte que la vertical"
+                />
+                <Meter
+                    step="video" title="Videos" done={video.done} total={video.total} striped={video.provisional + video.queued}
+                    hint={`Nacen de la vertical final, por capas${video.queued ? ` · ${formatNumber(video.queued)} en fila` : ''}`}
+                />
+                <Meter
+                    step="delivered" title="Entregadas" done={summary.delivered.done} total={summary.delivered.total}
+                    hint={summary.delivered.incomplete
+                        ? `${formatNumber(summary.delivered.incomplete)} se avisaron antes de estar completas`
+                        : summary.delivered.waiting ? `${formatNumber(summary.delivered.waiting)} completas esperan el aviso` : 'Avisadas con sus 3 formatos'}
+                    hintTone={summary.delivered.incomplete ? 'bad' : undefined}
+                />
+            </div>
+
+            <div className="prod-body">
+                <section className="prod-board shell-glass pulse-rise min-w-0 rounded-3xl">
+                    <header>
+                        <h2>Línea de producción</h2>
+                        <span className="aside">{summary.sections_done} de {summary.sections} secciones {summary.sections_done === 1 ? 'terminada' : 'terminadas'}</span>
+                    </header>
+                    <div className="prod-legend">
+                        <span><i className="sw ok" />Terminado</span>
+                        <span><i className="sw run" />Avanza</span>
+                        <span><i className="sw striped" />Provisional / en fila</span>
+                        <span><i className="sw warn" />Detenido</span>
+                    </div>
+                    {production.sections.map(section => <SectionRow key={section.key} section={section} onSamples={setSamplesOf} />)}
+                </section>
+
+                <aside className="grid content-start gap-3.5">
+                    <NowCard production={production} />
+                    <ProductionAgents agents={production.agents} />
+                    <Rules />
+                </aside>
+            </div>
+
+            <ProductionSamplesModal period={production.period} section={samplesOf} onClose={() => setSamplesOf(null)} />
+        </div>
+    )
+}
+
+export default ProductionBoard

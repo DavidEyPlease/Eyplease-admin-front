@@ -1244,6 +1244,29 @@ export const installMockApi = () => {
         else if (path === '/posts/runs') response = respond([...postRuns, ...zermatPostRuns])
         // Entregas del mes: datos reales del 9-nov-2026 con nombres y cuentas cambiados (abrir con `?hoy=2026-11-09`)
         else if (path === '/posts/operation') response = respond(operacion)
+        // Producción: muestras de EJEMPLO (dibujos, no arte de clientas) y las llaves de los agentes
+        else if (path === '/posts/operation/samples') {
+            await wait(500)
+            const sample = (title: string, tone: string) => ({ title, group: 'Muestra de ejemplo', note: 'En el panel real aquí sale el arte revisado del cierre.', image: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 480"><rect width="270" height="480" fill="${tone}"/><text x="135" y="240" font-family="Arial" font-size="20" fill="#fff" text-anchor="middle">${title}</text></svg>`)}` })
+            response = respond({ period: url.searchParams.get('period'), checked_at: '2026-12-03', sections: { stars: [sample('Estrella 1', '#6C47FF'), sample('Estrella 2', '#4E31C0'), sample('Estrella 3', '#2CD4D9')], honor_roll: [sample('Cuadro 1', '#E5077D')] } })
+        }
+        else if (path === '/posts/production/agents' && method === 'POST') {
+            const body = JSON.parse(String(init?.body ?? '{}')) as { agent: string, label?: string }
+            const agents = (operacion as unknown as { production: { agents: Array<Record<string, unknown>> } }).production.agents
+            agents.forEach(item => { if (item.agent === body.agent && item.active) { item.active = false; item.revoked_at = new Date().toISOString() } })
+            const key = `eyp_prod_EJEMPLO${Math.random().toString(36).slice(2, 12)}`
+            const created = { id: crypto.randomUUID(), agent: body.agent, label: body.label || body.agent, key_hint: `…${key.slice(-4)}`, active: true, created_at: new Date().toISOString(), last_used_at: null, revoked_at: null, last_report_at: null, reports: 0 }
+            agents.push(created)
+            await wait(300)
+            response = respond({ agent: created, key })
+        }
+        else if (path.startsWith('/posts/production/agents/') && path.endsWith('/revoke') && method === 'POST') {
+            const id = path.split('/')[4]
+            const agents = (operacion as unknown as { production: { agents: Array<Record<string, unknown>> } }).production.agents
+            agents.forEach(item => { if (item.id === id) { item.active = false; item.revoked_at = new Date().toISOString() } })
+            await wait(250)
+            response = respond(agents)
+        }
         else if (path === '/posts/deliveries') response = respond(entregas)
         else if (path === '/posts/deliveries/alerts') response = respond({ generated_at: entregas.generated_at, alerts: entregas.alerts })
         else if (path === '/month-prep') { if (url.searchParams.get('fresh')) await wait(1500); response = respond(monthPrepResponse(url.searchParams.get('period') ?? String(monthPrep.period))) }

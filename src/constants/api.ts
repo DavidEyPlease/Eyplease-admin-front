@@ -157,6 +157,9 @@ export const API_ROUTES = {
         DELIVERY_ALERTS: '/posts/deliveries/alerts',
         /* Operación: si salió cada entrega y cada carril, quién la hizo, sus diseños y los motores */
         OPERATION: '/posts/operation',
+        /* Producción del cierre: el arte revisado por sección, las llaves de los agentes que reportan */
+        OPERATION_SAMPLES: '/posts/operation/samples',
+        PRODUCTION_AGENTS: '/posts/production/agents',
     },
     /* Preparar el mes: lo que falta para el mes que viene (casi todo se palomea solo), las marcas a mano y los pendientes propios */
     MONTH_PREP: {

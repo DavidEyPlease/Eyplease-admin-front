@@ -8,6 +8,7 @@ import BoardSkeleton from '../Board/BoardSkeleton'
 import ClosingBoard from './ClosingBoard'
 import EnginesBoard from './EnginesBoard'
 import LiveBoard from './LiveBoard'
+import ProductionBoard from './ProductionBoard'
 
 /** Cuántos avisos se ven de entrada; los demás se despliegan. */
 const ALERTS_SHOWN = 5
@@ -32,6 +33,8 @@ const Tile = ({ label, value, sub, tone }: { label: string, value: string, sub: 
  */
 const Operation = ({ data, loading, isRefetching }: Props) => {
     const [allAlerts, setAllAlerts] = useState(false)
+    // Cierre al 100 %: se dobla en una línea y el en vivo sube; aquí se puede volver a abrir.
+    const [showClosed, setShowClosed] = useState(false)
 
     if (loading || !data) return <BoardSkeleton />
 
@@ -45,16 +48,30 @@ const Operation = ({ data, loading, isRefetching }: Props) => {
     const enginesWarn = data.engines.filter(engine => engine.status.tone === 'warn').length
     const enginesOk = data.engines.length - enginesBad - enginesWarn
     const alerts = allAlerts ? data.alerts : data.alerts.slice(0, ALERTS_SHOWN)
+    const production = data.production ?? null
+    const closed = !!production?.summary.complete
+    const productionBoard = production && (
+        <ProductionBoard production={production} closingLabel={data.closing_label} monthLabel={data.month_label} today={data.today} />
+    )
 
     return (
         <div className="grid min-w-0 grid-cols-1 gap-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <Tile
-                    label={`Cierre de ${data.closing_label}`}
-                    value={`${closingOut} de ${data.closing.length}`}
-                    sub="entregas ya salieron"
-                    tone={closingOut === data.closing.length ? 'ok' : data.alerts.some(alert => alert.block === 'closing' && alert.tone === 'bad') ? 'bad' : 'warn'}
-                />
+                {production ? (
+                    <Tile
+                        label={`Cierre de ${data.closing_label}`}
+                        value={production.summary.percent === null ? '—' : `${Math.round(production.summary.percent)}%`}
+                        sub={`${production.summary.sections_done} de ${production.summary.sections} secciones entregadas`}
+                        tone={production.summary.complete ? 'ok' : data.alerts.some(alert => alert.block === 'closing' && alert.tone === 'bad') ? 'bad' : 'warn'}
+                    />
+                ) : (
+                    <Tile
+                        label={`Cierre de ${data.closing_label}`}
+                        value={`${closingOut} de ${data.closing.length}`}
+                        sub="entregas ya salieron"
+                        tone={closingOut === data.closing.length ? 'ok' : data.alerts.some(alert => alert.block === 'closing' && alert.tone === 'bad') ? 'bad' : 'warn'}
+                    />
+                )}
                 <Tile
                     label="En vivo, hoy"
                     value={`${due.length - missing} de ${due.length}`}
@@ -95,8 +112,22 @@ const Operation = ({ data, loading, isRefetching }: Props) => {
                 </span>
             </div>
 
-            <ClosingBoard label={data.closing_label} entries={data.closing} />
+            {!production && <ClosingBoard label={data.closing_label} entries={data.closing} />}
+            {production && !closed && productionBoard}
+            {closed && (
+                <section className="prod-closed shell-glass pulse-rise rounded-3xl">
+                    <span className="prod-chip ok">Cierre entregado</span>
+                    <div>
+                        <div className="big">Cierre de {data.closing_label} · 100 %</div>
+                        <div className="meta">{production.summary.total.toLocaleString('es-MX')} piezas · verticales, cuadradas y videos entregados y avisados</div>
+                    </div>
+                    <button type="button" className="prod-link ml-auto" onClick={() => setShowClosed(open => !open)}>
+                        {showClosed ? 'Ocultar el cierre' : 'Volver a ver el cierre'}
+                    </button>
+                </section>
+            )}
             <LiveBoard lanes={data.live} />
+            {closed && showClosed && productionBoard}
             <EnginesBoard engines={data.engines} tmp={data.tmp} />
         </div>
     )

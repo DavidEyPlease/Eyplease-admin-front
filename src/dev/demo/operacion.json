@@ -1033,5 +1033,880 @@
    "text": "Salieron 0. Las que fallaron no le llegaron a su clienta.",
    "at": "2026-12-02T23:36:33+00:00"
   }
- ]
+ ],
+ "production": {
+  "period": "2026-11",
+  "summary": {
+   "total": 4501,
+   "percent": 35.9,
+   "formats": {
+    "vertical": {
+     "done": 1756,
+     "provisional": 476,
+     "queued": 0,
+     "total": 4501
+    },
+    "square": {
+     "done": 1756,
+     "provisional": 476,
+     "queued": 0,
+     "total": 4501
+    },
+    "video": {
+     "done": 1329,
+     "provisional": 0,
+     "queued": 241,
+     "total": 4501
+    }
+   },
+   "delivered": {
+    "done": 659,
+    "incomplete": 662,
+    "waiting": 670,
+    "total": 4501
+   },
+   "sections": 7,
+   "sections_done": 1,
+   "complete": false
+  },
+  "sections": [
+   {
+    "key": "stars",
+    "name": "Estrellas",
+    "order": 1,
+    "mode": "manual",
+    "when": "Se lanza a mano",
+    "sections": [
+     "stars"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 1523,
+    "posts": 1523,
+    "clients": 108,
+    "pending": 0,
+    "pending_no_design": 0,
+    "paused": 0,
+    "percent": 60.5,
+    "makers": {
+     "astra": 1146,
+     "agent": 0,
+     "template": 377
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 9,
+      "total": 9,
+      "missing": [],
+      "complete": true,
+      "report": null
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 1047,
+      "provisional": 476,
+      "queued": 0,
+      "queued_since": null,
+      "total": 1523,
+      "complete": false
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 1047,
+      "provisional": 476,
+      "queued": 0,
+      "queued_since": null,
+      "total": 1523,
+      "complete": false
+     },
+     "video": {
+      "label": "Videos",
+      "done": 670,
+      "provisional": 0,
+      "queued": 241,
+      "queued_since": "2026-12-03T14:15:00+00:00",
+      "total": 1523,
+      "complete": false
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 0,
+      "incomplete": 612,
+      "waiting": 670,
+      "total": 1523,
+      "complete": false
+     }
+    },
+    "current": "vertical",
+    "reports": [
+     {
+      "id": "r1",
+      "agent": "astra",
+      "agent_label": "Astra",
+      "assignment": "Estrellas nov · tanda 2",
+      "section_key": "stars",
+      "section": "Estrellas",
+      "work": "piezas",
+      "formats": [
+       "vertical",
+       "cuadrada"
+      ],
+      "total": 476,
+      "done": {
+       "vertical": 0,
+       "cuadrada": 0
+      },
+      "status": "trabajando",
+      "open": true,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": {
+       "por_retratar": 120,
+       "con_avatar": 0,
+       "por_cotejar": 0,
+       "requieren_datos": 6,
+       "por_reparar": 0
+      },
+      "eta": null,
+      "note": null,
+      "reports": 4,
+      "started_at": "2026-12-02T18:00:00+00:00",
+      "reported_at": "2026-12-03T14:57:00+00:00"
+     }
+    ],
+    "delivery_status": {
+     "code": "x",
+     "tone": "plain",
+     "label": ""
+    },
+    "status": {
+     "code": "running",
+     "tone": "run",
+     "label": "Haciendo videos"
+    },
+    "notes": [
+     {
+      "tone": "run",
+      "text": "Astra · Estrellas nov · tanda 2: 0 vertical, 0 cuadrada de 476"
+     },
+     {
+      "tone": "warn",
+      "text": "476 con arte provisional: esperan el arte final"
+     },
+     {
+      "tone": "run",
+      "text": "241 videos en fila desde las 8:15"
+     },
+     {
+      "tone": "bad",
+      "text": "612 se avisaron sin estar completas"
+     },
+     {
+      "tone": "you",
+      "text": "670 completas sin avisar"
+     }
+    ]
+   },
+   {
+    "key": "honor_roll",
+    "name": "Cuadro de Honor",
+    "order": 2,
+    "mode": "auto",
+    "when": "Sale sola del 1 al 7, 1:00 pm",
+    "sections": [
+     "honor_roll"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 433,
+    "posts": 433,
+    "clients": 108,
+    "pending": 0,
+    "pending_no_design": 0,
+    "paused": 0,
+    "percent": 100.0,
+    "makers": {
+     "astra": 102,
+     "agent": 2,
+     "template": 329
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 4,
+      "total": 4,
+      "missing": [],
+      "complete": true,
+      "report": null
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 433,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 433,
+      "complete": true
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 433,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 433,
+      "complete": true
+     },
+     "video": {
+      "label": "Videos",
+      "done": 433,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 433,
+      "complete": true
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 433,
+      "incomplete": 0,
+      "waiting": 0,
+      "total": 433,
+      "complete": true
+     }
+    },
+    "current": null,
+    "reports": [],
+    "delivery_status": {
+     "code": "x",
+     "tone": "plain",
+     "label": ""
+    },
+    "status": {
+     "code": "done",
+     "tone": "ok",
+     "label": "Entregada"
+    },
+    "notes": []
+   },
+   {
+    "key": "cuts",
+    "name": "Cortes del Área",
+    "order": 3,
+    "mode": "manual",
+    "when": "Se lanza a mano",
+    "sections": [
+     "sales_cut",
+     "national_initiation_cut",
+     "target_unit_club"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 181,
+    "posts": 177,
+    "clients": 11,
+    "pending": 4,
+    "pending_no_design": 0,
+    "paused": 0,
+    "percent": 88.6,
+    "makers": {
+     "astra": 0,
+     "agent": 0,
+     "template": 177
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 5,
+      "total": 5,
+      "missing": [],
+      "complete": true,
+      "report": null
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 177,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 181,
+      "complete": false
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 177,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 181,
+      "complete": false
+     },
+     "video": {
+      "label": "Videos",
+      "done": 127,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 181,
+      "complete": false
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 127,
+      "incomplete": 50,
+      "waiting": 0,
+      "total": 181,
+      "complete": false
+     }
+    },
+    "current": "vertical",
+    "reports": [],
+    "delivery_status": {
+     "code": "x",
+     "tone": "plain",
+     "label": ""
+    },
+    "status": {
+     "code": "incomplete",
+     "tone": "warn",
+     "label": "Avisada incompleta"
+    },
+    "notes": [
+     {
+      "tone": "warn",
+      "text": "54 videos sin hacer y sin fila"
+     },
+     {
+      "tone": "warn",
+      "text": "4 con plantilla lista y sin lanzar"
+     },
+     {
+      "tone": "bad",
+      "text": "50 se avisaron sin estar completas"
+     }
+    ]
+   },
+   {
+    "key": "honor_roll_national",
+    "name": "Cuadro de Honor del Área",
+    "order": 4,
+    "mode": "auto",
+    "when": "Sale sola del 1 al 7, 4:15 pm",
+    "sections": [
+     "honor_roll_national"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 187,
+    "posts": 99,
+    "clients": 14,
+    "pending": 0,
+    "pending_no_design": 88,
+    "paused": 0,
+    "percent": 52.9,
+    "makers": {
+     "astra": 0,
+     "agent": 11,
+     "template": 88
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 16,
+      "total": 32,
+      "missing": [
+       "Ventas personales · Podio",
+       "Ventas personales · Reina",
+       "Ventas personales · Princesas"
+      ],
+      "complete": false,
+      "report": null
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 99,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 187,
+      "complete": false
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 99,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 187,
+      "complete": false
+     },
+     "video": {
+      "label": "Videos",
+      "done": 99,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 187,
+      "complete": false
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 99,
+      "incomplete": 0,
+      "waiting": 0,
+      "total": 187,
+      "complete": false
+     }
+    },
+    "current": "design",
+    "reports": [],
+    "delivery_status": {
+     "code": "x",
+     "tone": "plain",
+     "label": ""
+    },
+    "status": {
+     "code": "missing",
+     "tone": "warn",
+     "label": "Faltan plantillas"
+    },
+    "notes": [
+     {
+      "tone": "warn",
+      "text": "88 esperan plantilla activa: Ventas personales · Podio, Ventas personales · Reina, Ventas personales · Princesas"
+     }
+    ]
+   },
+   {
+    "key": "road_to_success",
+    "name": "Camino al Éxito",
+    "order": 5,
+    "mode": "manual",
+    "when": "Se lanza a mano",
+    "sections": [
+     "road_to_success"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 687,
+    "posts": 0,
+    "clients": 0,
+    "pending": 549,
+    "pending_no_design": 138,
+    "paused": 0,
+    "percent": 0.0,
+    "makers": {
+     "astra": 0,
+     "agent": 0,
+     "template": 0
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 1,
+      "total": 3,
+      "missing": [
+       "Futura Directora",
+       "Target DIQ"
+      ],
+      "complete": false,
+      "report": null
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 0,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 687,
+      "complete": false
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 0,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 687,
+      "complete": false
+     },
+     "video": {
+      "label": "Videos",
+      "done": 0,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 687,
+      "complete": false
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 0,
+      "incomplete": 0,
+      "waiting": 0,
+      "total": 687,
+      "complete": false
+     }
+    },
+    "current": "design",
+    "reports": [],
+    "delivery_status": {
+     "code": "x",
+     "tone": "plain",
+     "label": ""
+    },
+    "status": {
+     "code": "not_launched",
+     "tone": "warn",
+     "label": "Lista hace 2 días · sin lanzar"
+    },
+    "notes": [
+     {
+      "tone": "warn",
+      "text": "549 con plantilla lista y sin lanzar"
+     },
+     {
+      "tone": "warn",
+      "text": "138 esperan plantilla activa: Futura Directora, Target DIQ"
+     }
+    ]
+   },
+   {
+    "key": "new_beginnings",
+    "name": "Nuevos Inicios y Herramientas",
+    "order": 6,
+    "mode": "manual",
+    "when": "Se lanza a mano",
+    "sections": [
+     "new_beginnings",
+     "initiators",
+     "tools"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 345,
+    "posts": 0,
+    "clients": 0,
+    "pending": 0,
+    "pending_no_design": 345,
+    "paused": 240,
+    "percent": 0.0,
+    "makers": {
+     "astra": 0,
+     "agent": 0,
+     "template": 0
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 0,
+      "total": 3,
+      "missing": [
+       "2.ª Herramienta",
+       "3.ª Herramienta",
+       "4.ª Herramienta"
+      ],
+      "complete": false,
+      "report": null
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 0,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 345,
+      "complete": false
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 0,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 345,
+      "complete": false
+     },
+     "video": {
+      "label": "Videos",
+      "done": 0,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 345,
+      "complete": false
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 0,
+      "incomplete": 0,
+      "waiting": 0,
+      "total": 345,
+      "complete": false
+     }
+    },
+    "current": "design",
+    "reports": [],
+    "delivery_status": {
+     "code": "x",
+     "tone": "plain",
+     "label": ""
+    },
+    "status": {
+     "code": "no_template",
+     "tone": "warn",
+     "label": "Falta activar plantillas"
+    },
+    "notes": [
+     {
+      "tone": "warn",
+      "text": "345 esperan plantilla activa: 2.ª Herramienta, 3.ª Herramienta, 4.ª Herramienta"
+     },
+     {
+      "tone": "plain",
+      "text": "240 apagadas a propósito (no cuentan)"
+     }
+    ]
+   },
+   {
+    "key": "pink_circle",
+    "name": "Círculo Rosa",
+    "order": 7,
+    "mode": "manual",
+    "when": "Se lanza a mano",
+    "sections": [
+     "pink_circle"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 1145,
+    "posts": 0,
+    "clients": 0,
+    "pending": 0,
+    "pending_no_design": 1145,
+    "paused": 0,
+    "percent": 0.0,
+    "makers": {
+     "astra": 0,
+     "agent": 0,
+     "template": 0
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 0,
+      "total": 5,
+      "missing": [
+       "Rosa",
+       "Target Rosa",
+       "VIP",
+       "VIP Plus",
+       "Gold"
+      ],
+      "complete": false,
+      "report": null
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 0,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 1145,
+      "complete": false
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 0,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 1145,
+      "complete": false
+     },
+     "video": {
+      "label": "Videos",
+      "done": 0,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "total": 1145,
+      "complete": false
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 0,
+      "incomplete": 0,
+      "waiting": 0,
+      "total": 1145,
+      "complete": false
+     }
+    },
+    "current": "design",
+    "reports": [
+     {
+      "id": "r2",
+      "agent": "agente-ia",
+      "agent_label": "Agente de piezas",
+      "assignment": "Círculo Rosa nov · lote privado",
+      "section_key": "pink_circle",
+      "section": "Círculo Rosa",
+      "work": "piezas",
+      "formats": [
+       "vertical",
+       "cuadrada"
+      ],
+      "total": 1203,
+      "done": {
+       "vertical": 478,
+       "cuadrada": 478
+      },
+      "status": "trabajando",
+      "open": true,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": {
+       "por_retratar": 180,
+       "con_avatar": 64,
+       "por_cotejar": 40,
+       "requieren_datos": 12,
+       "por_reparar": 3
+      },
+      "eta": null,
+      "note": null,
+      "reports": 4,
+      "started_at": "2026-12-02T18:00:00+00:00",
+      "reported_at": "2026-12-03T15:12:00+00:00"
+     }
+    ],
+    "delivery_status": {
+     "code": "x",
+     "tone": "plain",
+     "label": ""
+    },
+    "status": {
+     "code": "agent",
+     "tone": "run",
+     "label": "Con Agente de piezas"
+    },
+    "notes": [
+     {
+      "tone": "run",
+      "text": "Agente de piezas · Círculo Rosa nov · lote privado: 478 vertical, 478 cuadrada de 1,203"
+     },
+     {
+      "tone": "warn",
+      "text": "1,145 esperan plantilla activa: Rosa, Target Rosa, VIP, VIP Plus, Gold"
+     }
+    ]
+   }
+  ],
+  "now": [
+   {
+    "tone": "run",
+    "title": "Armando videos de Estrellas",
+    "text": "241 en fila desde las 8:15",
+    "section": "stars"
+   },
+   {
+    "tone": "wait",
+    "title": "Astra · Estrellas nov · tanda 2",
+    "text": "0 vertical · 0 cuadrada de 476 · reportó el 3/12 8:57",
+    "section": "stars"
+   },
+   {
+    "tone": "wait",
+    "title": "Agente de piezas · Círculo Rosa nov · lote privado",
+    "text": "478 vertical · 478 cuadrada de 1,203 · reportó el 3/12 9:12",
+    "section": "pink_circle"
+   },
+   {
+    "tone": "wait",
+    "title": "Activar plantillas de Cuadro de Honor del Área",
+    "text": "Ventas personales · Podio, Ventas personales · Reina, Ventas personales · Princesas",
+    "section": "honor_roll_national"
+   },
+   {
+    "tone": "you",
+    "title": "Avisar Estrellas",
+    "text": "670 completas esperan el aviso",
+    "section": "stars"
+   },
+   {
+    "tone": "you",
+    "title": "Lanzar Camino al Éxito",
+    "text": "549 con plantilla lista",
+    "section": "road_to_success"
+   },
+   {
+    "tone": "wait",
+    "title": "Activar plantillas de Camino al Éxito",
+    "text": "Futura Directora, Target DIQ",
+    "section": "road_to_success"
+   },
+   {
+    "tone": "wait",
+    "title": "Activar plantillas de Nuevos Inicios y Herramientas",
+    "text": "2.ª Herramienta, 3.ª Herramienta, 4.ª Herramienta",
+    "section": "new_beginnings"
+   },
+   {
+    "tone": "wait",
+    "title": "Activar plantillas de Círculo Rosa",
+    "text": "Rosa, Target Rosa, VIP, VIP Plus, Gold",
+    "section": "pink_circle"
+   }
+  ],
+  "live_reports": [],
+  "agents": [
+   {
+    "id": "a1",
+    "agent": "astra",
+    "label": "Astra",
+    "key_hint": "…k3Qe",
+    "active": true,
+    "created_at": "2026-12-03T15:00:00+00:00",
+    "last_used_at": "2026-12-03T14:57:00+00:00",
+    "revoked_at": null,
+    "last_report_at": "2026-12-03T14:57:00+00:00",
+    "reports": 4
+   },
+   {
+    "id": "a2",
+    "agent": "agente-ia",
+    "label": "Agente de piezas",
+    "key_hint": "…7mPa",
+    "active": true,
+    "created_at": "2026-12-03T15:00:00+00:00",
+    "last_used_at": "2026-12-03T15:12:00+00:00",
+    "revoked_at": null,
+    "last_report_at": "2026-12-03T15:12:00+00:00",
+    "reports": 6
+   }
+  ]
+ }
 }

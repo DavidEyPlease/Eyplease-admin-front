@@ -94,9 +94,141 @@ export interface OperationResponse {
     designs_checked_at: string | null
     days: string[]
     closing: OperationClosing[]
+    /** La línea de producción del cierre (null si no se pudo calcular) */
+    production?: OperationProduction | null
     live: OperationLane[]
     engines: OperationEngine[]
     /** Qué tan lleno está el disco temporal del servidor, en por ciento */
     tmp: number | null
     alerts: OperationAlert[]
+}
+
+/* ------------------------------------------------------------------ Producción del cierre (3-dic-2026)
+ * Va dentro de Operación (`production`): el cierre por sección y formato, de la API ProductionStatusService. */
+
+export type ProductionTone = 'ok' | 'plain' | 'warn' | 'bad' | 'run'
+export type ProductionNoteTone = 'run' | 'warn' | 'bad' | 'you' | 'plain'
+export type ProductionStepKey = 'design' | 'vertical' | 'square' | 'video' | 'delivered'
+export type ProductionReportStatus = 'recibido' | 'trabajando' | 'entregado' | 'detenido' | 'aplicado'
+
+/** El último reporte de un encargo de un agente (Astra, Sol, el agente de piezas…). */
+export interface ProductionReport {
+    id: string
+    agent: string
+    agent_label: string
+    assignment: string
+    section_key: string
+    section: string
+    work: 'diseno' | 'piezas'
+    formats: Array<'vertical' | 'cuadrada' | 'video'>
+    total: number
+    done: Partial<Record<'vertical' | 'cuadrada' | 'video', number>>
+    status: ProductionReportStatus
+    open: boolean
+    stale: boolean
+    blocked_by: string | null
+    delivered_at: string | null
+    breakdown: Record<string, number> | null
+    eta: string | null
+    note: string | null
+    reports: number
+    started_at: string
+    reported_at: string
+}
+
+/** Un paso de la línea: plantillas, verticales, cuadradas, videos o entrega. */
+export interface ProductionStep {
+    label: string
+    done: number
+    total: number
+    complete: boolean
+    /** Formatos: hechas con arte provisional (un encargo de un agente sigue abierto) */
+    provisional?: number
+    /** Formatos: cuántas esperan en la fila del servidor, y desde cuándo */
+    queued?: number
+    queued_since?: string | null
+    /** Plantillas: cuáles faltan */
+    missing?: string[]
+    report?: Pick<ProductionReport, 'agent' | 'agent_label' | 'assignment' | 'status' | 'total' | 'done' | 'blocked_by' | 'reported_at'> | null
+    /** Entrega: avisadas sin estar completas y completas sin avisar */
+    incomplete?: number
+    waiting?: number
+}
+
+export interface ProductionSection {
+    key: string
+    name: string
+    order: number
+    mode: 'auto' | 'manual'
+    when: string
+    sections: string[]
+    formats: Array<'vertical' | 'square' | 'video'>
+    total: number
+    posts: number
+    clients: number
+    pending: number
+    pending_no_design: number
+    paused: number
+    percent: number | null
+    makers: { astra: number, agent: number, template: number }
+    steps: Partial<Record<ProductionStepKey, ProductionStep>>
+    current: ProductionStepKey | null
+    reports: ProductionReport[]
+    status: { code: string, tone: ProductionTone, label: string }
+    notes: { tone: ProductionNoteTone, text: string }[]
+}
+
+export interface ProductionFormatTotal {
+    done: number
+    provisional: number
+    queued: number
+    total: number
+}
+
+export interface ProductionSummary {
+    total: number
+    percent: number | null
+    formats: Record<'vertical' | 'square' | 'video', ProductionFormatTotal>
+    delivered: { done: number, incomplete: number, waiting: number, total: number }
+    sections: number
+    sections_done: number
+    /** Todo hecho y avisado: la página pasa al en vivo */
+    complete: boolean
+}
+
+export interface ProductionNow {
+    tone: 'bad' | 'run' | 'wait' | 'you'
+    title: string
+    text: string
+    section: string
+}
+
+/** Un agente con llave de Producción (la llave sólo se ve al crearla). */
+export interface ProductionAgentKey {
+    id: string
+    agent: string
+    label: string
+    key_hint: string
+    active: boolean
+    created_at: string | null
+    last_used_at: string | null
+    revoked_at: string | null
+    last_report_at: string | null
+    reports: number
+}
+
+export interface OperationProduction {
+    period: string
+    summary: ProductionSummary
+    sections: ProductionSection[]
+    now: ProductionNow[]
+    live_reports: ProductionReport[]
+    agents: ProductionAgentKey[]
+}
+
+/** `GET posts/operation/samples`: el arte revisado del cierre, por sección (se pide al abrirla). */
+export interface ProductionSamples {
+    period: string
+    checked_at: string | null
+    sections: Record<string, { title: string, group: string, note: string, image: string }[]>
 }
