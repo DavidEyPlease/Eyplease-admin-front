@@ -11,6 +11,7 @@ import {
 import { cn } from '@/lib/utils'
 import { formatNumber } from '../../page-utils'
 import ProductionAgents from './ProductionAgents'
+import PinkCloseIssues from './PinkCloseIssues'
 import ProductionSamplesModal from './ProductionSamples'
 import './production.css'
 
@@ -189,7 +190,7 @@ const Meta = ({ section }: { section: ProductionSection }) => {
     )
 }
 
-const SectionRow = ({ section, onSamples }: { section: ProductionSection, onSamples: (section: ProductionSection) => void }) => {
+const SectionRow = ({ section, onSamples, period }: { period: string, section: ProductionSection, onSamples: (section: ProductionSection) => void }) => {
     const done = section.status.code === 'done'
     const [open, setOpen] = useState(!done)
     const active = !done && section.current !== null && ['running', 'agent', 'incomplete', 'missing'].includes(section.status.code)
@@ -223,6 +224,7 @@ const SectionRow = ({ section, onSamples }: { section: ProductionSection, onSamp
             )}
 
             <div className="prod-sec-actions">
+                {section.key === 'pink_circle' && period === '2026-11' && <PinkCloseIssues/>}
                 <button type="button" className="prod-link" onClick={() => setOpen(value => !value)}>
                     <ChevronDownIcon className={cn('size-3.5 transition-transform', open && 'rotate-180')} />
                     {open ? 'Ocultar detalle' : 'Ver detalle'}
@@ -362,7 +364,7 @@ const ProductionBoard = ({ production, closingLabel, monthLabel, today }: Props)
                         <span><i className="sw striped" />Provisional / en fila</span>
                         <span><i className="sw warn" />Detenido</span>
                     </div>
-                    {production.sections.map(section => <SectionRow key={section.key} section={section} onSamples={setSamplesOf} />)}
+                    {production.sections.map(section => <SectionRow period={production.period} key={section.key} section={section} onSamples={setSamplesOf} />)}
                 </section>
 
                 <aside className="grid content-start gap-3.5">

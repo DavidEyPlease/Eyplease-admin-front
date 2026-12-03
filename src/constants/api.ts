@@ -158,6 +158,7 @@ export const API_ROUTES = {
         /* Operación: si salió cada entrega y cada carril, quién la hizo, sus diseños y los motores */
         OPERATION: '/posts/operation',
         /* Producción del cierre: el arte revisado por sección, las llaves de los agentes que reportan */
+        PINK_CLOSE_REVIEW: '/posts/operation/pink-close-review',
         OPERATION_SAMPLES: '/posts/operation/samples',
         PRODUCTION_AGENTS: '/posts/production/agents',
     },
