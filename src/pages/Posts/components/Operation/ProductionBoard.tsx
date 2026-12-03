@@ -3,6 +3,7 @@ import { ChevronDownIcon, ImageIcon } from 'lucide-react'
 
 import {
     OperationProduction,
+    ProductionNow,
     ProductionSection,
     ProductionStep,
     ProductionStepKey,
@@ -10,13 +11,9 @@ import {
 } from '@/interfaces/operation'
 import { cn } from '@/lib/utils'
 import { formatNumber } from '../../page-utils'
-import ProductionAgents from './ProductionAgents'
 import PinkCloseIssues from './PinkCloseIssues'
 import ProductionSamplesModal from './ProductionSamples'
 import './production.css'
-
-/** Cuántos renglones de «Ahora mismo» se ven de entrada. */
-const NOW_SHOWN = 6
 
 const STEP_ORDER: ProductionStepKey[] = ['design', 'vertical', 'square', 'video', 'delivered']
 
@@ -156,7 +153,6 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
                         <Bar done={made} total={report.total} tone={made === report.total ? 'ok' : undefined} />
                     </div>
                 })}
-                <small className="prod-catalog" title={title}>Activas en catálogo · {formatNumber(step.done)} de {formatNumber(step.total)}</small>
             </div>
         )
     }
@@ -237,41 +233,31 @@ const SectionRow = ({ section, onSamples, period }: { period: string, section: P
     )
 }
 
-/** Cómo trabaja la línea. Las reglas que el sistema aún no cumple van marcadas: la página no promete lo que no hace. */
-const Rules = () => (
-    <section className="prod-card shell-glass pulse-rise rounded-3xl">
-        <h3>Así trabaja la línea</h3>
-        <div className="prod-flow">
-            <span>Datos</span><em>→</em><span>Vertical</span><em>→</em><span>Cuadrada</span><em>→</em><span>Capas</span><em>→</em><span>Video</span><em>→</em><span>Entrega</span>
-        </div>
-        <ol className="prod-rules">
-            <li><b>Arranca solo el día 1</b> con los datos del mes cerrado: cuántas piezas tocan por sección.</li>
-            <li><b>Igual a la de en vivo → se reusa. Cambió → se hace nueva.</b> Las dos se entregan como cierre. <span className="todo">Aún no: hoy se hacen todas de nuevo.</span></li>
-            <li><b>El video nace de la vertical final</b>, por capas. Con arte provisional no arranca.</li>
-            <li><b>Se avisa cuando la pieza tiene sus 3 formatos.</b> Nada se avisa a medias. <span className="todo">Aún no se impide: aquí se marca en rojo.</span></li>
-            <li><b>Cierre al 100 % → la página pasa al en vivo.</b></li>
-        </ol>
-    </section>
+// Flujo interno del cierre: datos del mes cerrado, vertical, cuadrada, capas, video y entrega.
+// Las llaves y los reportes de agentes se administran independientemente de esta vista.
+const ActivityRows = ({ items }: { items: ProductionNow[] }) => (
+    <>
+        {items.map((item, index) => (
+            <div key={index} className="prod-now">
+                <i className={cn('dot', item.tone)} aria-hidden="true" />
+                <div className="min-w-0"><b>{item.title}</b><small>{item.text}</small></div>
+            </div>
+        ))}
+    </>
 )
 
 const NowCard = ({ production }: { production: OperationProduction }) => {
-    const [all, setAll] = useState(false)
-    const items = all ? production.now : production.now.slice(0, NOW_SHOWN)
-
+    const active = production.now.filter(item => item.tone === 'run')
+    const pending = production.now.filter(item => item.tone !== 'run')
     return (
         <section className="prod-card shell-glass pulse-rise rounded-3xl">
             <h3>Ahora mismo</h3>
-            {production.now.length === 0 && <p className="prod-empty">Nada en marcha ni esperando.</p>}
-            {items.map((item, index) => (
-                <div key={index} className="prod-now">
-                    <i className={cn('dot', item.tone)} />
-                    <div className="min-w-0"><b>{item.title}</b><small title={item.text}>{item.text}</small></div>
-                </div>
-            ))}
-            {production.now.length > NOW_SHOWN && (
-                <button type="button" className="prod-link mt-2" onClick={() => setAll(value => !value)}>
-                    {all ? 'Ver menos' : `Ver ${production.now.length - NOW_SHOWN} más`}
-                </button>
+            {active.length ? <ActivityRows items={active} /> : <p className="prod-empty">Sin actividad reciente reportada.</p>}
+            {pending.length > 0 && (
+                <details className="prod-pending">
+                    <summary>En fila y pendientes · {formatNumber(pending.length)}</summary>
+                    <ActivityRows items={pending} />
+                </details>
             )}
         </section>
     )
@@ -369,8 +355,6 @@ const ProductionBoard = ({ production, closingLabel, monthLabel, today }: Props)
 
                 <aside className="grid content-start gap-3.5">
                     <NowCard production={production} />
-                    <ProductionAgents agents={production.agents} />
-                    <Rules />
                 </aside>
             </div>
 

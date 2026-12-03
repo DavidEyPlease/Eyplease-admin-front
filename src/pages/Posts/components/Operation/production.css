@@ -104,7 +104,7 @@
 .prod-now { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--border); }
 .prod-now:first-of-type { padding-top: 0; border-top: 0; }
 .prod-now b { display: block; font-size: 12.5px; }
-.prod-now small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 11.5px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.prod-now small { display: block; font-size: 11.5px; color: var(--muted-foreground); overflow-wrap: anywhere; }
 .prod-now .dot { flex: none; width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; }
 .prod-now .dot.run { background: #6C47FF; box-shadow: 0 0 0 4px rgba(108, 71, 255, .16); animation: prod-pulse 1.6s infinite; }
 .prod-now .dot.wait { background: #F59E0B; }
@@ -112,15 +112,9 @@
 .prod-now .dot.you { background: #E5077D; }
 @keyframes prod-pulse { 50% { box-shadow: 0 0 0 7px rgba(108, 71, 255, .05); } }
 
-.prod-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0 12px; font-size: 11px; font-weight: 800; }
-.prod-flow span { padding: 4px 7px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
-.prod-flow em { font-style: normal; color: var(--muted-foreground); }
-.prod-rules { margin: 0; padding: 0; list-style: none; counter-reset: r; }
-.prod-rules li { position: relative; padding: 0 0 9px 28px; font-size: 12.5px; color: var(--muted-foreground); counter-increment: r; }
-.prod-rules li::before { content: counter(r); position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 7px; font-size: 11px; font-weight: 850; color: #5B3BF0; background: rgba(108, 71, 255, .12); }
-.prod-rules b { color: var(--foreground); }
-.prod-rules .todo { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: #B45309; }
-.dark .prod-rules .todo { color: #FBBF24; }
+.prod-pending { margin-top: 12px; border-top: 1px solid var(--border); }
+.prod-pending summary { padding: 10px 0 4px; font-size: 12px; font-weight: 650; cursor: pointer; color: var(--muted-foreground); }
+.prod-pending[open] summary { margin-bottom: 8px; }
 
 /* Quién reporta */
 .prod-agent { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
