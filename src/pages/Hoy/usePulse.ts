@@ -159,9 +159,9 @@ const deliveryEvent = (alert: DeliveryAlert, at: string): PulseEvent => ({
     tone: alert.tone,
     title: alert.title,
     text: alert.text,
-    /* Desde el día 20 también llega lo que falta para el mes que viene (Preparar el mes) */
+    /* Desde el día 20 también llega lo que falta para el mes que viene: sin la pestaña «Próximo mes», lleva a Plantillas */
     actions: alert.block === 'month_prep'
-        ? [{ label: 'Ver qué falta', to: `${APP_ROUTES.POSTS.DASHBOARD}?tab=preparar` }]
+        ? [{ label: 'Ver plantillas', to: APP_ROUTES.TEMPLATES.POSTS }]
         : [{ label: 'Ver en Entregas', to: `${APP_ROUTES.POSTS.DASHBOARD}?tab=entregas` }],
 })
 
