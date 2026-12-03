@@ -243,5 +243,5 @@ export interface OperationProduction {
 export interface ProductionSamples {
     period: string
     checked_at: string | null
-    sections: Record<string, { title: string, group: string, note: string, image: string }[]>
+    sections: Record<string, { title: string, group: string, note: string, image: string, format?: string }[]>
 }

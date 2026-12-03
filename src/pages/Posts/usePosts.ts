@@ -226,15 +226,14 @@ export const useOperation = (enabled: boolean) => {
 }
 
 /** El arte revisado del cierre: pesa (imágenes), así que sólo se pide al abrir «Ver el arte». */
-export const useProductionSamples = (period: string, enabled: boolean) => {
-    const { response, loading } = useFetchQuery<ProductionSamples>(API_ROUTES.POSTS.OPERATION_SAMPLES, {
-        queryParams: { period },
-        customQueryKey: queryKeys.list('posts/operation/samples', { period }),
+export const useProductionSamples = (period: string, section?: string) => {
+    const { response, loading, error, fetchRetry } = useFetchQuery<ProductionSamples>(API_ROUTES.POSTS.OPERATION_SAMPLES, {
+        queryParams: { period, section },
+        customQueryKey: queryKeys.list('posts/operation/samples', { period, section }),
         staleTime: 30 * 60_000,
-        enabled,
+        enabled: !!section,
     })
-
-    return { samples: response, loading: loading && !response }
+    return { samples: response, loading: loading && !response, error, fetchRetry }
 }
 
 /**

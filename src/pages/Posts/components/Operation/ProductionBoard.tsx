@@ -111,7 +111,7 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
                     <div className="c">{formatNumber(made)} <small>/ {formatNumber(total)}</small></div>
                     <small>{agentBatches.length ? 'Montadas en el servidor' : 'Generadas en las corridas'}</small>
                     <Bar done={made} total={total} tone={total > 0 && made === total ? 'ok' : undefined} />
-                    {agentBatches.length > 0 && <small>Con revisión aprobada · {formatNumber(reviewed)}</small>}
+                    {agentBatches.length > 0 && <small title="Piezas cuyo recibo de revisión confirma la aprobación del formato.">Aprobadas tras revisión · {formatNumber(reviewed)}</small>}
                     {!agentBatches.length && failures > 0 && <small>Con error · {formatNumber(failures)}</small>}
                 </div>
                 {batches.length > 1 && <details className="prod-batch-detail">
@@ -203,11 +203,6 @@ const SectionRow = ({ section, onSamples }: { section: ProductionSection, onSamp
                     <div className="prod-steps" style={{ '--cols': steps.length } as CSSProperties}>
                         {steps.map(key => <StepBox key={key} section={section} stepKey={key} step={section.steps[key] ?? {label: STEP_TITLES[key], done: 0, total: 0, complete: false}} />)}
                     </div>
-                    {section.notes.length > 0 && (
-                        <div className="prod-why">
-                            {section.notes.map((note, index) => <span key={index} className={note.tone}>{note.text}</span>)}
-                        </div>
-                    )}
                 </>
             )}
 
@@ -361,7 +356,7 @@ const ProductionBoard = ({ production, closingLabel, monthLabel, today }: Props)
                 </aside>
             </div>
 
-            <ProductionSamplesModal period={production.period} section={samplesOf} onClose={() => setSamplesOf(null)} />
+            <ProductionSamplesModal key={samplesOf?.key ?? 'closed'} period={production.period} section={samplesOf} onClose={() => setSamplesOf(null)} />
         </div>
     )
 }

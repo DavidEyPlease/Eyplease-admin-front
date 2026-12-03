@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Loader2Icon } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Loader2Icon, Search, ZoomIn } from 'lucide-react'
 
 import Modal from '@/components/common/Modal'
 import { ProductionSection } from '@/interfaces/operation'
-import { shortDate } from '../../deliveries.utils'
 import { useProductionSamples } from '../../usePosts'
+
+const formats: Record<string, string> = { cuadrada: 'Cuadradas', vertical: 'Verticales', portada: 'Portadas', cierre: 'Cierres' }
+const normalize = (text: string) => text.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 interface Props {
     period: string
@@ -12,54 +14,55 @@ interface Props {
     onClose: () => void
 }
 
-/** El arte revisado de una sección del cierre (muestras de la revisión del mes). Se pide sólo al abrirlo: pesa. */
 const ProductionSamplesModal = ({ period, section, onClose }: Props) => {
-    const { samples, loading } = useProductionSamples(period, section !== null)
-    const [zoom, setZoom] = useState<string | null>(null)
+    const { samples, loading, error, fetchRetry } = useProductionSamples(period, section?.key)
+    const [format, setFormat] = useState('cuadrada')
+    const [search, setSearch] = useState('')
+    const [index, setIndex] = useState<number | null>(null)
     const items = section ? samples?.sections[section.key] ?? [] : []
-    const groups = [...new Set(items.map(item => item.group))]
-
+    const available = Object.keys(formats).filter(key => items.some(item => (item.format ?? 'cuadrada') === key))
+    const selected = available.includes(format) ? format : available[0]
+    const visible = items.filter(item => (item.format ?? 'cuadrada') === selected && normalize(item.group + ' ' + item.title).includes(normalize(search.trim())))
+    const current = index !== null ? visible[index] : null
+    const groups = new Set(visible.map(item => item.group))
+    const periodLabel = new Intl.DateTimeFormat('es-MX', {month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(period + '-01T12:00:00Z'))
     return (
-        <Modal
-            open={section !== null}
-            onOpenChange={open => { if (!open) { setZoom(null); onClose() } }}
-            title={section ? `El arte de ${section.name}` : ''}
-            description={samples?.checked_at ? `Muestras revisadas el ${shortDate(samples.checked_at)}` : 'Muestras del arte del cierre'}
-            size="6xl"
-        >
-            {loading && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2Icon className="size-4 animate-spin" />Cargando el arte…</p>}
-            {!loading && items.length === 0 && <p className="text-sm text-muted-foreground">Esta sección todavía no tiene muestras revisadas de este cierre.</p>}
-
-            {zoom ? (
-                <button type="button" className="prod-zoom" onClick={() => setZoom(null)} aria-label="Volver a las muestras">
-                    <img src={zoom} alt="" />
-                    <span>Toca para volver</span>
-                </button>
-            ) : (
-                <div className="max-h-[70vh] overflow-y-auto pr-1">
-                    {groups.map(group => {
-                        const ofGroup = items.filter(item => item.group === group)
-                        return (
-                            <div key={group} className="mb-5">
-                                {group && <h4 className="text-[13px] font-extrabold">{group}</h4>}
-                                {ofGroup[0]?.note && <p className="mb-2 text-[12px] text-muted-foreground">{ofGroup[0].note}</p>}
-                                <div className="prod-samples">
-                                    {ofGroup.map((item, index) => (
-                                        <figure key={index}>
-                                            <button type="button" onClick={() => setZoom(item.image)} aria-label={`Ampliar ${item.title}`}>
-                                                <img src={item.image} alt="" loading="lazy" />
-                                            </button>
-                                            <figcaption>{item.title}</figcaption>
-                                        </figure>
-                                    ))}
-                                </div>
-                            </div>
-                        )
-                    })}
+        <Modal open={section !== null} onOpenChange={open => { if (!open) onClose() }}
+            className="prod-gallery" size="6xl" title={section?.name ?? 'Ver el arte'}
+            description={`Galería de plantillas · Cierre de ${periodLabel}`}>
+            {loading && <p role="status"><Loader2Icon className="inline size-4 animate-spin" /> Cargando plantillas…</p>}
+            {error && <p role="alert">No se pudo cargar el arte. <button onClick={() => fetchRetry()} className="prod-link">Reintentar</button></p>}
+            {!loading && !error && !items.length && <p>Aún no hay plantillas disponibles para este cierre.</p>}
+            {current && index !== null ? <div className="art-view">
+                <div className="art-nav">
+                    <button onClick={() => setIndex(null)}><ArrowLeft size={16} /> Galería</button>
+                    <div>
+                        <button aria-label="Plantilla anterior" disabled={!index} onClick={() => setIndex(index - 1)}><ChevronLeft size={18} /></button>
+                        <span>{index + 1} de {visible.length}</span>
+                        <button aria-label="Plantilla siguiente" disabled={index + 1 === visible.length} onClick={() => setIndex(index + 1)}><ChevronRight size={18} /></button>
+                    </div>
                 </div>
-            )}
+                <figure><img alt={current.title} src={current.image} /><figcaption>{current.title}</figcaption></figure>
+            </div> : !!items.length && <>
+                <div className="art-toolbar">
+                    <div className="art-tabs" aria-label="Formato">{available.map(key => <button
+                        key={key} aria-pressed={selected === key} onClick={() => setFormat(key)}>{formats[key]}</button>)}</div>
+                    <label className="art-search"><Search size={15} /><input placeholder="Buscar plantilla" aria-label="Buscar plantilla" value={search} onChange={e => setSearch(e.target.value)} /></label>
+                </div>
+                <p className="art-count" aria-live="polite">{visible.length} {visible.length === 1 ? 'plantilla' : 'plantillas'}</p>
+                <div className="art-scroll">
+                    {!visible.length && <p>Sin resultados para «{search}».</p>}
+                    {Array.from(groups).map(group => <section key={group}>
+                        {groups.size > 1 && <h3>{group}</h3>}
+                        <div className="art-grid">{visible.map((item, i) => item.group === group && <button type="button" key={i}
+                            onClick={() => setIndex(i)} aria-label={`Ampliar ${item.title}`}>
+                            <span className="art-tile"><img alt="" src={item.image} loading="lazy" /><ZoomIn size={22} /></span>
+                            <span className="art-title">{item.title}</span>
+                        </button>)}</div>
+                    </section>)}
+                </div>
+            </>}
         </Modal>
     )
 }
-
 export default ProductionSamplesModal
