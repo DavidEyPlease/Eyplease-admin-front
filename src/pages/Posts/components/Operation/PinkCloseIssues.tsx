@@ -40,7 +40,7 @@ export default function PinkCloseIssues() {
         {(!!issues.length || !!list.error) && <button type="button" className="prod-link" onClick={() => { setOpen(true); void list.fetchRetry() }}>
             <AlertCircle size={15}/>{list.error ? 'Consultar casos pendientes' : `Revisar ${issues.length} ${issues.length === 1 ? 'caso' : 'casos'}`}
         </button>}
-        <Modal open={open} onOpenChange={v=>{ if (!v) close() }} size="xxl" title="Casos que requieren revisión" description="Círculo Rosa · Cierre de noviembre">
+        <Modal open={open} onOpenChange={v=>{ if (!v) close() }} size="xxl" title="Pendientes de Círculo Rosa" description="Cierre de noviembre">
             <div className="max-h-[65dvh] space-y-3 overflow-y-auto">
                 {id ? <>
                     <button className="prod-link" onClick={()=>setId(null)}><ArrowLeft size={14}/> Volver a los casos</button>
@@ -52,10 +52,17 @@ export default function PinkCloseIssues() {
                             <figure key={key}><img className="max-h-80 w-full rounded-xl object-contain" src={url} alt={key}/><figcaption>{key === 'referencia' ? 'Foto de referencia' : key.split('-')[0]}</figcaption></figure>)}</div>
                         {entry.issue.format && <button className="prod-link" disabled={requestState.loading} onClick={approve}>Aprobar retrato · {entry.issue.format}</button>}
                     </>}
-                </> : list.error ? <button className="prod-link" onClick={()=>list.fetchRetry()}>No se pudo cargar la lista. Reintentar</button> : issues.length ? issues.map(item=>
-                    <button key={item.id} className="block w-full border-b py-2 text-left" onClick={()=>setId(item.id)}>
-                        <b>{item.name}</b> · Mes {item.month}<small className="block text-muted-foreground">{item.reason}</small>
-                    </button>) : <p>{list.loading ? 'Cargando casos…' : 'No quedan casos por revisar.'}</p>}
+                </> : list.error ? <button className="prod-link" onClick={()=>list.fetchRetry()}>No se pudo cargar la lista. Reintentar</button> : issues.length ? issues.map(item => (
+                    <article key={item.id} className="border-b py-3">
+                        <h3 className="font-semibold">{item.name} · Mes {item.month}</h3>
+                        <p className="text-sm text-muted-foreground">{item.reason}</p>
+                        {item.format ? (
+                            <button type="button" className="prod-link mt-2" onClick={() => setId(item.id)}>Comparar retrato · {item.format}</button>
+                        ) : item.reason.includes('corazones del ciclo completo') ? (
+                            <p className="mt-2 text-sm">La entrega del aniversario queda pendiente. Para resolverla, verifica el total al cierre de noviembre en el reporte «Corazones Virtuales de Círculo Rosa VIP Gold 12 meses» de su Directora. Puedes cerrar esta ventana.</p>
+                        ) : <p className="mt-2 text-sm">La entrega queda pendiente hasta resolver el motivo indicado. Puedes cerrar esta ventana.</p>}
+                    </article>
+                )) : <p>{list.loading ? 'Cargando casos…' : 'No quedan casos por revisar.'}</p>}
             </div>
         </Modal>
     </>
