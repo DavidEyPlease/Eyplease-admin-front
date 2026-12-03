@@ -198,7 +198,7 @@ const NowCard = ({ production }: { production: OperationProduction }) => {
             {items.map((item, index) => (
                 <div key={index} className="prod-now">
                     <i className={cn('dot', item.tone)} />
-                    <div><b>{item.title}</b><small>{item.text}</small></div>
+                    <div className="min-w-0"><b>{item.title}</b><small title={item.text}>{item.text}</small></div>
                 </div>
             ))}
             {production.now.length > NOW_SHOWN && (
