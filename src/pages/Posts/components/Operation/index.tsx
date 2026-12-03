@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertTriangleIcon, CheckCircle2Icon, ClockIcon, Loader2Icon, OctagonAlertIcon } from 'lucide-react'
+import { ClockIcon, Loader2Icon } from 'lucide-react'
 
 import { OperationResponse } from '@/interfaces/operation'
 import { cn } from '@/lib/utils'
@@ -11,7 +11,6 @@ import LiveBoard from './LiveBoard'
 import ProductionBoard from './ProductionBoard'
 
 /** Cuántos avisos se ven de entrada; los demás se despliegan. */
-const ALERTS_SHOWN = 5
 
 interface Props {
     data: OperationResponse | undefined
@@ -32,7 +31,6 @@ const Tile = ({ label, value, sub, tone }: { label: string, value: string, sub: 
  * Astra o plantilla), si están sus diseños y cómo van los motores. Lo que se detiene sube arriba y a la campana.
  */
 const Operation = ({ data, loading, isRefetching }: Props) => {
-    const [allAlerts, setAllAlerts] = useState(false)
     // Cierre al 100 %: se dobla en una línea y el en vivo sube; aquí se puede volver a abrir.
     const [showClosed, setShowClosed] = useState(false)
 
@@ -47,7 +45,6 @@ const Operation = ({ data, loading, isRefetching }: Props) => {
     const enginesBad = data.engines.filter(engine => engine.status.tone === 'bad').length
     const enginesWarn = data.engines.filter(engine => engine.status.tone === 'warn').length
     const enginesOk = data.engines.length - enginesBad - enginesWarn
-    const alerts = allAlerts ? data.alerts : data.alerts.slice(0, ALERTS_SHOWN)
     const production = data.production ?? null
     const closed = !!production?.summary.complete
     const productionBoard = production && (
@@ -92,25 +89,11 @@ const Operation = ({ data, loading, isRefetching }: Props) => {
                 />
             </div>
 
-            <div className="grid gap-2">
-                {data.alerts.length === 0 ? (
-                    <p className="ent-ok"><CheckCircle2Icon className="size-4 shrink-0" />Nada detenido. Todo va en tiempo.</p>
-                ) : alerts.map(alert => (
-                    <p key={alert.id} className={cn('pub-alert', alert.tone === 'bad' && 'ent-bad')}>
-                        {alert.tone === 'bad' ? <OctagonAlertIcon className="mt-0.5 size-4 shrink-0" /> : <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />}
-                        <span><b>{alert.title}.</b> {alert.text}</span>
-                    </p>
-                ))}
-                {data.alerts.length > ALERTS_SHOWN && (
-                    <button type="button" className="prep-more" onClick={() => setAllAlerts(open => !open)}>
-                        {allAlerts ? 'Ver menos' : `Ver ${data.alerts.length - ALERTS_SHOWN} avisos más`}
-                    </button>
-                )}
-                <span className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
-                    {isRefetching ? <Loader2Icon className="size-3 animate-spin" /> : <ClockIcon className="size-3" />}
-                    Revisado {formatRelativeTime(data.generated_at)} · los avisos también llegan a la campana
-                </span>
-            </div>
+            {/* La lista de avisos ya no va aquí (David, 3-dic-2026: «esto quítamelo»): siguen en la campana */}
+            <span className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                {isRefetching ? <Loader2Icon className="size-3 animate-spin" /> : <ClockIcon className="size-3" />}
+                Revisado {formatRelativeTime(data.generated_at)} · los avisos llegan a la campana
+            </span>
 
             {!production && <ClosingBoard label={data.closing_label} entries={data.closing} />}
             {production && !closed && productionBoard}
