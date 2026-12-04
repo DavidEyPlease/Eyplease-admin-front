@@ -165,6 +165,7 @@ export interface ProductionStep {
 }
 
 export interface ProductionBatch {
+    publication?: { published: number, excluded: number } | null
     name: string
     section: string
     format: 'vertical' | 'square' | 'video'

@@ -114,6 +114,20 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
         const primary = agentBatches.length ? agentBatches : renderBatches
         const total = primary.reduce((sum, batch) => sum + batch.total, 0)
         const made = primary.reduce((sum, batch) => sum + batch.made, 0)
+        const reconciled = primary.every(batch => batch.publication
+            && batch.publication.published + batch.publication.excluded === batch.total)
+        if (reconciled) {
+            const published = primary.reduce((sum, batch) => sum + batch.publication!.published, 0)
+            const eligible = total - primary.reduce((sum, batch) => sum + batch.publication!.excluded, 0)
+            return (
+                <div className="prod-step done">
+                    <div className="t"><FormatIcon step={stepKey} />{STEP_TITLES[stepKey]}</div>
+                    <div className="c">{formatNumber(published)} <small>/ {formatNumber(eligible)}</small></div>
+                    <small>{published ? 'Publicadas en la app según plan' : 'Sin entregas según plan'}</small>
+                    <Bar done={published} total={eligible} tone="ok" />
+                </div>
+            )
+        }
         const reviewed = agentBatches.reduce((sum, batch) => sum + (batch.reviewed ?? 0), 0)
         const failures = renderBatches.reduce((sum, batch) => sum + (batch.failed ?? 0), 0)
         const finished = total > 0 && primary.every(batch => batch.made >= batch.total)
