@@ -141,20 +141,17 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
     }
     const designReports = stepKey === 'design' ? section.reports.filter(report => report.work === 'diseno') : []
     if (designReports.length) {
-        const delivered = designReports.every(report => ['entregado', 'aplicado'].includes(report.status)
-            && Object.values(report.done).length > 0 && Object.values(report.done).every(count => count >= report.total))
-        const total = designReports.reduce((sum, report) => sum + report.total, 0)
-        const made = designReports.reduce((sum, report) => {
-            const counts = Object.values(report.done)
-            return sum + (counts.length ? Math.min(report.total, ...counts) : 0)
-        }, 0)
         return (
             <div className="prod-step">
                 <div className="t">Plantillas</div>
-                {delivered ? <div className="c">Modelos entregados</div> : <>
-                    <div className="c">{formatNumber(made)} <small>de {formatNumber(total)} modelos preparados</small></div>
-                    <Bar done={made} total={total} />
-                </>}
+                {designReports.map(report => {
+                    const made = Math.min(report.total, ...Object.values(report.done))
+                    return <div className="prod-batch" key={report.id}>
+                        <div className="c">{formatNumber(made)} <small>de {formatNumber(report.total)}</small></div>
+                        <small>{['entregado', 'aplicado'].includes(report.status) ? 'Modelos entregados' : 'Modelos preparados'}</small>
+                        <Bar done={made} total={report.total} tone={made === report.total ? 'ok' : undefined} />
+                    </div>
+                })}
             </div>
         )
     }
