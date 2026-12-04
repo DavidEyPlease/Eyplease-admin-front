@@ -1247,7 +1247,18 @@ export const installMockApi = () => {
         else if (path === '/posts/operation/samples') {
             await wait(500)
             const sample = (title: string, tone: string) => ({ title, group: 'Muestra de ejemplo', note: 'En el panel real aquí sale el arte revisado del cierre.', image: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 480"><rect width="270" height="480" fill="${tone}"/><text x="135" y="240" font-family="Arial" font-size="20" fill="#fff" text-anchor="middle">${title}</text></svg>`)}` })
-            response = respond({ period: url.searchParams.get('period'), checked_at: '2026-12-03', sections: { stars: [sample('Estrella 1', '#6C47FF'), sample('Estrella 2', '#4E31C0'), sample('Estrella 3', '#2CD4D9')], honor_roll: [sample('Cuadro 1', '#E5077D')] } })
+            const lane = url.searchParams.get('lane')
+            // «Ver el arte» de un carril en vivo: sus plantillas del mes en vertical y cuadrada (dibujos de ejemplo)
+            if (lane) {
+                const square = (item: ReturnType<typeof sample>) => ({ ...item, format: 'cuadrada', image: item.image.replace('viewBox%3D%220%200%20270%20480%22', 'viewBox%3D%220%200%20270%20270%22') })
+                const designs = lane === 'live_stars' || lane === 'live_pink_circle' ? [] : [
+                    { ...sample('Podio · Dic', '#6C47FF'), group: 'En vivo · Podio', format: 'vertical' },
+                    { ...sample('Reina · Dic', '#E5077D'), group: 'En vivo · Reina', format: 'vertical' },
+                    { ...sample('1.ª Princesa · Dic', '#2CD4D9'), group: 'En vivo · 1.ª Princesa', format: 'vertical' },
+                ]
+                response = respond({ period: '2026-12', checked_at: '2026-12-04', sections: designs.length ? { [lane]: [...designs, ...designs.map(square)] } : {} })
+            }
+            else response = respond({ period: url.searchParams.get('period'), checked_at: '2026-12-03', sections: { stars: [sample('Estrella 1', '#6C47FF'), sample('Estrella 2', '#4E31C0'), sample('Estrella 3', '#2CD4D9')], honor_roll: [sample('Cuadro 1', '#E5077D')] } })
         }
         else if (path === '/posts/production/agents' && method === 'POST') {
             const body = JSON.parse(String(init?.body ?? '{}')) as { agent: string, label?: string }

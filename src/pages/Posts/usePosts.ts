@@ -236,6 +236,17 @@ export const useProductionSamples = (period: string, section?: string) => {
     return { samples: response, loading: loading && !response, error, fetchRetry }
 }
 
+/** «Ver el arte» de un carril en vivo: las plantillas de sus diseños del mes. Sólo se pide al abrir la galería. */
+export const useLiveSamples = (lane?: string) => {
+    const { response, loading, error, fetchRetry } = useFetchQuery<ProductionSamples>(API_ROUTES.POSTS.OPERATION_SAMPLES, {
+        queryParams: { lane },
+        customQueryKey: queryKeys.list('posts/operation/samples', { lane }),
+        staleTime: 10 * 60_000,
+        enabled: !!lane,
+    })
+    return { samples: response, loading: loading && !response, error, fetchRetry }
+}
+
 /**
  * Las llaves de los agentes que reportan a Producción. La llave nueva sólo viene en la respuesta de crearla: se enseña una
  * vez y no se guarda en ningún lado del panel.

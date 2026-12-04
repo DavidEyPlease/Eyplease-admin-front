@@ -1,11 +1,12 @@
 import { CSSProperties, useState } from 'react'
-import { ChevronDownIcon } from 'lucide-react'
+import { ChevronDownIcon, ImageIcon } from 'lucide-react'
 
 import { LaneCell } from '@/interfaces/deliveries'
 import { OperationLane, OperationStatus } from '@/interfaces/operation'
 import { cn } from '@/lib/utils'
 import { shortDate } from '../../deliveries.utils'
 import { formatNumber } from '../../page-utils'
+import { LiveSamplesModal } from './ProductionSamples'
 import './production.css'
 
 const WEEKDAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
@@ -110,7 +111,7 @@ const Meta = ({ lane }: { lane: OperationLane }) => {
     )
 }
 
-const LaneRow = ({ lane, order }: { lane: OperationLane, order: number }) => {
+const LaneRow = ({ lane, order, onSamples }: { lane: OperationLane, order: number, onSamples: (lane: OperationLane) => void }) => {
     const days = Object.entries(lane.cells)
     // Como en la Línea de producción, lo que va perfecto (hoy salió y ningún día falló) se dobla en una línea
     const clean = lane.status.tone === 'ok' && days.every(([, cell]) => ['done', 'wait'].includes(dayState(lane, cell)))
@@ -149,6 +150,9 @@ const LaneRow = ({ lane, order }: { lane: OperationLane, order: number }) => {
                     <ChevronDownIcon className={cn('size-3.5 transition-transform', open && 'rotate-180')} />
                     {open ? 'Ocultar los días' : 'Ver los días'}
                 </button>
+                <button type="button" className="prod-link" onClick={() => onSamples(lane)}>
+                    <ImageIcon className="size-3.5" />Ver el arte
+                </button>
             </div>
         </div>
     )
@@ -156,9 +160,11 @@ const LaneRow = ({ lane, order }: { lane: OperationLane, order: number }) => {
 
 /**
  * En vivo, hoy (3-dic-2026, David: «trabajarlo igual al de Línea de producción e integrar si salió hoy y sus días»):
- * cada carril es una sección con sus diseños y una caja por día, la de hoy marcada.
+ * cada carril es una sección con sus diseños y una caja por día, la de hoy marcada, y su «Ver el arte» con las plantillas
+ * del mes (4-dic-2026).
  */
-const LiveBoard = ({ lanes }: { lanes: OperationLane[] }) => {
+const LiveBoard = ({ lanes, period }: { lanes: OperationLane[], period: string }) => {
+    const [samplesOf, setSamplesOf] = useState<OperationLane | null>(null)
     const due = lanes.filter(lane => lane.alert && ['ran', 'missing'].includes(lane.today.state))
     const ran = due.filter(lane => lane.today.state === 'ran').length
     const failing = lanes.filter(lane => lane.today.state === 'ran' && (lane.today.failed ?? 0) > 0).length
@@ -180,7 +186,8 @@ const LiveBoard = ({ lanes }: { lanes: OperationLane[] }) => {
                 <span><i className="sw bad" />No corrió</span>
                 <span><i className="sw off" />Más tarde o no le toca</span>
             </div>
-            {lanes.map((lane, index) => <LaneRow key={lane.key} lane={lane} order={index + 1} />)}
+            {lanes.map((lane, index) => <LaneRow key={lane.key} lane={lane} order={index + 1} onSamples={setSamplesOf} />)}
+            <LiveSamplesModal key={samplesOf?.key ?? 'closed'} period={period} lane={samplesOf} onClose={() => setSamplesOf(null)} />
         </section>
     )
 }

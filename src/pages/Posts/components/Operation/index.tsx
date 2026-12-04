@@ -112,7 +112,7 @@ const Operation = ({ data, loading, isRefetching }: Props) => {
                     </button>
                 </section>
             )}
-            <LiveBoard lanes={live} />
+            <LiveBoard lanes={live} period={data.period} />
             {closed && showClosed && productionBoard}
             <EnginesBoard engines={data.engines} tmp={data.tmp} />
         </div>
