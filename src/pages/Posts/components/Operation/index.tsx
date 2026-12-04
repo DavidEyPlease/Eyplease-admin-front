@@ -4,6 +4,7 @@ import { ClockIcon, Loader2Icon } from 'lucide-react'
 import { OperationResponse } from '@/interfaces/operation'
 import { cn } from '@/lib/utils'
 import { formatRelativeTime } from '../../page-utils'
+import { isClosingLane } from '../../operation.utils'
 import BoardSkeleton from '../Board/BoardSkeleton'
 import ClosingBoard from './ClosingBoard'
 import EnginesBoard from './EnginesBoard'
@@ -37,9 +38,11 @@ const Operation = ({ data, loading, isRefetching }: Props) => {
     if (loading || !data) return <BoardSkeleton />
 
     const closingOut = data.closing.filter(entry => entry.published && entry.pending === 0).length
-    const due = data.live.filter(lane => lane.alert && ['ran', 'missing'].includes(lane.today.state))
+    // Los carriles del cierre van en la Línea de producción, no aquí
+    const live = data.live.filter(lane => !isClosingLane(lane))
+    const due = live.filter(lane => lane.alert && ['ran', 'missing'].includes(lane.today.state))
     const missing = due.filter(lane => lane.today.state === 'missing').length
-    const designLanes = data.live.filter(lane => lane.alert && lane.designs && lane.designs.total > 0)
+    const designLanes = live.filter(lane => lane.alert && lane.designs && lane.designs.total > 0)
     const designsReady = designLanes.filter(lane => lane.designs?.state === 'ready').length
     const designsNone = designLanes.filter(lane => lane.designs?.state === 'missing').length
     const enginesBad = data.engines.filter(engine => engine.status.tone === 'bad').length
@@ -109,7 +112,7 @@ const Operation = ({ data, loading, isRefetching }: Props) => {
                     </button>
                 </section>
             )}
-            <LiveBoard lanes={data.live} />
+            <LiveBoard lanes={live} />
             {closed && showClosed && productionBoard}
             <EnginesBoard engines={data.engines} tmp={data.tmp} />
         </div>
