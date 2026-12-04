@@ -111,7 +111,26 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
     if (batches.length) {
         const agentBatches = batches.filter(batch => batch.source === 'agent')
         const renderBatches = batches.filter(batch => batch.source === 'render')
-        const primary = agentBatches.length ? agentBatches : renderBatches
+        if (!agentBatches.length) {
+            return (
+                <div className={cn('prod-step', state)} title={title}>
+                    <div className="t"><FormatIcon step={stepKey} />{STEP_TITLES[stepKey]}</div>
+                    <div className="c">{formatNumber(step.done)} <small>/ {formatNumber(step.total)}</small></div>
+                    <small>Con formato final en la app</small>
+                    <Bar done={step.done} total={step.total} striped={striped} tone={step.complete ? 'ok' : undefined} />
+                    {!!step.provisional && <small>Con arte provisional · {formatNumber(step.provisional)}</small>}
+                    {!!step.queued && <small className="prod-pace">{paceLabel(step)}</small>}
+                    <details className="prod-batch-detail">
+                        <summary>Ver corridas de generación</summary>
+                        {renderBatches.map((batch, index) => <p key={index}>
+                            {batch.name} · {formatNumber(batch.made)} / {formatNumber(batch.total)} generadas
+                            {!!batch.failed && ` · ${formatNumber(batch.failed)} con error`}
+                        </p>)}
+                    </details>
+                </div>
+            )
+        }
+        const primary = agentBatches
         const total = primary.reduce((sum, batch) => sum + batch.total, 0)
         const made = primary.reduce((sum, batch) => sum + batch.made, 0)
         const reconciled = primary.every(batch => batch.publication
@@ -129,7 +148,6 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
             )
         }
         const reviewed = agentBatches.reduce((sum, batch) => sum + (batch.reviewed ?? 0), 0)
-        const failures = renderBatches.reduce((sum, batch) => sum + (batch.failed ?? 0), 0)
         const finished = total > 0 && primary.every(batch => batch.made >= batch.total)
         const working = primary.some(batch => batch.made + (batch.failed ?? 0) < batch.total
             && (batch.source === 'agent' ? batch.status === 'trabajando' : batch.status === 'running'))
@@ -138,10 +156,9 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
                 <div className="t"><FormatIcon step={stepKey} />{STEP_TITLES[stepKey]}</div>
                 <div className="prod-batch">
                     <div className="c">{formatNumber(made)} <small>/ {formatNumber(total)}</small></div>
-                    <small>{agentBatches.length ? 'Montadas en el servidor' : 'Generadas en las corridas'}</small>
+                    <small>Montadas en el servidor</small>
                     <Bar done={made} total={total} tone={total > 0 && made === total ? 'ok' : undefined} />
                     {agentBatches.length > 0 && <small title="Piezas cuyo recibo de revisión confirma la aprobación del formato.">Aprobadas tras revisión · {formatNumber(reviewed)}</small>}
-                    {!agentBatches.length && failures > 0 && <small>Con error · {formatNumber(failures)}</small>}
                     {!!step.queued && <small className={cn('prod-pace', step.started_at && !step.per_hour && 'bad')}>{paceLabel(step)}</small>}
                 </div>
                 {batches.length > 1 && <details className="prod-batch-detail">
@@ -192,6 +209,9 @@ const Meta = ({ section }: { section: ProductionSection }) => {
     if (section.makers.astra) parts.push(<>Astra <b>{formatNumber(section.makers.astra)}</b></>)
     if (section.makers.agent) parts.push(<>agente IA <b>{formatNumber(section.makers.agent)}</b></>)
     if (section.makers.template) parts.push(<>plantilla <b>{formatNumber(section.makers.template)}</b></>)
+    if (section.sections.length > 1 && section.pending_by_section?.length) {
+        parts.push(<>Pendientes · {section.pending_by_section.map(row => `${row.name} (${formatNumber(row.count)})`).join(', ')}</>)
+    }
     if (section.when) parts.push(<>{section.when.charAt(0).toLowerCase() + section.when.slice(1)}</>)
     if (section.paused) parts.push(<>{formatNumber(section.paused)} apagadas a propósito</>)
 
@@ -208,9 +228,8 @@ const SectionRow = ({ section, onSamples, period }: { period: string, section: P
     const active = !done && section.current !== null && ['running', 'agent', 'incomplete', 'missing'].includes(section.status.code)
     const steps = STEP_ORDER.filter(key => section.steps[key] || section.batches?.some(batch => batch.format === key))
     const privateBatches = section.batches?.filter(batch => batch.source === 'agent') ?? []
-    const tracked = privateBatches.length ? privateBatches : section.batches ?? []
-    const targets = tracked.reduce((sum, batch) => sum + batch.total, 0)
-    const made = tracked.reduce((sum, batch) => sum + batch.made, 0)
+    const targets = privateBatches.reduce((sum, batch) => sum + batch.total, 0)
+    const made = privateBatches.reduce((sum, batch) => sum + batch.made, 0)
     const percent = targets ? (made >= targets ? 100 : Math.min(99.9, Math.round(1000 * made / targets) / 10)) : section.percent
 
     return (
@@ -224,7 +243,7 @@ const SectionRow = ({ section, onSamples, period }: { period: string, section: P
                     </div>
                     <Meta section={section} />
                 </div>
-                <div className="big">{pctLabel(percent)}<small>{privateBatches.length ? 'del montaje privado' : targets ? 'de las corridas' : 'de la sección'}</small></div>
+                <div className="big">{pctLabel(percent)}<small>{privateBatches.length ? 'del montaje privado' : 'de la sección'}</small></div>
             </div>
 
             {open && (

@@ -190,6 +190,7 @@ export interface ProductionSection {
     posts: number
     clients: number
     pending: number
+    pending_by_section?: Array<{ name: string, count: number }>
     pending_no_design: number
     paused: number
     percent: number | null
