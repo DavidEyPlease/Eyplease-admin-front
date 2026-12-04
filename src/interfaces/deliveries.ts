@@ -43,7 +43,8 @@ export interface ClosingReports {
 }
 
 /** ran = corrió (con o sin piezas) · missing = no corrió · unknown = sin dato (antes de que los carriles dejaran registro vacío) · later = todavía no es su hora · off = no le toca ese día */
-export type LaneState = 'ran' | 'missing' | 'unknown' | 'later' | 'off'
+/** `closing`: ese día la corrida del Cuadro de Honor en vivo entregó el cierre del mes pasado (no su en vivo) */
+export type LaneState = 'ran' | 'closing' | 'missing' | 'unknown' | 'later' | 'off'
 
 export interface LaneCell {
     state: LaneState

@@ -272,7 +272,7 @@
    "cells": {
     "2026-12-01": {
      "state": "ran",
-     "pieces": 934,
+     "pieces": 468,
      "failed": 0,
      "at": "09:00"
     },
@@ -294,7 +294,8 @@
     "state": "ready",
     "ready": 2,
     "total": 2,
-    "missing": []
+    "missing": [],
+    "templates": 2
    },
    "status": {
     "code": "empty",
@@ -343,7 +344,8 @@
      "Diamante · Colombia",
      "Esmeralda",
      "Esmeralda · Colombia"
-    ]
+    ],
+    "templates": 0
    },
    "status": {
     "code": "missing",
@@ -359,7 +361,7 @@
    "alert": true,
    "today": {
     "state": "ran",
-    "pieces": 99,
+    "pieces": 33,
     "failed": 0,
     "at": "09:45"
    },
@@ -367,13 +369,13 @@
    "cells": {
     "2026-12-01": {
      "state": "ran",
-     "pieces": 144,
+     "pieces": 48,
      "failed": 0,
      "at": "09:45"
     },
     "2026-12-02": {
      "state": "ran",
-     "pieces": 99,
+     "pieces": 33,
      "failed": 0,
      "at": "09:45"
     }
@@ -391,7 +393,8 @@
     "total": 1,
     "missing": [
      "Bienvenida"
-    ]
+    ],
+    "templates": 0
    },
    "status": {
     "code": "no_design",
@@ -406,53 +409,38 @@
    "note": "Cuando cambia el podio",
    "alert": true,
    "today": {
-    "state": "ran",
-    "pieces": 640,
-    "failed": 128,
+    "state": "closing",
+    "pieces": 256,
+    "failed": 0,
     "at": "11:30"
    },
    "last_ran": "2026-12-02",
    "cells": {
     "2026-12-01": {
-     "state": "ran",
-     "pieces": 440,
+     "state": "closing",
+     "pieces": 175,
      "failed": 0,
      "at": "11:30"
     },
     "2026-12-02": {
-     "state": "ran",
-     "pieces": 640,
-     "failed": 128,
+     "state": "closing",
+     "pieces": 256,
+     "failed": 0,
      "at": "11:30"
     }
    },
-   "makers": [
-    {
-     "code": "astra",
-     "label": "Astra",
-     "pieces": 103
-    },
-    {
-     "code": "template",
-     "label": "Plantilla",
-     "pieces": 329
-    }
-   ],
+   "makers": [],
    "designs": {
-    "state": "missing",
-    "ready": 0,
+    "state": "ready",
+    "ready": 4,
     "total": 4,
-    "missing": [
-     "En vivo · Podio",
-     "En vivo · Reina",
-     "En vivo · 1.ª Princesa",
-     "En vivo · 2.ª Princesa"
-    ]
+    "missing": [],
+    "templates": 10
    },
    "status": {
-    "code": "failed",
-    "tone": "warn",
-    "label": "Corrió con 128 fallas"
+    "code": "closing",
+    "tone": "plain",
+    "label": "Hoy sacó el cierre"
    }
   },
   {
@@ -463,7 +451,7 @@
    "alert": true,
    "today": {
     "state": "ran",
-    "pieces": 183,
+    "pieces": 175,
     "failed": 2,
     "at": "13:00"
    },
@@ -477,7 +465,7 @@
     },
     "2026-12-02": {
      "state": "ran",
-     "pieces": 183,
+     "pieces": 175,
      "failed": 2,
      "at": "13:00"
     }
@@ -540,7 +528,8 @@
     "total": 1,
     "missing": [
      "Felicitación a la Iniciadora"
-    ]
+    ],
+    "templates": 0
    },
    "status": {
     "code": "missing",
@@ -582,7 +571,8 @@
     "total": 1,
     "missing": [
      "¡Logró su meta!"
-    ]
+    ],
+    "templates": 0
    },
    "status": {
     "code": "quiet",
@@ -606,7 +596,7 @@
    "cells": {
     "2026-12-01": {
      "state": "ran",
-     "pieces": 1593,
+     "pieces": 565,
      "failed": 0,
      "at": "14:30"
     },
@@ -637,7 +627,8 @@
      "En vivo · VIP · sin producto",
      "En vivo · VIP Plus · con producto",
      "En vivo · VIP Plus · sin producto"
-    ]
+    ],
+    "templates": 0
    },
    "status": {
     "code": "missing",
@@ -652,38 +643,27 @@
    "note": "Cuando cambia el podio",
    "alert": true,
    "today": {
-    "state": "ran",
-    "pieces": 198,
-    "failed": 11,
+    "state": "closing",
+    "pieces": 99,
+    "failed": 0,
     "at": "15:15"
    },
    "last_ran": "2026-12-02",
    "cells": {
     "2026-12-01": {
-     "state": "ran",
+     "state": "closing",
      "pieces": 0,
      "failed": 0,
      "at": "15:15"
     },
     "2026-12-02": {
-     "state": "ran",
-     "pieces": 198,
-     "failed": 11,
+     "state": "closing",
+     "pieces": 99,
+     "failed": 0,
      "at": "15:15"
     }
    },
-   "makers": [
-    {
-     "code": "agent",
-     "label": "Agente IA",
-     "pieces": 11
-    },
-    {
-     "code": "template",
-     "label": "Plantilla",
-     "pieces": 88
-    }
-   ],
+   "makers": [],
    "designs": {
     "state": "partial",
     "ready": 4,
@@ -697,12 +677,13 @@
      "En vivo · Podio · Producción de unidad · Plan Área",
      "En vivo · Reina · Producción de unidad",
      "En vivo · Reina · Producción de unidad · Plan Área"
-    ]
+    ],
+    "templates": 4
    },
    "status": {
-    "code": "failed",
-    "tone": "warn",
-    "label": "Corrió con 11 fallas"
+    "code": "closing",
+    "tone": "plain",
+    "label": "Hoy sacó el cierre"
    }
   },
   {
@@ -772,7 +753,7 @@
    "cells": {
     "2026-12-01": {
      "state": "ran",
-     "pieces": 123,
+     "pieces": 41,
      "failed": 0,
      "at": "20:00"
     },
@@ -794,7 +775,8 @@
     "state": "ready",
     "ready": 7,
     "total": 7,
-    "missing": []
+    "missing": [],
+    "templates": 70
    },
    "status": {
     "code": "later",

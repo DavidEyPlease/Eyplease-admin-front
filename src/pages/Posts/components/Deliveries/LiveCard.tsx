@@ -7,6 +7,7 @@ const cellTitle = (lane: LiveLane, date: string, cell: LaneCell) => {
     const day = `${lane.name} · ${shortDate(date)}`
     switch (cell.state) {
         case 'ran': return `${day}: ${formatNumber(cell.pieces ?? 0)} piezas${cell.at ? ` (${cell.at})` : ''}${cell.failed ? ` · ${cell.failed} fallaron` : ''}`
+        case 'closing': return `${day}: entregó el cierre del mes pasado (${formatNumber(cell.pieces ?? 0)} piezas)`
         case 'missing': return `${day}: no corrió`
         case 'unknown': return `${day}: sin dato`
         case 'later': return `${day}: le toca a las ${lane.time}`
@@ -17,7 +18,7 @@ const cellTitle = (lane: LiveLane, date: string, cell: LaneCell) => {
 const Cell = ({ lane, date, cell }: { lane: LiveLane, date: string, cell: LaneCell }) => {
     const pieces = cell.pieces ?? 0
     const label = cell.state === 'ran' ? (pieces > 999 ? `${Math.round(pieces / 100) / 10}k` : String(pieces))
-        : cell.state === 'missing' ? '✕' : cell.state === 'unknown' ? '·' : ''
+        : cell.state === 'closing' ? 'C' : cell.state === 'missing' ? '✕' : cell.state === 'unknown' ? '·' : ''
 
     return (
         <span className={cn('ent-cell', cell.state, cell.state === 'ran' && pieces === 0 && 'zero', (cell.failed ?? 0) > 0 && 'failed')} title={cellTitle(lane, date, cell)}>

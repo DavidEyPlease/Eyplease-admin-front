@@ -22,12 +22,13 @@ const CHIP: Record<OperationStatus['tone'], string> = { ok: 'ok', warn: 'warn', 
  */
 const dayState = (lane: OperationLane, cell: LaneCell) => {
     if (cell.state === 'ran') return (cell.failed ?? 0) > 0 ? 'block' : 'done'
+    if (cell.state === 'closing') return 'wait'
     if (cell.state === 'missing' && lane.alert) return 'miss'
     if (cell.state === 'later') return ''
     return 'wait'
 }
 
-const DayBox = ({ lane, date, cell, today }: { lane: OperationLane, date: string, cell: LaneCell, today: boolean }) => {
+const DayBox = ({ lane, date, cell, today, closingLabel }: { lane: OperationLane, date: string, cell: LaneCell, today: boolean, closingLabel: string }) => {
     const pieces = cell.pieces ?? 0
     const failed = cell.failed ?? 0
     const label = `${today ? 'Hoy · ' : ''}${dayLabel(date)}`
@@ -38,6 +39,11 @@ const DayBox = ({ lane, date, cell, today }: { lane: OperationLane, date: string
         case 'ran':
             body = <>{formatNumber(pieces)} <small>{pieces === 1 ? 'pieza' : 'piezas'}</small></>
             note = failed ? `${formatNumber(failed)} ${failed === 1 ? 'falló' : 'fallaron'} · ${cell.at ?? ''}` : `Salió a las ${cell.at ?? '—'}`
+            break
+        case 'closing':
+            // Su corrida de ese día entregó el cierre del mes pasado: esas piezas van en la Línea de producción
+            body = 'Sacó el cierre'
+            note = pieces ? `${formatNumber(pieces)} ${pieces === 1 ? 'pieza' : 'piezas'} del cierre de ${closingLabel}` : `Del cierre de ${closingLabel}`
             break
         case 'missing':
             body = lane.alert ? 'No corrió' : 'Sin reto'
@@ -79,16 +85,25 @@ const DesignBox = ({ lane }: { lane: OperationLane }) => {
     }
 
     const missing = designs.missing.length ? `Faltan: ${designs.missing.join(', ')}` : 'Están todos'
+    // Cuántos diseños son: las plantillas del mes que enseña «Ver el arte» (el Cuadro de Honor en vivo tiene 4 casilleros
+    // y 10 diseños). Sin ese dato, sus casilleros listos.
+    const templates = designs.templates
+    const lacking = designs.total - designs.ready
 
     return (
         <div className={cn('prod-step', designs.state === 'ready' ? 'done' : 'block')} title={missing}>
             <div className="t">Diseños</div>
-            <div className="c">{formatNumber(designs.ready)} <small>de {formatNumber(designs.total)}</small></div>
+            <div className="c">{templates !== undefined
+                ? <>{formatNumber(templates)} <small>{templates === 1 ? 'diseño' : 'diseños'}</small></>
+                : <>{formatNumber(designs.ready)} <small>de {formatNumber(designs.total)}</small></>}</div>
             <span className={cn('prod-bar', designs.state === 'ready' ? 'ok' : 'warn')}>
                 <i className="d" style={{ width: `${designs.total ? (100 * designs.ready) / designs.total : 0}%` }} />
             </span>
             {designs.state !== 'ready' && (
-                <small className="live-note">{designs.missing.slice(0, 2).join(', ')}{designs.missing.length > 2 ? '…' : ''}</small>
+                <small className="live-note">
+                    {templates !== undefined && `${lacking === 1 ? 'Falta' : `Faltan ${lacking}`}: `}
+                    {designs.missing.slice(0, 2).join(', ')}{designs.missing.length > 2 ? '…' : ''}
+                </small>
             )}
         </div>
     )
@@ -111,7 +126,7 @@ const Meta = ({ lane }: { lane: OperationLane }) => {
     )
 }
 
-const LaneRow = ({ lane, order, onSamples }: { lane: OperationLane, order: number, onSamples: (lane: OperationLane) => void }) => {
+const LaneRow = ({ lane, order, closingLabel, onSamples }: { lane: OperationLane, order: number, closingLabel: string, onSamples: (lane: OperationLane) => void }) => {
     const days = Object.entries(lane.cells)
     // Como en la Línea de producción, lo que va perfecto (hoy salió y ningún día falló) se dobla en una línea
     const clean = lane.status.tone === 'ok' && days.every(([, cell]) => ['done', 'wait'].includes(dayState(lane, cell)))
@@ -141,7 +156,7 @@ const LaneRow = ({ lane, order, onSamples }: { lane: OperationLane, order: numbe
             {open && (
                 <div className="prod-steps" style={{ '--cols': days.length + 1 } as CSSProperties}>
                     <DesignBox lane={lane} />
-                    {days.map(([date, cell]) => <DayBox key={date} lane={lane} date={date} cell={cell} today={date === lastDate} />)}
+                    {days.map(([date, cell]) => <DayBox key={date} lane={lane} date={date} cell={cell} today={date === lastDate} closingLabel={closingLabel} />)}
                 </div>
             )}
 
@@ -163,7 +178,7 @@ const LaneRow = ({ lane, order, onSamples }: { lane: OperationLane, order: numbe
  * cada carril es una sección con sus diseños y una caja por día, la de hoy marcada, y su «Ver el arte» con las plantillas
  * del mes (4-dic-2026).
  */
-const LiveBoard = ({ lanes, period }: { lanes: OperationLane[], period: string }) => {
+const LiveBoard = ({ lanes, period, closingLabel }: { lanes: OperationLane[], period: string, closingLabel: string }) => {
     const [samplesOf, setSamplesOf] = useState<OperationLane | null>(null)
     const due = lanes.filter(lane => lane.alert && ['ran', 'missing'].includes(lane.today.state))
     const ran = due.filter(lane => lane.today.state === 'ran').length
@@ -186,7 +201,7 @@ const LiveBoard = ({ lanes, period }: { lanes: OperationLane[], period: string }
                 <span><i className="sw bad" />No corrió</span>
                 <span><i className="sw off" />Más tarde o no le toca</span>
             </div>
-            {lanes.map((lane, index) => <LaneRow key={lane.key} lane={lane} order={index + 1} onSamples={setSamplesOf} />)}
+            {lanes.map((lane, index) => <LaneRow key={lane.key} lane={lane} order={index + 1} closingLabel={closingLabel} onSamples={setSamplesOf} />)}
             <LiveSamplesModal key={samplesOf?.key ?? 'closed'} period={period} lane={samplesOf} onClose={() => setSamplesOf(null)} />
         </section>
     )

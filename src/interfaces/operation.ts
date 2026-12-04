@@ -23,6 +23,8 @@ export interface OperationDesigns {
     ready: number
     total: number
     missing: string[]
+    /** En vivo: cuántas plantillas usa este mes (las de «Ver el arte»); `total` son sus casilleros */
+    templates?: number
 }
 
 export interface OperationClosing {

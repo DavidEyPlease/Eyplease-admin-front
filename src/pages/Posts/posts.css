@@ -134,7 +134,7 @@
 .ent-cell.ran { color: #fff; background: linear-gradient(135deg, #6C47FF, #4E31C0); }
 .ent-cell.ran.zero { color: var(--muted-foreground); background: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--foreground) 16%, transparent); }
 .ent-cell.missing { color: #E11D48; background: rgba(244, 63, 94, .12); }
-.ent-cell.unknown, .ent-cell.later { color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 5%, transparent); }
+.ent-cell.unknown, .ent-cell.later, .ent-cell.closing { color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 5%, transparent); }
 .ent-cell.off { background: transparent; }
 .ent-cell.failed { box-shadow: inset 0 0 0 2px #F59E0B; }
 .dark .ent-cell.missing { color: #FB7185; }
