@@ -19,7 +19,7 @@ const period = (back = 0) => { const d = new Date(now.getFullYear(), now.getMont
 const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
 
 /* El cierre de mes de EJEMPLO: quien ya pasó su día de pago va tarde y el resto sigue en tiempo (a principios de mes,
-   casi todas); una se salva por su promesa de pago y una paga en pesos colombianos */
+   casi todas); una se salva porque subió comprobante y una paga en pesos colombianos */
 const demoMonthClose = { enabled: false }
 const monthClosePreview = () => {
     const closing = period(0)
@@ -42,7 +42,7 @@ const monthClosePreview = () => {
             row(9, 'Clienta de ejemplo Nueve', 179900, 20, 179900, { currency: 'COP' }),
             row(10, 'Clienta de ejemplo Diez', 349, 25, 349, { days_late: null }),
         ],
-        spared: [row(5, 'Clienta de ejemplo Cinco', 659, 1, 659, { reason: 'promesa de pago hasta el 5 de octubre' })],
+        spared: [row(5, 'Clienta de ejemplo Cinco', 659, 1, 659, { reason: 'subió comprobante: espera que lo revises' })],
     }
 }
 const monthCloseMail = (row: { name: string, total: number, next_amount: number }) => `<!doctype html><html lang="es"><body style="margin:0;padding:32px;background:#f4f4f5;font-family:Arial,sans-serif"><div style="max-width:560px;margin:auto;background:#fff;border-radius:12px;padding:40px"><h1 style="font-size:22px;color:#18181b">¡Hola, ${row.name.split(' ')[0]}!</h1><p style="color:#52525b;font-size:15px;line-height:1.6">Correo de EJEMPLO (el real lo arma la API): su cuenta quedó en pausa. Para volver: $${row.total} pendientes + $${row.next_amount} del mes en curso.</p></div></body></html>`
@@ -692,9 +692,8 @@ const financeMxn: Record<string, boolean> = {}
 const financeInactiveLedger: Record<string, Record<string, DemoPayment>> = {
     'EJ-010': { [lastDecember]: { amount: 349, paid: 0, status: 'overdue' }, [period(2)]: { amount: 349, paid: 300, status: 'partial' }, [prev]: { amount: 349, paid: 0, status: 'overdue' } },
 }
-/* Promesas de pago por cuenta ('YYYY-MM-DD'): una en pie y, al guardarlas, las que se pongan */
+/* 'YYYY-MM-DD' a N días de hoy */
 const ymdAhead = (days: number) => { const d = new Date(now.getTime() + days * 86400000); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
-const financePromises: Record<string, string> = { 'EJ-008': ymdAhead(10) }
 /* Cuentas sin día de pago: no tienen ningún mes en su libro, así que sólo salen en «Todas». Una se registró sola
    (sigue en su prueba gratis), a otra la dio de alta el equipo y la tercera está en el plan gratis. */
 const financeNewAccounts = [
@@ -720,7 +719,7 @@ const newAccountItem = (account: string) => {
     const payments = financeLedger[account] ?? {}
     const charge = day ? firstChargeOn(day, fresh.trial_ends_at) : null
     const paidFirst = charge ? payments[charge.slice(0, 7)]?.status === 'paid' : false
-    return { id: account, user_id: `u-${account}`, name: fresh.name, plan: fresh.plan, plan_free: fresh.free, fixed_payment: fresh.price, billing_type: 'manual', app_status: 'active', payment_day: day, registered_at: fresh.registered_at, trial_ends_at: fresh.trial_ends_at, phone: null, balance: Object.values(payments).reduce((sum, payment) => sum + (payment.status === 'paid' ? 0 : payment.amount - (payment.paid ?? 0)), 0), promotion: null, next_charge_date: paidFirst ? null : charge, next_charge_amount: charge ? fresh.price : null, promised_until: null, payments }
+    return { id: account, user_id: `u-${account}`, name: fresh.name, plan: fresh.plan, plan_free: fresh.free, fixed_payment: fresh.price, billing_type: 'manual', app_status: 'active', payment_day: day, registered_at: fresh.registered_at, trial_ends_at: fresh.trial_ends_at, phone: null, balance: Object.values(payments).reduce((sum, payment) => sum + (payment.status === 'paid' ? 0 : payment.amount - (payment.paid ?? 0)), 0), promotion: null, next_charge_date: paidFirst ? null : charge, next_charge_amount: charge ? fresh.price : null, payments }
 }
 const STATUS_GROUP: Record<string, string[]> = { overdue: ['overdue', 'partial'], in_review: ['in_review'], pending: ['pending'], paid: ['paid'], collectable: ['overdue', 'partial', 'pending', 'in_review'] }
 /* Como la API (Payment::forCollectionYear): los periodos del año y lo que quedó SIN PAGAR de años anteriores */
@@ -749,7 +748,7 @@ const financeClients = (status: string, inactive = false, year = now.getFullYear
         /* Como la API: con deuda, el próximo cobro es el día de pago del mes más viejo que debe */
         const oldestOwed = Object.keys(payments).sort().find(p => ['pending', 'partial', 'overdue'].includes(payments[p].status))
         const colombia = (client?.country ?? 'MEX') === 'COL', mxn = colombia && !!financeMxn[account]
-        return { id: account, user_id: client?.user.id, name: client?.name ?? (inactive ? 'CLIENTA DE EJEMPLO (BAJA)' : account), plan: client?.user.plan.name ?? 'Plan de ejemplo A', fixed_payment: mxn ? 1490 : client?.user.plan.price ?? 349, currency: colombia && !mxn ? 'COP' : 'MXN', can_pay_in_mxn: colombia, pays_in_mxn: mxn, billing_type: inactive || index % 3 !== 0 ? 'manual' : 'stripe', app_status: inactive ? 'inactive' : 'active', payment_day: paymentDay, phone: null, balance, promotion: null, next_charge_date: oldestOwed ? `${oldestOwed}-${pad(paymentDay)}` : null, next_charge_amount: null, promised_until: financePromises[account] ?? null, payments }
+        return { id: account, user_id: client?.user.id, name: client?.name ?? (inactive ? 'CLIENTA DE EJEMPLO (BAJA)' : account), plan: client?.user.plan.name ?? 'Plan de ejemplo A', fixed_payment: mxn ? 1490 : client?.user.plan.price ?? 349, currency: colombia && !mxn ? 'COP' : 'MXN', can_pay_in_mxn: colombia, pays_in_mxn: mxn, billing_type: inactive || index % 3 !== 0 ? 'manual' : 'stripe', app_status: inactive ? 'inactive' : 'active', payment_day: paymentDay, phone: null, balance, promotion: null, next_charge_date: oldestOwed ? `${oldestOwed}-${pad(paymentDay)}` : null, next_charge_amount: null, payments }
     })
     /* Los totales, sobre TODO el filtro y con lo arrastrado, como getTotals de la API */
     const total = (statuses: string[]) => matching.reduce((sum, [, payments]) => sum + Object.values(payments).filter(payment => statuses.includes(payment.status)).reduce((acc, payment) => acc + remainingOf(payment), 0), 0)
@@ -1739,14 +1738,6 @@ export const installMockApi = () => {
             else if (body.amount) { row.paid = (row.paid ?? 0) + body.amount; row.status = row.paid >= row.amount ? 'paid' : 'partial'; row.paid_at = body.paid_at ?? null }
             await wait(300)
             response = respond(true)
-        }
-        else if (/^\/finance\/clients\/[^/]+\/promise$/.test(path) && method === 'PUT') {
-            const account = decodeURIComponent(path.split('/')[3])
-            const until = (JSON.parse(String(init?.body ?? '{}')) as { promised_until: string | null }).promised_until
-            if (until) financePromises[account] = until
-            else delete financePromises[account]
-            await wait(300)
-            response = respond(financeClients('collectable').items.find(item => item.id === account) ?? financeClients('paid').items.find(item => item.id === account) ?? null)
         }
         else if (path === '/finance/payments/review' && method === 'POST') {
             const body = JSON.parse(String(init?.body ?? '{}')) as { account: string, period: string, decision: string }

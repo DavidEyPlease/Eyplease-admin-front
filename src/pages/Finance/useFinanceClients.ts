@@ -48,7 +48,6 @@ interface ApiFinanceClient {
     promotion: FinanceClientPromotion | null
     next_charge_date: string | null
     next_charge_amount: number | null
-    promised_until?: string | null
     payments: Record<string, ApiPayment>
 }
 
@@ -79,7 +78,6 @@ const mapClient = (c: ApiFinanceClient): FinanceClient => ({
     promotion: c.promotion ?? null,
     nextChargeDate: c.next_charge_date ?? null,
     nextChargeAmount: c.next_charge_amount ?? null,
-    promisedUntil: c.promised_until ?? null,
     payments: Object.entries(c.payments ?? {}).reduce<Record<string, MonthlyPayment>>((acc, [period, p]) => {
         acc[period] = {
             amount: p.amount ?? null,
@@ -207,25 +205,6 @@ export const useMarkPayment = () => {
         request<MarkPaymentInput, unknown>("POST", API_ROUTES.FINANCE.PAYMENTS.CREATE, input)
 
     return { markPayment, marking: requestState.loading }
-}
-
-/**
- * Promesa de pago de una clienta: `promisedUntil` 'YYYY-MM-DD', o null para quitarla.
- * Refresca la ficha y la lista de cobranza.
- */
-export const usePaymentPromise = () => {
-    const { request, requestState } = useRequestQuery({
-        invalidateQueries: [queryKeys.listBase(CLIENTS_ENTITY)],
-    })
-
-    const setPromise = (account: string, promisedUntil: string | null) =>
-        request<{ promised_until: string | null }, unknown>(
-            "PUT",
-            replaceRecordIdInPath(API_ROUTES.FINANCE.CLIENT_PROMISE, account),
-            { promised_until: promisedUntil },
-        )
-
-    return { setPromise, saving: requestState.loading }
 }
 
 /**

@@ -1,13 +1,13 @@
 import { useState } from "react"
-import { CalendarClockIcon, FileTextIcon, GiftIcon, HandshakeIcon, PhoneIcon } from "lucide-react"
+import { CalendarClockIcon, FileTextIcon, GiftIcon, PhoneIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import SideModal from "@/components/common/SideModal"
 import Spinner from "@/components/common/Spinner"
 import DateInput from "@/components/common/Inputs/DateInput"
 import { PaymentStatus } from "@/interfaces/finance"
-import { carriedPeriods, dateOnly, formatDueDate, formatMoney, formatPaidAt, paidAtOn, periodLabel, periodLabelIn, periodPaid, periodYear, periodsForYear, promiseState } from "@/utils/finance"
-import { MarkPaymentInput, useBillingCurrency, useFinanceClient, useMarkPayment, usePaymentPromise } from "../useFinanceClients"
+import { carriedPeriods, formatDueDate, formatMoney, formatPaidAt, paidAtOn, periodLabel, periodLabelIn, periodPaid, periodYear, periodsForYear } from "@/utils/finance"
+import { MarkPaymentInput, useBillingCurrency, useFinanceClient, useMarkPayment } from "../useFinanceClients"
 import { moneyIn } from "@/constants/countries"
 import { StatusPill } from "./ui"
 import PaymentDayDialog from "./PaymentDayDialog"
@@ -35,17 +35,9 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
     </div>
 )
 
-/** 'YYYY-MM-DD' de la API → Date del calendario (sin corrimiento de zona). */
-const calendarDate = (ymd: string | null) => {
-    if (!ymd) return undefined
-    const [y, m, d] = ymd.split("-").map(Number)
-    return new Date(y, m - 1, d)
-}
-
 const ClientDrawer = ({ clientId, year, onClose }: { clientId: string | null; year: number; onClose: () => void }) => {
     const { client, loading } = useFinanceClient(clientId, year)
     const { markPayment } = useMarkPayment()
-    const { setPromise } = usePaymentPromise()
     const { setBillingCurrency, saving: savingCurrency } = useBillingCurrency()
     const yearPeriods = periodsForYear(year)
     /* Lo que sigue debiendo de años anteriores va arriba del año: cuenta en el saldo (la app la
@@ -71,12 +63,6 @@ const ClientDrawer = ({ clientId, year, onClose }: { clientId: string | null; ye
             ...(paid ? { paid_at: paidAtOn(paidOn) } : {}),
         })
         if (paid) toast.success(`${periodLabelIn(period, year)} pagado el ${formatPaidAt(paidAtOn(paidOn))}`)
-    }
-
-    const onPromiseChange = async (date: Date | undefined) => {
-        if (!client) return
-        await setPromise(client.id, date ? dateOnly(date) : null)
-        toast.success(date ? `Promesa de pago registrada para el ${formatDueDate(dateOnly(date))}` : "Promesa de pago quitada")
     }
 
     /* Cuenta de Colombia ligada a una de México: cobrarla en pesos mexicanos (al precio de México) o en los de su país.
@@ -155,19 +141,6 @@ const ClientDrawer = ({ clientId, year, onClose }: { clientId: string | null; ye
                                 <CalendarClockIcon className="h-4 w-4" /> {formatDueDate(client.nextChargeDate)}
                             </span>
                         </Row>
-                        <Row label="Promesa de pago">
-                            <span className="inline-flex items-center gap-2">
-                                {promiseState(client.promisedUntil) === "expired" && (
-                                    <span className="rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">Vencida</span>
-                                )}
-                                <DateInput
-                                    value={calendarDate(client.promisedUntil)}
-                                    onChange={onPromiseChange}
-                                    placeholder="Sin promesa"
-                                    className="py-1.5 text-xs"
-                                />
-                            </span>
-                        </Row>
                         <Row label="Saldo">
                             <span className={client.balance > 0 ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground"}>
                                 {client.balance > 0 ? formatMoney(client.balance) : client.balance < 0 ? `+${formatMoney(-client.balance)}` : "—"}
@@ -186,13 +159,6 @@ const ClientDrawer = ({ clientId, year, onClose }: { clientId: string | null; ye
                                 Regreso con promoción
                             </button>
                         </section>
-                    )}
-
-                    {promiseState(client.promisedUntil) === "active" && (
-                        <p className="-mt-3 flex items-start gap-2 rounded-xl bg-[#5B47E0]/[.06] px-3 py-2 text-xs text-muted-foreground">
-                            <HandshakeIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5B47E0] dark:text-[#A99BFF]" />
-                            Prometió pagar el {formatDueDate(client.promisedUntil)}. Hasta ese día no se le bloquea ni le llegan recordatorios; lo que debe sigue pendiente y no cuenta como ingreso.
-                        </p>
                     )}
 
                     {/* Phone */}

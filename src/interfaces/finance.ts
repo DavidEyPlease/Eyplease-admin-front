@@ -67,8 +67,6 @@ export interface FinanceClient {
     promotion: FinanceClientPromotion | null
     /** Next charge resolved by the API ('YYYY-MM-DD'): skips months paid ahead. */
     nextChargeDate: string | null
-    /** Promesa de pago ('YYYY-MM-DD'): hasta ese día no escala ni le llegan recordatorios. */
-    promisedUntil: string | null
     /** What that next charge will cost (plan price minus the discount in force). */
     nextChargeAmount: number | null
     /** Payments keyed by period 'YYYY-MM'. */

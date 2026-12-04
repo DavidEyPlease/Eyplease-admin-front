@@ -72,7 +72,7 @@ export const formatDueDate = (isoDate: string | null | undefined): string =>
 /** Period 'YYYY-MM' of an API date 'YYYY-MM-DD'. */
 export const periodOf = (isoDate: string) => isoDate.slice(0, 7)
 
-// ---- Fecha del pago y promesa de pago (en hora de México) ----
+// ---- Fecha del pago (en hora de México) ----
 
 const MX_TZ = "America/Mexico_City"
 const ymdMx = new Intl.DateTimeFormat("en-CA", { timeZone: MX_TZ, year: "numeric", month: "2-digit", day: "2-digit" })
@@ -90,19 +90,12 @@ export const todayMx = () => ymdMx.format(new Date())
  */
 export const paidAtOn = (day: Date) => `${ymd(day)}T12:00:00-06:00`
 
-/** 'YYYY-MM-DD' del día elegido en el calendario (sin corrimiento de zona). */
-export const dateOnly = (day: Date) => ymd(day)
-
 /** «5 sep» de un `paid_at` de la API, en hora de México; si es de otro año, con su año («20 dic 2026»). */
 export const formatPaidAt = (iso: string | null | undefined) => {
     if (!iso) return "—"
     const date = new Date(iso)
     return (ymdMx.format(date).slice(0, 4) === todayMx().slice(0, 4) ? paidAtFmt : paidAtWithYearFmt).format(date)
 }
-
-/** Si la promesa sigue en pie (hasta ese día incluido) o ya se venció. */
-export const promiseState = (promisedUntil: string | null | undefined): "active" | "expired" | null =>
-    !promisedUntil ? null : promisedUntil >= todayMx() ? "active" : "expired"
 
 // ---- Pagos parciales / abonos ----
 

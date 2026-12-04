@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { BanknoteIcon, CalendarIcon, CheckIcon, ChevronRightIcon, CopyIcon, CreditCardIcon, FileTextIcon, GiftIcon, HandshakeIcon, SearchIcon, SlidersHorizontalIcon, UserXIcon, XIcon } from "lucide-react"
+import { BanknoteIcon, CalendarIcon, CheckIcon, ChevronRightIcon, CopyIcon, CreditCardIcon, FileTextIcon, GiftIcon, SearchIcon, SlidersHorizontalIcon, UserXIcon, XIcon } from "lucide-react"
 import dayjs from "dayjs"
 import { toast } from "sonner"
 
@@ -18,7 +18,7 @@ import UIPagination from "@/components/generics/Pagination"
 import PaymentLinkDialog from "@/components/generics/PaymentLinkDialog"
 import { COLLECTION_STATUS_OPTIONS, CollectionStatus, FinanceClient, FinanceClientPromotion, PaymentStatus } from "@/interfaces/finance"
 import { formatDate } from "@/utils/dates"
-import { formatDueDate, formatMoney, formatPaidAt, paidAtOn, periodLabelIn, periodOf, periodPaid, periodRemaining, periodShortIn, promiseState } from "@/utils/finance"
+import { formatDueDate, formatMoney, formatPaidAt, paidAtOn, periodLabelIn, periodOf, periodPaid, periodRemaining, periodShortIn } from "@/utils/finance"
 import FinanceService, { PaymentMethodsConfig } from "@/services/finance.service"
 import { useFinanceClientsPage, useMarkPayment, useReviewReceipt } from "../useFinanceClients"
 import { BtnGhost, BtnPrimary, ChipTone, MonthChip, Panel } from "./ui"
@@ -136,21 +136,6 @@ const PromoBadge = ({ promotion }: { promotion: FinanceClientPromotion | null })
             <span className="truncate text-xs font-medium text-foreground">{promotion.name ?? "Promoción"}</span>
             <span className="shrink-0 rounded-md bg-[#5B47E0]/10 px-1.5 py-0.5 text-[11px] font-semibold text-[#5B47E0] dark:text-[#A99BFF]">{promoDiscountLabel(promotion)}</span>
             {expired && <span className="shrink-0 rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">Vencida</span>}
-        </span>
-    )
-}
-
-/** Promesa de pago: en pie (hasta ese día no escala ni le llegan recordatorios) o ya vencida. */
-const PromiseChip = ({ client }: { client: FinanceClient }) => {
-    const state = promiseState(client.promisedUntil)
-    if (!state) return null
-    return state === "active" ? (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#5B47E0]/10 px-1.5 py-0.5 text-[11px] font-semibold text-[#5B47E0] dark:text-[#A99BFF]">
-            <HandshakeIcon className="h-3 w-3" /> Promete pagar el {formatDueDate(client.promisedUntil)}
-        </span>
-    ) : (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">
-            <HandshakeIcon className="h-3 w-3" /> Promesa vencida ({formatDueDate(client.promisedUntil)})
         </span>
     )
 }
@@ -518,7 +503,6 @@ const CollectionsTab = ({ year, onOpenDetail }: { year: number; onOpenDetail: (i
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <span>{row.client.name}</span>
                                                     <BillingTypeChip type={row.client.billingType} />
-                                                    <PromiseChip client={row.client} />
                                                 </div>
                                                 {newShell && <small className="mt-0.5 block text-[11.5px] font-normal text-muted-foreground">{row.client.id} · {row.client.plan ?? "sin plan"}</small>}
                                             </td>
@@ -568,7 +552,6 @@ const CollectionsTab = ({ year, onOpenDetail }: { year: number; onOpenDetail: (i
                                         </div>
                                         <p className="text-xs text-muted-foreground">{row.client.id} · {row.client.plan ?? "—"}</p>
                                         {hasNoDay(row.client) ? <NoDayCell client={row.client} compact /> : <ChargeDay client={row.client} compact />}
-                                        {row.client.promisedUntil && <div className="mt-1"><PromiseChip client={row.client} /></div>}
                                         {row.client.promotion && <div className="mt-1"><PromoBadge promotion={row.client.promotion} /></div>}
                                         {!(hasNoDay(row.client) && !Object.keys(row.client.payments).length) && <div className="mt-1.5 flex flex-wrap gap-1"><PeriodChips row={row} year={year} /></div>}
                                     </div>
@@ -624,12 +607,6 @@ const CollectionsTab = ({ year, onOpenDetail }: { year: number; onOpenDetail: (i
                                 <DateInput value={paidOn} onChange={(d) => setPaidOn(d ?? new Date())} className="ml-auto py-1.5 text-xs" />
                                 <span className="basis-full text-[11px] text-muted-foreground">Es la que decide en qué mes cuenta el ingreso. Si pagó otro día, cámbiala antes de marcar.</span>
                             </div>
-                            {promiseState(manageRow.client.promisedUntil) === "active" && (
-                                <p className="flex items-start gap-2 rounded-xl bg-[#5B47E0]/[.06] px-3 py-2 text-xs text-muted-foreground">
-                                    <HandshakeIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5B47E0] dark:text-[#A99BFF]" />
-                                    Prometió pagar el {formatDueDate(manageRow.client.promisedUntil)}. Hasta ese día no se le bloquea ni le llegan recordatorios.
-                                </p>
-                            )}
                             {/* Charge what's collectable: card or transfer */}
                             {manageCollectable.length > 0 && (
                                 <div className="rounded-xl bg-foreground/[.03] p-3">

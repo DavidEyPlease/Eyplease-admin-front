@@ -173,8 +173,6 @@ export const API_ROUTES = {
     FINANCE: {
         CLIENTS: '/finance/clients',
         CLIENT_DETAIL: '/finance/clients/{id}',
-        /** Promesa de pago: hasta ese día no escala ni le llegan recordatorios (vacío la quita). */
-        CLIENT_PROMISE: '/finance/clients/{id}/promise',
         /** Día de pago: con él la clienta entra al calendario de cobro (toda alta nueva nace sin día). */
         CLIENT_PAYMENT_DAY: '/finance/clients/{id}/payment-day',
         CLIENT_BILLING_CURRENCY: '/finance/clients/{id}/billing-currency',
