@@ -196,3 +196,17 @@
 .art-view img { height:min(61dvh,42rem); background:var(--muted); border-radius:.8rem; padding:.55rem; }
 .art-view figcaption { margin-top:.4rem; font-weight:650; }
 @media (max-width:540px) { .art-grid {grid-template-columns:repeat(2,minmax(0,1fr));} .art-search {width:100%;} .art-scroll {max-height:52dvh;} }
+
+/* En vivo, hoy (3-dic-2026): cada carril como una sección de la línea, con una caja por día y la de hoy marcada */
+.prod-sec.bad .n { color: #E11D48; background: rgba(225, 29, 72, .12); }
+.prod-legend .sw.bad { background: #E11D48; }
+.prod-legend .sw.off { background: color-mix(in oklab, var(--foreground) 14%, transparent); }
+.prod-step.miss { border-color: rgba(225, 29, 72, .45); background: color-mix(in oklab, #E11D48 6%, var(--card)); }
+.prod-step.miss .c { color: #E11D48; }
+.dark .prod-step.miss .c { color: #FB7185; }
+.prod-step.today { border-width: 1.5px; box-shadow: 0 0 0 3px rgba(108, 71, 255, .10); }
+.prod-step.today::after { content: "HOY"; position: absolute; top: -8px; right: 8px; padding: 2px 6px; border-radius: 6px; font-size: 9px; font-weight: 850; letter-spacing: .06em; color: #fff; background: #6C47FF; }
+.prod-step.today.wait { opacity: 1; }
+.live-note { display: block; margin-top: 4px; font-size: 11px; line-height: 1.3; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.prod-step.block .live-note { color: #B45309; font-weight: 600; }
+.dark .prod-step.block .live-note { color: #FBBF24; }
