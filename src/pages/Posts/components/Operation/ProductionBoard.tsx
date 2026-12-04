@@ -116,8 +116,11 @@ const StepBox = ({ section, stepKey, step }: { section: ProductionSection, stepK
         const made = primary.reduce((sum, batch) => sum + batch.made, 0)
         const reviewed = agentBatches.reduce((sum, batch) => sum + (batch.reviewed ?? 0), 0)
         const failures = renderBatches.reduce((sum, batch) => sum + (batch.failed ?? 0), 0)
+        const finished = total > 0 && primary.every(batch => batch.made >= batch.total)
+        const working = primary.some(batch => batch.made + (batch.failed ?? 0) < batch.total
+            && (batch.source === 'agent' ? batch.status === 'trabajando' : batch.status === 'running'))
         return (
-            <div className="prod-step now">
+            <div className={cn('prod-step', finished && 'done', working && 'now')}>
                 <div className="t"><FormatIcon step={stepKey} />{STEP_TITLES[stepKey]}</div>
                 <div className="prod-batch">
                     <div className="c">{formatNumber(made)} <small>/ {formatNumber(total)}</small></div>
@@ -194,7 +197,7 @@ const SectionRow = ({ section, onSamples, period }: { period: string, section: P
     const tracked = privateBatches.length ? privateBatches : section.batches ?? []
     const targets = tracked.reduce((sum, batch) => sum + batch.total, 0)
     const made = tracked.reduce((sum, batch) => sum + batch.made, 0)
-    const percent = targets ? Math.round(1000 * made / targets) / 10 : section.percent
+    const percent = targets ? (made >= targets ? 100 : Math.min(99.9, Math.round(1000 * made / targets) / 10)) : section.percent
 
     return (
         <div className={cn('prod-sec', done && 'done', active && 'active', !open && 'slim')}>
