@@ -9,9 +9,34 @@ import demoCumplePieceImg from './plantillas-base/cumple-pieza.jpg'
 import growthWeb from './growth-web.json'
 import entregas from './entregas.json'
 import monthPrep from './month-prep.json'
-import operacion from './operacion.json'
+import operacionNueva from './operacion.json'
+import operacionHoy from './operacion-hoy.json'
 
 const now = new Date()
+
+/*
+ * Operación (4-dic-2026): el tablero real de ese día (sin datos de clientas) con los campos nuevos del contrato puestos a
+ * mano. Variantes con `&op=`: `hoy` (la API de hoy, sin campos nuevos) · `sin-cierre` (production null) · `nada` (nada
+ * detenido) · `error` (la API falla y la página ofrece «Reintentar»; reintentar vuelve a fallar).
+ */
+const OP_VARIANT = new URLSearchParams(window.location.search).get('op')
+const operacion = (() => {
+    if (OP_VARIANT === 'hoy') return structuredClone(operacionHoy) as unknown as typeof operacionNueva
+    const data = structuredClone(operacionNueva)
+    if (OP_VARIANT === 'sin-cierre') (data as { production: unknown }).production = null
+    if (OP_VARIANT === 'nada') {
+        data.watch.counts.broken = 0
+        data.watch.incidents = data.watch.incidents.filter(incident => incident.kind !== 'roto')
+        data.engines = data.engines.filter(engine => engine.key !== 'cierre_mx_lote')
+        data.alerts = data.alerts.filter(alert => alert.tone !== 'bad')
+        data.production.now.forEach(item => { if (item.stopped) Object.assign(item, { stopped: false, tone: 'warn', text: item.text.replace('no arranca', 'no avanza') }) })
+        data.production.sections.forEach(section => {
+            // Sin «roto» no hay «Detenida» (PLAN §8.1): el lote quieto sale «Sin avance», en ámbar
+            if (section.status.code === 'blocked') Object.assign(section.status, { code: 'stalled', tone: 'warn', label: 'Sin avance', reason: section.status.reason?.replace('no arranca', 'no avanza') })
+        })
+    }
+    return data
+})()
 const pad = (n: number) => String(n).padStart(2, '0')
 const ymd = (d = now) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 const iso = (minutesAgo = 0) => new Date(now.getTime() - minutesAgo * 60000).toISOString()
@@ -1241,9 +1266,9 @@ export const installMockApi = () => {
             response = respond({ ...clientCoverage, items, total_items: items.length })
         }
         else if (path === '/posts/runs') response = respond([...postRuns, ...zermatPostRuns])
-        // Entregas del mes: datos reales del 9-nov-2026 con nombres y cuentas cambiados (abrir con `?hoy=2026-11-09`)
-        else if (path === '/posts/operation') response = respond(operacion)
-        // Producción: muestras de EJEMPLO (dibujos, no arte de clientas) y las llaves de los agentes
+        // Operación: el tablero del 4-dic-2026 (abrir con `?hoy=2026-12-04`; variantes con `&op=`, arriba)
+        else if (path === '/posts/operation') response = OP_VARIANT === 'error' ? respond(null, 500) : respond(operacion)
+        // Producción: muestras de EJEMPLO (dibujos, no arte de clientas)
         else if (path === '/posts/operation/samples') {
             await wait(500)
             const sample = (title: string, tone: string) => ({ title, group: 'Muestra de ejemplo', note: 'En el panel real aquí sale el arte revisado del cierre.', image: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 480"><rect width="270" height="480" fill="${tone}"/><text x="135" y="240" font-family="Arial" font-size="20" fill="#fff" text-anchor="middle">${title}</text></svg>`)}` })
@@ -1259,23 +1284,6 @@ export const installMockApi = () => {
                 response = respond({ period: '2026-12', checked_at: '2026-12-04', sections: designs.length ? { [lane]: [...designs, ...designs.map(square)] } : {} })
             }
             else response = respond({ period: url.searchParams.get('period'), checked_at: '2026-12-03', sections: { stars: [sample('Estrella 1', '#6C47FF'), sample('Estrella 2', '#4E31C0'), sample('Estrella 3', '#2CD4D9')], honor_roll: [sample('Cuadro 1', '#E5077D')] } })
-        }
-        else if (path === '/posts/production/agents' && method === 'POST') {
-            const body = JSON.parse(String(init?.body ?? '{}')) as { agent: string, label?: string }
-            const agents = (operacion as unknown as { production: { agents: Array<Record<string, unknown>> } }).production.agents
-            agents.forEach(item => { if (item.agent === body.agent && item.active) { item.active = false; item.revoked_at = new Date().toISOString() } })
-            const key = `eyp_prod_EJEMPLO${Math.random().toString(36).slice(2, 12)}`
-            const created = { id: crypto.randomUUID(), agent: body.agent, label: body.label || body.agent, key_hint: `…${key.slice(-4)}`, active: true, created_at: new Date().toISOString(), last_used_at: null, revoked_at: null, last_report_at: null, reports: 0 }
-            agents.push(created)
-            await wait(300)
-            response = respond({ agent: created, key })
-        }
-        else if (path.startsWith('/posts/production/agents/') && path.endsWith('/revoke') && method === 'POST') {
-            const id = path.split('/')[4]
-            const agents = (operacion as unknown as { production: { agents: Array<Record<string, unknown>> } }).production.agents
-            agents.forEach(item => { if (item.id === id) { item.active = false; item.revoked_at = new Date().toISOString() } })
-            await wait(250)
-            response = respond(agents)
         }
         else if (path === '/posts/deliveries') response = respond(entregas)
         else if (path === '/posts/deliveries/alerts') response = respond({ generated_at: entregas.generated_at, alerts: entregas.alerts })

@@ -46,11 +46,20 @@ export interface ClosingReports {
 /** `closing`: ese día la corrida del Cuadro de Honor en vivo entregó el cierre del mes pasado (no su en vivo) */
 export type LaneState = 'ran' | 'closing' | 'missing' | 'unknown' | 'later' | 'off'
 
+/** Qué pasó ese día en un carril en vivo (PLAN §3). `no_design` = arrancó y se detuvo porque no hay diseño del mes */
+export type LaneOutcome = 'out' | 'partial' | 'empty' | 'no_design' | 'failed' | 'not_run' | 'closing' | 'later' | 'off'
+
 export interface LaneCell {
     state: LaneState
     pieces?: number
     failed?: number
     at?: string | null
+    /** Campos nuevos (dic-2026), opcionales: */
+    outcome?: LaneOutcome
+    /** Piezas omitidas por falta de diseño */
+    skipped?: number
+    /** «No hay diseño de diciembre encendido», «Le falta el video» */
+    reason?: string | null
 }
 
 export interface LiveLane {

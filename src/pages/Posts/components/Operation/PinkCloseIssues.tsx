@@ -7,12 +7,14 @@ import useAuth from '@/hooks/useAuth'
 import useFetchQuery from '@/hooks/useFetchQuery'
 import useRequestQuery from '@/hooks/useRequestQuery'
 import { API_ROUTES } from '@/constants/api'
+import { num } from '../../operation.utils'
 
 type Issue = { id: string, name: string, month: number, reason: string, format: string | null, revision: string, approved?: string[], retry?: boolean, note?: string }
 type Tracked = Pick<Issue, 'id' | 'name' | 'month'> & {status: string, note?: string}
 const endpoint = API_ROUTES.POSTS.PINK_CLOSE_REVIEW
 
-export default function PinkCloseIssues() {
+/** Los casos de Círculo Rosa del cierre (sólo súper admin). `closingLabel`: el mes que se cierra («noviembre»). */
+export default function PinkCloseIssues({ closingLabel }: { closingLabel: string }) {
     const { user } = useAuth()
     const admin = user?.role?.role_key === RoleKeys.SUPER_ADMIN
     const [open, setOpen] = useState(false)
@@ -47,11 +49,11 @@ export default function PinkCloseIssues() {
     }
     if (!admin) return null
     return <>
-        {!!list.response?.delivered && <span className="text-xs self-center text-muted-foreground">En la app según plan · {list.response.delivered}</span>}
+        {!!list.response?.delivered && <span className="text-xs self-center text-muted-foreground">Entregadas según su plan · {num(list.response.delivered)}</span>}
         {(!!issues.length || !!tracking.length || !!list.error) && <button type="button" className="prod-link" onClick={() => { setOpen(true); void list.fetchRetry() }}>
             <AlertCircle size={15}/>{list.error ? 'Consultar casos pendientes' : !issues.length ? 'Ver seguimiento' : `Revisar ${issues.length} ${issues.length === 1 ? 'caso' : 'casos'}`}
         </button>}
-        <Modal open={open} onOpenChange={v=>{ if (!v) close() }} size="xxl" title="Pendientes de Círculo Rosa" description="Cierre de noviembre">
+        <Modal open={open} onOpenChange={v=>{ if (!v) close() }} size="xxl" title="Pendientes de Círculo Rosa" description={`Cierre de ${closingLabel}`}>
             <div className="max-h-[65dvh] space-y-3 overflow-y-auto">
                 {notice && <div role="status" className="rounded-xl bg-muted px-4 py-3 text-sm">{notice}</div>}
                 {id ? <>
@@ -84,7 +86,7 @@ export default function PinkCloseIssues() {
                         {item.format ? (
                             <button type="button" className="prod-link mt-2" onClick={() => { setNotice(''); setId(item.id) }}>{item.retry ? 'Reintentar corrección' : 'Comparar retrato'} · {item.format}</button>
                         ) : item.reason.includes('corazones del ciclo completo') ? (
-                            <p className="mt-2 text-sm">La entrega del aniversario queda pendiente. Para resolverla, verifica el total al cierre de noviembre en el reporte «Corazones Virtuales de Círculo Rosa VIP Gold 12 meses» de su Directora. Puedes cerrar esta ventana.</p>
+                            <p className="mt-2 text-sm">La entrega del aniversario queda pendiente. Para resolverla, verifica el total al cierre de {closingLabel} en el reporte «Corazones Virtuales de Círculo Rosa VIP Gold 12 meses» de su Directora. Puedes cerrar esta ventana.</p>
                         ) : <p className="mt-2 text-sm">La entrega queda pendiente hasta resolver el motivo indicado. Puedes cerrar esta ventana.</p>}
                     </article>
                 )) : <p>{list.loading ? 'Cargando casos…' : 'No quedan casos por revisar.'}</p>}

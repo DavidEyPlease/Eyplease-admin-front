@@ -23,7 +23,7 @@ interface GalleryProps {
     onClose: () => void
 }
 
-/** La galería de «Ver el arte»: por formato, con buscador y la plantilla en grande. La usan el cierre y el en vivo. */
+/** La galería de «Ver los diseños»: por formato, con buscador y el diseño en grande. La usan el cierre y el en vivo. */
 const ArtGallery = ({ open, title, description, empty, items, loading, error, onRetry, onClose }: GalleryProps) => {
     const [format, setFormat] = useState('cuadrada')
     const [search, setSearch] = useState('')
@@ -36,16 +36,16 @@ const ArtGallery = ({ open, title, description, empty, items, loading, error, on
     return (
         <Modal open={open} onOpenChange={value => { if (!value) onClose() }}
             className="prod-gallery" size="6xl" title={title} description={description}>
-            {loading && <p role="status"><Loader2Icon className="inline size-4 animate-spin" /> Cargando plantillas…</p>}
-            {!!error && <p role="alert">No se pudo cargar el arte. <button onClick={onRetry} className="prod-link">Reintentar</button></p>}
+            {loading && <p role="status"><Loader2Icon className="inline size-4 animate-spin" /> Cargando los diseños…</p>}
+            {!!error && <p role="alert">No se pudieron cargar los diseños. <button onClick={onRetry} className="prod-link">Reintentar</button></p>}
             {!loading && !error && !items.length && <p>{empty}</p>}
             {current && index !== null ? <div className="art-view">
                 <div className="art-nav">
                     <button onClick={() => setIndex(null)}><ArrowLeft size={16} /> Galería</button>
                     <div>
-                        <button aria-label="Plantilla anterior" disabled={!index} onClick={() => setIndex(index - 1)}><ChevronLeft size={18} /></button>
+                        <button aria-label="Diseño anterior" disabled={!index} onClick={() => setIndex(index - 1)}><ChevronLeft size={18} /></button>
                         <span>{index + 1} de {visible.length}</span>
-                        <button aria-label="Plantilla siguiente" disabled={index + 1 === visible.length} onClick={() => setIndex(index + 1)}><ChevronRight size={18} /></button>
+                        <button aria-label="Diseño siguiente" disabled={index + 1 === visible.length} onClick={() => setIndex(index + 1)}><ChevronRight size={18} /></button>
                     </div>
                 </div>
                 <figure><img alt={current.title} src={current.image} /><figcaption>{current.title}</figcaption></figure>
@@ -53,9 +53,9 @@ const ArtGallery = ({ open, title, description, empty, items, loading, error, on
                 <div className="art-toolbar">
                     <div className="art-tabs" aria-label="Formato">{available.map(key => <button
                         key={key} aria-pressed={selected === key} onClick={() => setFormat(key)}>{formats[key]}</button>)}</div>
-                    <label className="art-search"><Search size={15} /><input placeholder="Buscar plantilla" aria-label="Buscar plantilla" value={search} onChange={e => setSearch(e.target.value)} /></label>
+                    <label className="art-search"><Search size={15} /><input placeholder="Buscar diseño" aria-label="Buscar diseño" value={search} onChange={e => setSearch(e.target.value)} /></label>
                 </div>
-                <p className="art-count" aria-live="polite">{visible.length} {visible.length === 1 ? 'plantilla' : 'plantillas'}</p>
+                <p className="art-count" aria-live="polite">{visible.length} {visible.length === 1 ? 'diseño' : 'diseños'}</p>
                 <div className="art-scroll">
                     {!visible.length && <p>Sin resultados para «{search}».</p>}
                     {Array.from(groups).map(group => <section key={group}>
@@ -78,29 +78,29 @@ interface Props {
     onClose: () => void
 }
 
-/** El arte revisado de una sección del cierre. */
+/** Los diseños revisados de una sección del cierre. */
 const ProductionSamplesModal = ({ period, section, onClose }: Props) => {
     const { samples, loading, error, fetchRetry } = useProductionSamples(period, section?.key)
     return (
         <ArtGallery
             open={section !== null} onClose={onClose}
-            title={section?.name ?? 'Ver el arte'}
-            description={`Galería de plantillas · Cierre de ${monthLabel(period)}`}
-            empty="Aún no hay plantillas disponibles para este cierre."
+            title={section?.name ?? 'Ver los diseños'}
+            description={`Galería de diseños · Cierre de ${monthLabel(period)}`}
+            empty="Aún no hay diseños para este cierre."
             items={section ? samples?.sections[section.key] ?? [] : []}
             loading={loading} error={error} onRetry={() => fetchRetry()}
         />
     )
 }
 
-/** Los diseños del mes de un carril en vivo: las plantillas que usa el motor, en vertical y cuadrada (David, 4-dic-2026). */
+/** Los diseños del mes de un carril en vivo: los que usa el motor, en vertical y cuadrada (David, 4-dic-2026). */
 export const LiveSamplesModal = ({ period, lane, onClose }: { period: string, lane: OperationLane | null, onClose: () => void }) => {
     const { samples, loading, error, fetchRetry } = useLiveSamples(lane?.key)
     return (
         <ArtGallery
             open={lane !== null} onClose={onClose}
-            title={lane?.name ?? 'Ver el arte'}
-            description={`Galería de plantillas · En vivo de ${monthLabel(period)}`}
+            title={lane?.name ?? 'Ver los diseños'}
+            description={`Galería de diseños · En vivo de ${monthLabel(period)}`}
             empty="Este carril todavía no tiene diseños de este mes."
             items={lane ? samples?.sections[lane.key] ?? [] : []}
             loading={loading} error={error} onRetry={() => fetchRetry()}

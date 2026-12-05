@@ -1,0 +1,3689 @@
+{
+ "period": "2026-12",
+ "closing_of": "2026-11",
+ "month_label": "diciembre",
+ "closing_label": "noviembre",
+ "today": "2026-12-04",
+ "generated_at": "2026-12-04T16:36:00-06:00",
+ "designs_checked_at": "2026-12-04T22:36:00+00:00",
+ "days": [
+  "2026-12-01",
+  "2026-12-02",
+  "2026-12-03",
+  "2026-12-04"
+ ],
+ "closing": [
+  {
+   "key": "honor_roll",
+   "name": "Cuadro de Honor",
+   "mode": "auto",
+   "when": "Sale sola del 1 al 7, 1:00 pm",
+   "status": {
+    "code": "done",
+    "tone": "ok",
+    "label": "Salió",
+    "no_design": 0
+   },
+   "published": true,
+   "pieces": 437,
+   "clients": 109,
+   "pending": 0,
+   "pending_no_design": 0,
+   "ready_since": null,
+   "notified": 437,
+   "makers": [
+    {
+     "code": "agent",
+     "label": "Agente IA",
+     "pieces": 10
+    },
+    {
+     "code": "astra",
+     "label": "Astra",
+     "pieces": 101
+    },
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 325
+    }
+   ],
+   "designs": {
+    "state": "ready",
+    "ready": 4,
+    "total": 4,
+    "missing": []
+   }
+  },
+  {
+   "key": "stars",
+   "name": "Estrellas",
+   "mode": "manual",
+   "when": "Se lanza a mano",
+   "status": {
+    "code": "done",
+    "tone": "ok",
+    "label": "Salió",
+    "no_design": 0
+   },
+   "published": true,
+   "pieces": 1531,
+   "clients": 109,
+   "pending": 0,
+   "pending_no_design": 0,
+   "ready_since": "2026-12-01",
+   "notified": 612,
+   "makers": [
+    {
+     "code": "agent",
+     "label": "Agente IA",
+     "pieces": 471
+    },
+    {
+     "code": "astra",
+     "label": "Astra",
+     "pieces": 670
+    },
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 390
+    }
+   ],
+   "designs": {
+    "state": "ready",
+    "ready": 9,
+    "total": 9,
+    "missing": []
+   }
+  },
+  {
+   "key": "road_to_success",
+   "name": "Camino al Éxito",
+   "mode": "manual",
+   "when": "Se lanza a mano",
+   "status": {
+    "code": "leftover",
+    "tone": "warn",
+    "label": "Entrega parcial · 146 pendientes",
+    "no_design": 34
+   },
+   "published": true,
+   "pieces": 512,
+   "clients": 94,
+   "pending": 146,
+   "pending_no_design": 34,
+   "ready_since": "2026-12-01",
+   "notified": 0,
+   "makers": [
+    {
+     "code": "agent",
+     "label": "Agente IA",
+     "pieces": 509
+    },
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 3
+    }
+   ],
+   "designs": {
+    "state": "partial",
+    "ready": 1,
+    "total": 3,
+    "missing": [
+     "Futura Directora",
+     "Target DIQ"
+    ]
+   }
+  },
+  {
+   "key": "new_beginnings",
+   "name": "Nuevos Inicios y Herramientas",
+   "mode": "manual",
+   "when": "Se lanza a mano",
+   "status": {
+    "code": "done",
+    "tone": "ok",
+    "label": "Salió",
+    "no_design": 15
+   },
+   "published": true,
+   "pieces": 343,
+   "clients": 43,
+   "pending": 0,
+   "pending_no_design": 15,
+   "ready_since": "2026-12-01",
+   "notified": 0,
+   "makers": [
+    {
+     "code": "agent",
+     "label": "Agente IA",
+     "pieces": 343
+    }
+   ],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 3,
+    "missing": [
+     "2.ª Herramienta",
+     "3.ª Herramienta",
+     "4.ª Herramienta"
+    ]
+   }
+  },
+  {
+   "key": "pink_circle",
+   "name": "Círculo Rosa",
+   "mode": "manual",
+   "when": "Se lanza a mano",
+   "status": {
+    "code": "done",
+    "tone": "ok",
+    "label": "Salió",
+    "no_design": 0
+   },
+   "published": true,
+   "pieces": 1195,
+   "clients": 102,
+   "pending": 0,
+   "pending_no_design": 0,
+   "ready_since": "2026-12-02",
+   "notified": 1195,
+   "makers": [
+    {
+     "code": "agent",
+     "label": "Agente IA",
+     "pieces": 1195
+    }
+   ],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 5,
+    "missing": [
+     "Rosa",
+     "Target Rosa",
+     "VIP",
+     "VIP Plus",
+     "Gold"
+    ]
+   }
+  },
+  {
+   "key": "cuts",
+   "name": "Cortes del Área",
+   "mode": "manual",
+   "when": "Se lanza a mano",
+   "status": {
+    "code": "leftover",
+    "tone": "warn",
+    "label": "Entrega parcial · 4 pendientes",
+    "no_design": 0
+   },
+   "published": true,
+   "pieces": 177,
+   "clients": 11,
+   "pending": 4,
+   "pending_no_design": 0,
+   "ready_since": "2026-12-01",
+   "notified": 177,
+   "makers": [
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 177
+    }
+   ],
+   "designs": {
+    "state": "ready",
+    "ready": 5,
+    "total": 5,
+    "missing": []
+   }
+  },
+  {
+   "key": "honor_roll_national",
+   "name": "Cuadro de Honor del Área",
+   "mode": "auto",
+   "when": "Sale sola del 1 al 7, 4:15 pm",
+   "status": {
+    "code": "done",
+    "tone": "ok",
+    "label": "Salió",
+    "no_design": 88
+   },
+   "published": true,
+   "pieces": 99,
+   "clients": 14,
+   "pending": 0,
+   "pending_no_design": 88,
+   "ready_since": null,
+   "notified": 99,
+   "makers": [
+    {
+     "code": "agent",
+     "label": "Agente IA",
+     "pieces": 11
+    },
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 88
+    }
+   ],
+   "designs": {
+    "state": "partial",
+    "ready": 16,
+    "total": 32,
+    "missing": [
+     "Podio · Ventas personales",
+     "Podio · Ventas personales · Plan Área",
+     "Reina · Ventas personales",
+     "Reina · Ventas personales · Plan Área",
+     "1.ª Princesa · Ventas personales",
+     "1.ª Princesa · Ventas personales · Plan Área",
+     "2.ª Princesa · Ventas personales",
+     "2.ª Princesa · Ventas personales · Plan Área"
+    ]
+   }
+  }
+ ],
+ "production": {
+  "period": "2026-11",
+  "summary": {
+   "total": 4581,
+   "percent": 67.2,
+   "formats": {
+    "vertical": {
+     "done": 2967,
+     "provisional": 1326,
+     "queued": 0,
+     "total": 4581
+    },
+    "square": {
+     "done": 2967,
+     "provisional": 1326,
+     "queued": 0,
+     "total": 4581
+    },
+    "video": {
+     "done": 3302,
+     "provisional": 0,
+     "queued": 0,
+     "total": 4581
+    }
+   },
+   "delivered": {
+    "done": 2379,
+    "incomplete": 141,
+    "waiting": 922,
+    "total": 4581
+   },
+   "sections": 7,
+   "sections_done": 1,
+   "complete": false
+  },
+  "sections": [
+   {
+    "key": "stars",
+    "name": "Estrellas",
+    "order": 1,
+    "coverage_mx": [
+     {
+      "group": "stars",
+      "scope": "stars",
+      "label": "Estrellas de Unidad",
+      "posts": 1521,
+      "square": 1521,
+      "vertical": 1521,
+      "video": 1384,
+      "notified": 604,
+      "agent_square": 453,
+      "agent_vertical": 466,
+      "agent_video": 466,
+      "reviewed_design": "Estrellas de Unidad",
+      "catalog": {
+       "ready": 5,
+       "total": 5
+      }
+     },
+     {
+      "group": "stars",
+      "scope": "stars_area",
+      "label": "Estrellas de Área",
+      "posts": 0,
+      "square": 0,
+      "vertical": 0,
+      "video": 0,
+      "notified": 0,
+      "agent_square": 0,
+      "agent_vertical": 0,
+      "agent_video": 0,
+      "reviewed_design": "Estrellas del Área",
+      "catalog": null
+     },
+     {
+      "group": "stars",
+      "scope": "national_stars",
+      "label": "Estrellas Nacionales",
+      "posts": 0,
+      "square": 0,
+      "vertical": 0,
+      "video": 0,
+      "notified": 0,
+      "agent_square": 0,
+      "agent_vertical": 0,
+      "agent_video": 0,
+      "reviewed_design": null,
+      "catalog": null
+     }
+    ],
+    "batches": [
+     {
+      "name": "Estrellas nov · tanda 2 MX",
+      "source": "agent",
+      "section": "stars",
+      "format": "vertical",
+      "total": 471,
+      "made": 468,
+      "reviewed": 0,
+      "publication": null,
+      "status": "detenido"
+     },
+     {
+      "name": "Estrellas nov · tanda 2 MX",
+      "source": "agent",
+      "section": "stars",
+      "format": "square",
+      "total": 471,
+      "made": 469,
+      "reviewed": 0,
+      "publication": null,
+      "status": "detenido"
+     },
+     {
+      "name": "Estrellas · pearl",
+      "source": "render",
+      "section": "stars",
+      "format": "video",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · emerald",
+      "source": "render",
+      "section": "stars",
+      "format": "video",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · sapphire",
+      "source": "render",
+      "section": "stars",
+      "format": "video",
+      "made": 6,
+      "total": 6,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · pearl",
+      "source": "render",
+      "section": "stars",
+      "format": "square",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · emerald",
+      "source": "render",
+      "section": "stars",
+      "format": "square",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · sapphire",
+      "source": "render",
+      "section": "stars",
+      "format": "square",
+      "made": 6,
+      "total": 6,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · pearl",
+      "source": "render",
+      "section": "stars",
+      "format": "vertical",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · emerald",
+      "source": "render",
+      "section": "stars",
+      "format": "vertical",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · sapphire",
+      "source": "render",
+      "section": "stars",
+      "format": "vertical",
+      "made": 6,
+      "total": 6,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · diamond",
+      "source": "render",
+      "section": "stars",
+      "format": "square",
+      "made": 31,
+      "total": 31,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · ruby",
+      "source": "render",
+      "section": "stars",
+      "format": "square",
+      "made": 52,
+      "total": 52,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · diamond",
+      "source": "render",
+      "section": "stars",
+      "format": "vertical",
+      "made": 31,
+      "total": 31,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · ruby",
+      "source": "render",
+      "section": "stars",
+      "format": "vertical",
+      "made": 52,
+      "total": 52,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · diamond",
+      "source": "render",
+      "section": "stars",
+      "format": "video",
+      "made": 2,
+      "total": 2,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Estrellas · ruby",
+      "source": "render",
+      "section": "stars",
+      "format": "video",
+      "made": 9,
+      "total": 9,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     }
+    ],
+    "mode": "manual",
+    "when": "Se lanza a mano",
+    "sections": [
+     "stars"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 1531,
+    "posts": 1531,
+    "clients": 109,
+    "pending": 0,
+    "pending_by_section": [],
+    "pending_no_design": 0,
+    "paused": 0,
+    "percent": 76.4,
+    "makers": {
+     "astra": 670,
+     "agent": 471,
+     "template": 390
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 9,
+      "total": 9,
+      "missing": [],
+      "complete": true,
+      "report": {
+       "agent": "astra",
+       "agent_label": "Astra",
+       "assignment": "Estrellas Unidad nov · cinco niveles",
+       "total": 5,
+       "done": {
+        "cuadrada": 5,
+        "vertical": 5
+       },
+       "status": "aplicado",
+       "blocked_by": null,
+       "reported_at": "2026-12-03T17:09:21+00:00"
+      }
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 1060,
+      "provisional": 471,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 1531,
+      "complete": false
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 1060,
+      "provisional": 471,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 1531,
+      "complete": false
+     },
+     "video": {
+      "label": "Videos",
+      "done": 1391,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 1531,
+      "complete": false
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 472,
+      "incomplete": 140,
+      "waiting": 919,
+      "total": 1531,
+      "complete": false
+     }
+    },
+    "current": "vertical",
+    "reports": [
+     {
+      "agent": "astra",
+      "agent_label": "Astra",
+      "assignment": "Estrellas Unidad nov · cinco niveles",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "stars",
+      "section": "Estrellas",
+      "work": "diseno",
+      "formats": [
+       "vertical",
+       "cuadrada"
+      ],
+      "total": 5,
+      "done": {
+       "cuadrada": 5,
+       "vertical": 5
+      },
+      "status": "aplicado",
+      "open": false,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": null,
+      "targets": null,
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "Las 5 bases de nivel ya están en uso en el cierre de noviembre. Los videos personalizados los arma el servidor y se cuentan en la app.",
+      "reports": 1,
+      "started_at": "2026-12-03T17:09:21+00:00",
+      "reported_at": "2026-12-03T17:09:21+00:00"
+     },
+     {
+      "agent": "astra",
+      "agent_label": "Astra",
+      "assignment": "Estrellas nov · tanda 1 MX",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "stars",
+      "section": "Estrellas",
+      "work": "piezas",
+      "formats": [
+       "vertical",
+       "cuadrada"
+      ],
+      "total": 671,
+      "done": {
+       "cuadrada": 668,
+       "vertical": 668
+      },
+      "status": "aplicado",
+      "open": false,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": null,
+      "targets": null,
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "668 pares de México pegados a sus publicaciones; las 29 cuadradas corregidas sustituyen a las originales. 3 en pausa: 054 y 441 (falta foto o instrucción de avatar) y 457 (la Directora debe identificar a la consultora).",
+      "reports": 1,
+      "started_at": "2026-12-03T17:09:21+00:00",
+      "reported_at": "2026-12-03T17:09:21+00:00"
+     },
+     {
+      "agent": "agente-ia",
+      "agent_label": "Agente de piezas",
+      "assignment": "Estrellas nov · tanda 2 MX",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "stars",
+      "section": "Estrellas",
+      "work": "piezas",
+      "formats": [
+       "vertical",
+       "cuadrada"
+      ],
+      "total": 471,
+      "done": {
+       "cuadrada": 0,
+       "vertical": 0
+      },
+      "status": "detenido",
+      "open": true,
+      "stale": false,
+      "blocked_by": "El generador terminó con formatos retenidos que requieren revisión.",
+      "delivered_at": null,
+      "breakdown": {
+       "por_cotejar": 937,
+       "por_reparar": 5
+      },
+      "mounted": {
+       "cuadrada": 469,
+       "vertical": 468
+      },
+      "targets": {
+       "cuadrada": 471,
+       "vertical": 471
+      },
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "Montadas en el VPS: 468 verticales y 469 cuadradas. Con revisión aprobada: 0 verticales y 0 cuadradas. Requieren datos: 0 personas.",
+      "reports": 133,
+      "started_at": "2026-12-03T17:25:37+00:00",
+      "reported_at": "2026-12-04T21:58:20+00:00"
+     }
+    ],
+    "delivery_status": {
+     "code": "done",
+     "tone": "ok",
+     "label": "Salió",
+     "no_design": 0
+    },
+    "agent_lot": false,
+    "status": {
+     "code": "blocked",
+     "tone": "bad",
+     "label": "Agente de piezas detenida"
+    },
+    "notes": [
+     {
+      "tone": "bad",
+      "text": "Agente de piezas · Estrellas nov · tanda 2 MX: detenida: El generador terminó con formatos retenidos que requieren revisión. · Montadas en el VPS: 468 verticales y 469 cuadradas. Con revisión aprobada: 0 verticales y 0 cuadradas. Requieren datos: 0 personas."
+     },
+     {
+      "tone": "plain",
+      "text": "México · Estrellas de Unidad: 1521 publicaciones, 1521 cuadradas, 1521 verticales, 1384 videos y 604 con aviso. Diseño revisado: Estrellas de Unidad. Catálogo del cierre: 5 de 5 diseños activos."
+     },
+     {
+      "tone": "plain",
+      "text": "México · Estrellas de Área: 0 publicaciones, 0 cuadradas, 0 verticales, 0 videos y 0 con aviso. Diseño revisado: Estrellas del Área."
+     },
+     {
+      "tone": "plain",
+      "text": "México · Estrellas Nacionales: 0 publicaciones, 0 cuadradas, 0 verticales, 0 videos y 0 con aviso."
+     },
+     {
+      "tone": "warn",
+      "text": "471 con arte provisional: esperan el arte final"
+     },
+     {
+      "tone": "bad",
+      "text": "140 se avisaron sin estar completas"
+     },
+     {
+      "tone": "you",
+      "text": "919 completas sin avisar"
+     }
+    ]
+   },
+   {
+    "key": "honor_roll",
+    "name": "Cuadro de Honor",
+    "order": 2,
+    "coverage_mx": [
+     {
+      "group": "honor_roll",
+      "scope": "honor_roll",
+      "label": "Cuadro de Honor de Unidad",
+      "posts": 425,
+      "square": 425,
+      "vertical": 425,
+      "video": 425,
+      "notified": 425,
+      "agent_square": 0,
+      "agent_vertical": 0,
+      "agent_video": 0,
+      "reviewed_design": "Cuadro de Honor de Unidad",
+      "catalog": {
+       "ready": 4,
+       "total": 4
+      }
+     }
+    ],
+    "batches": [
+     {
+      "name": "Cuadro de Honor · live-second-princess",
+      "source": "render",
+      "section": "honor_roll",
+      "format": "video",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor · live-first-princess",
+      "source": "render",
+      "section": "honor_roll",
+      "format": "video",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor · live-queen",
+      "source": "render",
+      "section": "honor_roll",
+      "format": "video",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor · live-consolidated",
+      "source": "render",
+      "section": "honor_roll",
+      "format": "video",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor · live-second-princess",
+      "source": "render",
+      "section": "honor_roll",
+      "format": "square",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor · live-first-princess",
+      "source": "render",
+      "section": "honor_roll",
+      "format": "square",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor · live-queen",
+      "source": "render",
+      "section": "honor_roll",
+      "format": "square",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor · live-consolidated",
+      "source": "render",
+      "section": "honor_roll",
+      "format": "square",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor · live-second-princess",
+      "source": "render",
+      "section": "honor_roll",
+      "format": "vertical",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor · live-first-princess",
+      "source": "render",
+      "section": "honor_roll",
+      "format": "vertical",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor · live-queen",
+      "source": "render",
+      "section": "honor_roll",
+      "format": "vertical",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor · live-consolidated",
+      "source": "render",
+      "section": "honor_roll",
+      "format": "vertical",
+      "made": 1,
+      "total": 1,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     }
+    ],
+    "mode": "auto",
+    "when": "Sale sola del 1 al 7, 1:00 pm",
+    "sections": [
+     "honor_roll"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 437,
+    "posts": 437,
+    "clients": 109,
+    "pending": 0,
+    "pending_by_section": [],
+    "pending_no_design": 0,
+    "paused": 424,
+    "percent": 99.8,
+    "makers": {
+     "astra": 101,
+     "agent": 10,
+     "template": 325
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 4,
+      "total": 4,
+      "missing": [],
+      "complete": true,
+      "report": {
+       "agent": "astra",
+       "agent_label": "Astra",
+       "assignment": "Cuadro de Honor Unidad nov · podio e individuales",
+       "total": 4,
+       "done": {
+        "cuadrada": 4,
+        "vertical": 4
+       },
+       "status": "aplicado",
+       "blocked_by": null,
+       "reported_at": "2026-12-03T17:09:22+00:00"
+      }
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 436,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 437,
+      "complete": false
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 436,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 437,
+      "complete": false
+     },
+     "video": {
+      "label": "Videos",
+      "done": 437,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 437,
+      "complete": true
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 436,
+      "incomplete": 1,
+      "waiting": 0,
+      "total": 437,
+      "complete": false
+     }
+    },
+    "current": "vertical",
+    "reports": [
+     {
+      "agent": "astra",
+      "agent_label": "Astra",
+      "assignment": "Cuadro de Honor Unidad nov · podio e individuales",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "honor_roll",
+      "section": "Cuadro de Honor",
+      "work": "diseno",
+      "formats": [
+       "vertical",
+       "cuadrada"
+      ],
+      "total": 4,
+      "done": {
+       "cuadrada": 4,
+       "vertical": 4
+      },
+      "status": "aplicado",
+      "open": false,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": null,
+      "targets": null,
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "Cuatro modelos de cierre: podio y lugares 1, 2 y 3. Los videos personalizados figuran en la lectura automática.",
+      "reports": 1,
+      "started_at": "2026-12-03T17:09:22+00:00",
+      "reported_at": "2026-12-03T17:09:22+00:00"
+     },
+     {
+      "agent": "astra",
+      "agent_label": "Astra",
+      "assignment": "Cuadro de Honor Unidad nov · podios tanda 1 MX",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "honor_roll",
+      "section": "Cuadro de Honor",
+      "work": "piezas",
+      "formats": [
+       "vertical",
+       "cuadrada"
+      ],
+      "total": 38,
+      "done": {
+       "cuadrada": 38,
+       "vertical": 38
+      },
+      "status": "aplicado",
+      "open": false,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": null,
+      "targets": null,
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "Entrega rehecha; 38 de las 41 Unidades son de México. El podio completo cuenta una vez por Unidad.",
+      "reports": 1,
+      "started_at": "2026-12-03T17:09:22+00:00",
+      "reported_at": "2026-12-03T17:09:22+00:00"
+     },
+     {
+      "agent": "astra",
+      "agent_label": "Astra",
+      "assignment": "Cuadro de Honor Unidad nov · podios tanda 2 MX",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "honor_roll",
+      "section": "Cuadro de Honor",
+      "work": "piezas",
+      "formats": [
+       "vertical",
+       "cuadrada"
+      ],
+      "total": 64,
+      "done": {
+       "cuadrada": 64,
+       "vertical": 64
+      },
+      "status": "aplicado",
+      "open": false,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": null,
+      "targets": null,
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "Las 64 Unidades de la segunda tanda son de México. El podio completo cuenta una vez por Unidad.",
+      "reports": 1,
+      "started_at": "2026-12-03T17:09:22+00:00",
+      "reported_at": "2026-12-03T17:09:22+00:00"
+     }
+    ],
+    "delivery_status": {
+     "code": "done",
+     "tone": "ok",
+     "label": "Salió",
+     "no_design": 0
+    },
+    "agent_lot": false,
+    "status": {
+     "code": "incomplete",
+     "tone": "warn",
+     "label": "Avisada incompleta"
+    },
+    "notes": [
+     {
+      "tone": "plain",
+      "text": "México · Cuadro de Honor de Unidad: 425 publicaciones, 425 cuadradas, 425 verticales, 425 videos y 425 con aviso. Diseño revisado: Cuadro de Honor de Unidad. Catálogo del cierre: 4 de 4 diseños activos."
+     },
+     {
+      "tone": "bad",
+      "text": "1 se avisaron sin estar completas"
+     },
+     {
+      "tone": "warn",
+      "text": "1 publicadas sin vertical"
+     },
+     {
+      "tone": "plain",
+      "text": "424 apagadas a propósito (no cuentan)"
+     }
+    ]
+   },
+   {
+    "key": "cuts",
+    "name": "Cortes del Área",
+    "order": 3,
+    "coverage_mx": [
+     {
+      "group": "cuts",
+      "scope": "sales_cut",
+      "label": "Ventas",
+      "posts": 58,
+      "square": 58,
+      "vertical": 58,
+      "video": 58,
+      "notified": 58,
+      "agent_square": 0,
+      "agent_vertical": 0,
+      "agent_video": 0,
+      "reviewed_design": "Corte de Ventas",
+      "catalog": {
+       "ready": 1,
+       "total": 1
+      }
+     },
+     {
+      "group": "cuts",
+      "scope": "national_initiation_cut",
+      "label": "Iniciación",
+      "posts": 100,
+      "square": 100,
+      "vertical": 100,
+      "video": 100,
+      "notified": 100,
+      "agent_square": 0,
+      "agent_vertical": 0,
+      "agent_video": 0,
+      "reviewed_design": "Corte de Iniciación",
+      "catalog": {
+       "ready": 1,
+       "total": 1
+      }
+     },
+     {
+      "group": "cuts",
+      "scope": "target_unit_club",
+      "label": "Unit Club",
+      "posts": 19,
+      "square": 19,
+      "vertical": 19,
+      "video": 19,
+      "notified": 19,
+      "agent_square": 0,
+      "agent_vertical": 0,
+      "agent_video": 0,
+      "reviewed_design": "Unit Club",
+      "catalog": {
+       "ready": 3,
+       "total": 3
+      }
+     }
+    ],
+    "batches": [],
+    "mode": "manual",
+    "when": "Se lanza a mano",
+    "sections": [
+     "sales_cut",
+     "national_initiation_cut",
+     "target_unit_club"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 181,
+    "posts": 177,
+    "clients": 11,
+    "pending": 4,
+    "pending_by_section": [
+     {
+      "name": "Corte de Iniciación",
+      "count": 3
+     },
+     {
+      "name": "Corte de Ventas",
+      "count": 1
+     }
+    ],
+    "pending_no_design": 0,
+    "paused": 0,
+    "percent": 97.8,
+    "makers": {
+     "astra": 0,
+     "agent": 0,
+     "template": 177
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 5,
+      "total": 5,
+      "missing": [],
+      "complete": true,
+      "report": null
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 177,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 181,
+      "complete": false
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 177,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 181,
+      "complete": false
+     },
+     "video": {
+      "label": "Videos",
+      "done": 177,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 181,
+      "complete": false
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 177,
+      "incomplete": 0,
+      "waiting": 0,
+      "total": 181,
+      "complete": false
+     }
+    },
+    "current": "vertical",
+    "reports": [],
+    "delivery_status": {
+     "code": "leftover",
+     "tone": "warn",
+     "label": "Entrega parcial · 4 pendientes",
+     "no_design": 0
+    },
+    "agent_lot": false,
+    "status": {
+     "code": "missing",
+     "tone": "warn",
+     "label": "Faltan verticales"
+    },
+    "notes": [
+     {
+      "tone": "plain",
+      "text": "México · Ventas: 58 publicaciones, 58 cuadradas, 58 verticales, 58 videos y 58 con aviso. Diseño revisado: Corte de Ventas. Catálogo del cierre: 1 de 1 diseños activos."
+     },
+     {
+      "tone": "plain",
+      "text": "México · Iniciación: 100 publicaciones, 100 cuadradas, 100 verticales, 100 videos y 100 con aviso. Diseño revisado: Corte de Iniciación. Catálogo del cierre: 1 de 1 diseños activos."
+     },
+     {
+      "tone": "plain",
+      "text": "México · Unit Club: 19 publicaciones, 19 cuadradas, 19 verticales, 19 videos y 19 con aviso. Diseño revisado: Unit Club. Catálogo del cierre: 3 de 3 diseños activos."
+     },
+     {
+      "tone": "warn",
+      "text": "4 con plantilla lista y sin lanzar"
+     }
+    ]
+   },
+   {
+    "key": "honor_roll_national",
+    "name": "Cuadro de Honor del Área",
+    "order": 4,
+    "coverage_mx": [
+     {
+      "group": "honor_roll_national",
+      "scope": "honor_area",
+      "label": "Cuadro de Honor de Área",
+      "posts": 11,
+      "square": 11,
+      "vertical": 11,
+      "video": 11,
+      "notified": 11,
+      "agent_square": 0,
+      "agent_vertical": 0,
+      "agent_video": 0,
+      "reviewed_design": "Cuadro de Honor del Área",
+      "catalog": {
+       "ready": 8,
+       "total": 16
+      }
+     },
+     {
+      "group": "honor_roll_national",
+      "scope": "honor_national",
+      "label": "Cuadro de Honor Nacional",
+      "posts": 88,
+      "square": 88,
+      "vertical": 88,
+      "video": 88,
+      "notified": 88,
+      "agent_square": 0,
+      "agent_vertical": 0,
+      "agent_video": 0,
+      "reviewed_design": null,
+      "catalog": {
+       "ready": 8,
+       "total": 16
+      }
+     }
+    ],
+    "batches": [
+     {
+      "name": "Cuadro de Honor del Área · live-second-princess-unit-production",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "video",
+      "made": 0,
+      "total": 11,
+      "failed": 11,
+      "reviewed": null,
+      "status": "failed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-first-princess-unit-production",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "video",
+      "made": 0,
+      "total": 11,
+      "failed": 11,
+      "reviewed": null,
+      "status": "failed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-queen-unit-production",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "video",
+      "made": 0,
+      "total": 11,
+      "failed": 11,
+      "reviewed": null,
+      "status": "failed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-consolidated-unit-production",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "video",
+      "made": 0,
+      "total": 11,
+      "failed": 11,
+      "reviewed": null,
+      "status": "failed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-second-princess-personal-sales",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "video",
+      "made": 0,
+      "total": 13,
+      "failed": 13,
+      "reviewed": null,
+      "status": "failed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-first-princess-personal-sales",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "video",
+      "made": 0,
+      "total": 14,
+      "failed": 14,
+      "reviewed": null,
+      "status": "failed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-queen-personal-sales",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "video",
+      "made": 0,
+      "total": 14,
+      "failed": 14,
+      "reviewed": null,
+      "status": "failed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-consolidated-personal-sales",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "video",
+      "made": 0,
+      "total": 14,
+      "failed": 14,
+      "reviewed": null,
+      "status": "failed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-second-princess-unit-production",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "square",
+      "made": 11,
+      "total": 11,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-first-princess-unit-production",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "square",
+      "made": 11,
+      "total": 11,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-queen-unit-production",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "square",
+      "made": 11,
+      "total": 11,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-consolidated-unit-production",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "square",
+      "made": 11,
+      "total": 11,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-second-princess-personal-sales",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "square",
+      "made": 13,
+      "total": 13,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-first-princess-personal-sales",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "square",
+      "made": 14,
+      "total": 14,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-queen-personal-sales",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "square",
+      "made": 14,
+      "total": 14,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-consolidated-personal-sales",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "square",
+      "made": 14,
+      "total": 14,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-second-princess-unit-production",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "vertical",
+      "made": 11,
+      "total": 11,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-first-princess-unit-production",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "vertical",
+      "made": 11,
+      "total": 11,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-queen-unit-production",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "vertical",
+      "made": 11,
+      "total": 11,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-consolidated-unit-production",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "vertical",
+      "made": 11,
+      "total": 11,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-second-princess-personal-sales",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "vertical",
+      "made": 13,
+      "total": 13,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-first-princess-personal-sales",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "vertical",
+      "made": 14,
+      "total": 14,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-queen-personal-sales",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "vertical",
+      "made": 14,
+      "total": 14,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Cuadro de Honor del Área · live-consolidated-personal-sales",
+      "source": "render",
+      "section": "honor_roll_national",
+      "format": "vertical",
+      "made": 14,
+      "total": 14,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     }
+    ],
+    "mode": "auto",
+    "when": "Sale sola del 1 al 7, 4:15 pm",
+    "sections": [
+     "honor_roll_national"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 187,
+    "posts": 99,
+    "clients": 14,
+    "pending": 0,
+    "pending_by_section": [
+     {
+      "name": "Cuadro de Honor del Área",
+      "count": 88
+     }
+    ],
+    "pending_no_design": 88,
+    "paused": 0,
+    "percent": 52.9,
+    "makers": {
+     "astra": 0,
+     "agent": 11,
+     "template": 88
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 16,
+      "total": 32,
+      "missing": [
+       "Podio · Ventas personales",
+       "Podio · Ventas personales · Plan Área",
+       "Reina · Ventas personales",
+       "Reina · Ventas personales · Plan Área",
+       "1.ª Princesa · Ventas personales",
+       "1.ª Princesa · Ventas personales · Plan Área",
+       "2.ª Princesa · Ventas personales",
+       "2.ª Princesa · Ventas personales · Plan Área"
+      ],
+      "complete": false,
+      "report": {
+       "agent": "agente-ia",
+       "agent_label": "Agente de piezas",
+       "assignment": "Cuadro de Honor Área nov · podio y tres lugares de ventas",
+       "total": 4,
+       "done": {
+        "video": 4,
+        "cuadrada": 4,
+        "vertical": 4
+       },
+       "status": "aplicado",
+       "blocked_by": null,
+       "reported_at": "2026-12-03T17:09:27+00:00"
+      }
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 99,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 187,
+      "complete": false
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 99,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 187,
+      "complete": false
+     },
+     "video": {
+      "label": "Videos",
+      "done": 99,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 187,
+      "complete": false
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 99,
+      "incomplete": 0,
+      "waiting": 0,
+      "total": 187,
+      "complete": false
+     }
+    },
+    "current": "design",
+    "reports": [
+     {
+      "agent": "agente-ia",
+      "agent_label": "Agente de piezas",
+      "assignment": "Cuadro de Honor Área nov · podio y tres lugares de ventas",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "honor_roll_national",
+      "section": "Cuadro de Honor del Área",
+      "work": "diseno",
+      "formats": [
+       "vertical",
+       "cuadrada",
+       "video"
+      ],
+      "total": 4,
+      "done": {
+       "video": 4,
+       "cuadrada": 4,
+       "vertical": 4
+      },
+      "status": "aplicado",
+      "open": false,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": null,
+      "targets": null,
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "Cuatro maestras instaladas de ventas personales, con vertical, cuadrada y recursos para el video. Ruta del servidor.",
+      "reports": 1,
+      "started_at": "2026-12-03T17:09:27+00:00",
+      "reported_at": "2026-12-03T17:09:27+00:00"
+     },
+     {
+      "agent": "agente-ia",
+      "agent_label": "Agente de piezas",
+      "assignment": "Cuadro de Honor Área nov · ventas personales",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "honor_roll_national",
+      "section": "Cuadro de Honor del Área",
+      "work": "piezas",
+      "formats": [
+       "vertical",
+       "cuadrada"
+      ],
+      "total": 11,
+      "done": {
+       "cuadrada": 11,
+       "vertical": 11
+      },
+      "status": "aplicado",
+      "open": false,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": null,
+      "targets": null,
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "11 publicaciones verificadas por post, formato y huella, ya publicadas. El archivo entregado es el recibo de las piezas en el servidor.",
+      "reports": 1,
+      "started_at": "2026-12-03T17:09:27+00:00",
+      "reported_at": "2026-12-03T17:09:27+00:00"
+     }
+    ],
+    "delivery_status": {
+     "code": "done",
+     "tone": "ok",
+     "label": "Salió",
+     "no_design": 88
+    },
+    "agent_lot": false,
+    "status": {
+     "code": "missing",
+     "tone": "warn",
+     "label": "Faltan plantillas"
+    },
+    "notes": [
+     {
+      "tone": "plain",
+      "text": "México · Cuadro de Honor de Área: 11 publicaciones, 11 cuadradas, 11 verticales, 11 videos y 11 con aviso. Diseño revisado: Cuadro de Honor del Área. Catálogo del cierre: 8 de 16 diseños activos."
+     },
+     {
+      "tone": "plain",
+      "text": "México · Cuadro de Honor Nacional: 88 publicaciones, 88 cuadradas, 88 verticales, 88 videos y 88 con aviso. Catálogo del cierre: 8 de 16 diseños activos."
+     },
+     {
+      "tone": "warn",
+      "text": "88 esperan plantilla activa: Podio · Ventas personales, Podio · Ventas personales · Plan Área, Reina · Ventas personales, Reina · Ventas personales · Plan Área, 1.ª Princesa · Ventas personales, 1.ª Princesa · Ventas personales · Plan Área, 2.ª Princesa · Ventas personales, 2.ª Princesa · Ventas personales · Plan Área"
+     }
+    ]
+   },
+   {
+    "key": "road_to_success",
+    "name": "Camino al Éxito",
+    "order": 5,
+    "coverage_mx": [
+     {
+      "group": "road_to_success",
+      "scope": "road_to_success",
+      "label": "Camino al Éxito",
+      "posts": 512,
+      "square": 512,
+      "vertical": 512,
+      "video": 3,
+      "notified": 0,
+      "agent_square": 509,
+      "agent_vertical": 509,
+      "agent_video": 0,
+      "reviewed_design": "Camino al Éxito",
+      "catalog": {
+       "ready": 1,
+       "total": 3
+      }
+     }
+    ],
+    "batches": [
+     {
+      "name": "Camino al Éxito · Retratos del cierre de noviembre MX",
+      "source": "agent",
+      "section": "road_to_success",
+      "format": "square",
+      "total": 702,
+      "made": 600,
+      "reviewed": 0,
+      "publication": null,
+      "status": "trabajando"
+     },
+     {
+      "name": "Camino al Éxito · Retratos del cierre de noviembre MX",
+      "source": "agent",
+      "section": "road_to_success",
+      "format": "vertical",
+      "total": 702,
+      "made": 600,
+      "reviewed": 0,
+      "publication": null,
+      "status": "trabajando"
+     },
+     {
+      "name": "Camino al Éxito · target-future-director",
+      "source": "render",
+      "section": "road_to_success",
+      "format": "video",
+      "made": 3,
+      "total": 3,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Camino al Éxito · target-future-director",
+      "source": "render",
+      "section": "road_to_success",
+      "format": "square",
+      "made": 3,
+      "total": 3,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     },
+     {
+      "name": "Camino al Éxito · target-future-director",
+      "source": "render",
+      "section": "road_to_success",
+      "format": "vertical",
+      "made": 3,
+      "total": 3,
+      "failed": 0,
+      "reviewed": null,
+      "status": "completed"
+     }
+    ],
+    "mode": "manual",
+    "when": "Se lanza a mano",
+    "sections": [
+     "road_to_success"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 692,
+    "posts": 512,
+    "clients": 94,
+    "pending": 146,
+    "pending_by_section": [
+     {
+      "name": "Camino al Éxito",
+      "count": 180
+     }
+    ],
+    "pending_no_design": 34,
+    "paused": 0,
+    "percent": 0.1,
+    "makers": {
+     "astra": 0,
+     "agent": 509,
+     "template": 3
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 1,
+      "total": 3,
+      "missing": [
+       "Futura Directora",
+       "Target DIQ"
+      ],
+      "complete": false,
+      "report": {
+       "agent": "astra",
+       "agent_label": "Astra",
+       "assignment": "Camino al Éxito MX · Diseños del espejo · Noviembre",
+       "total": 4,
+       "done": {
+        "video": 4,
+        "cuadrada": 4,
+        "vertical": 4
+       },
+       "status": "entregado",
+       "blocked_by": null,
+       "reported_at": "2026-12-03T22:51:52+00:00"
+      }
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 0,
+      "provisional": 512,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 692,
+      "complete": false
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 0,
+      "provisional": 512,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 692,
+      "complete": false
+     },
+     "video": {
+      "label": "Videos",
+      "done": 3,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 692,
+      "complete": false
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 0,
+      "incomplete": 0,
+      "waiting": 3,
+      "total": 692,
+      "complete": false
+     }
+    },
+    "current": "design",
+    "reports": [
+     {
+      "agent": "astra",
+      "agent_label": "Astra",
+      "assignment": "Camino al Éxito MX · Diseños del espejo · Noviembre",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "road_to_success",
+      "section": "Camino al Éxito",
+      "work": "diseno",
+      "formats": [
+       "vertical",
+       "cuadrada",
+       "video"
+      ],
+      "total": 4,
+      "done": {
+       "video": 4,
+       "cuadrada": 4,
+       "vertical": 4
+      },
+      "status": "entregado",
+      "open": true,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": null,
+      "targets": null,
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "Cuatro etapas de México, 28 PNG. Las portadas y los cierres son exclusivamente verticales. Plantillas limpias, ejemplos y promociones disponibles en cuadrado y vertical. Video cuenta los fotogramas para el montaje.",
+      "reports": 3,
+      "started_at": "2026-12-03T20:30:32+00:00",
+      "reported_at": "2026-12-03T22:51:52+00:00"
+     },
+     {
+      "agent": "agente-ia",
+      "agent_label": "Agente de piezas",
+      "assignment": "Camino al Éxito · Retratos del cierre de noviembre MX",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "road_to_success",
+      "section": "Camino al Éxito",
+      "work": "piezas",
+      "formats": [
+       "cuadrada",
+       "vertical"
+      ],
+      "total": 702,
+      "done": {
+       "cuadrada": 0,
+       "vertical": 0
+      },
+      "status": "trabajando",
+      "open": true,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": {
+       "cuadrada": 600,
+       "vertical": 600
+      },
+      "targets": {
+       "cuadrada": 702,
+       "vertical": 702
+      },
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "Conteo automático según los archivos y recibos del lote privado en el VPS.",
+      "reports": 98,
+      "started_at": "2026-12-04T04:52:11+00:00",
+      "reported_at": "2026-12-04T21:58:20+00:00"
+     }
+    ],
+    "delivery_status": {
+     "code": "leftover",
+     "tone": "warn",
+     "label": "Entrega parcial · 146 pendientes",
+     "no_design": 34
+    },
+    "agent_lot": false,
+    "status": {
+     "code": "agent",
+     "tone": "run",
+     "label": "Con Agente de piezas"
+    },
+    "notes": [
+     {
+      "tone": "warn",
+      "text": "Astra · Camino al Éxito MX · Diseños del espejo · Noviembre: entregado, falta pegarlo en las publicaciones"
+     },
+     {
+      "tone": "run",
+      "text": "Agente de piezas · Camino al Éxito · Retratos del cierre de noviembre MX: 0 cuadrada, 0 vertical de 702 · Conteo automático según los archivos y recibos del lote privado en el VPS."
+     },
+     {
+      "tone": "plain",
+      "text": "México · Camino al Éxito: 512 publicaciones, 512 cuadradas, 512 verticales, 3 videos y 0 con aviso. Diseño revisado: Camino al Éxito. Catálogo del cierre: 1 de 3 diseños activos."
+     },
+     {
+      "tone": "warn",
+      "text": "512 con arte provisional: esperan el arte final"
+     },
+     {
+      "tone": "warn",
+      "text": "146 con plantilla lista y sin lanzar"
+     },
+     {
+      "tone": "warn",
+      "text": "34 esperan plantilla activa: Futura Directora, Target DIQ"
+     },
+     {
+      "tone": "you",
+      "text": "3 completas sin avisar"
+     }
+    ]
+   },
+   {
+    "key": "new_beginnings",
+    "name": "Nuevos Inicios y Herramientas",
+    "order": 6,
+    "coverage_mx": [
+     {
+      "group": "new_beginnings",
+      "scope": "new_beginnings",
+      "label": "Nuevos Inicios",
+      "posts": 0,
+      "square": 0,
+      "vertical": 0,
+      "video": 0,
+      "notified": 0,
+      "agent_square": 0,
+      "agent_vertical": 0,
+      "agent_video": 0,
+      "reviewed_design": "Nuevos Inicios",
+      "catalog": null
+     },
+     {
+      "group": "new_beginnings",
+      "scope": "initiators",
+      "label": "Iniciadoras",
+      "posts": 0,
+      "square": 0,
+      "vertical": 0,
+      "video": 0,
+      "notified": 0,
+      "agent_square": 0,
+      "agent_vertical": 0,
+      "agent_video": 0,
+      "reviewed_design": "Iniciadoras",
+      "catalog": null
+     },
+     {
+      "group": "new_beginnings",
+      "scope": "tools",
+      "label": "Herramientas",
+      "posts": 343,
+      "square": 343,
+      "vertical": 343,
+      "video": 0,
+      "notified": 0,
+      "agent_square": 343,
+      "agent_vertical": 343,
+      "agent_video": 0,
+      "reviewed_design": "Herramientas",
+      "catalog": {
+       "ready": 0,
+       "total": 3
+      }
+     }
+    ],
+    "batches": [
+     {
+      "name": "Nuevos Inicios · Retratos del cierre de noviembre MX",
+      "source": "agent",
+      "section": "new_beginnings",
+      "format": "square",
+      "total": 63,
+      "made": 63,
+      "reviewed": 0,
+      "publication": null,
+      "status": "trabajando"
+     },
+     {
+      "name": "Nuevos Inicios · Retratos del cierre de noviembre MX",
+      "source": "agent",
+      "section": "new_beginnings",
+      "format": "vertical",
+      "total": 63,
+      "made": 63,
+      "reviewed": 0,
+      "publication": null,
+      "status": "trabajando"
+     },
+     {
+      "name": "Herramientas · Retratos del cierre de noviembre MX",
+      "source": "agent",
+      "section": "tools",
+      "format": "square",
+      "total": 344,
+      "made": 343,
+      "reviewed": 0,
+      "publication": null,
+      "status": "trabajando"
+     },
+     {
+      "name": "Herramientas · Retratos del cierre de noviembre MX",
+      "source": "agent",
+      "section": "tools",
+      "format": "vertical",
+      "total": 344,
+      "made": 343,
+      "reviewed": 0,
+      "publication": null,
+      "status": "trabajando"
+     }
+    ],
+    "mode": "manual",
+    "when": "Se lanza a mano",
+    "sections": [
+     "new_beginnings"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 358,
+    "posts": 343,
+    "clients": 43,
+    "pending": 0,
+    "pending_by_section": [
+     {
+      "name": "Nuevos Inicios y Herramientas",
+      "count": 15
+     }
+    ],
+    "pending_no_design": 15,
+    "paused": 240,
+    "percent": 0,
+    "makers": {
+     "astra": 0,
+     "agent": 343,
+     "template": 0
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 0,
+      "total": 3,
+      "missing": [
+       "2.ª Herramienta",
+       "3.ª Herramienta",
+       "4.ª Herramienta"
+      ],
+      "complete": false,
+      "report": {
+       "agent": "astra",
+       "agent_label": "Astra",
+       "assignment": "Herramientas · El espejo · Arte cierre noviembre 2026",
+       "total": 4,
+       "done": {
+        "cuadrada": 4,
+        "vertical": 4
+       },
+       "status": "entregado",
+       "blocked_by": null,
+       "reported_at": "2026-12-04T00:26:50+00:00"
+      }
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 0,
+      "provisional": 343,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 358,
+      "complete": false
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 0,
+      "provisional": 343,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 358,
+      "complete": false
+     },
+     "video": {
+      "label": "Videos",
+      "done": 0,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 358,
+      "complete": false
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 0,
+      "incomplete": 0,
+      "waiting": 0,
+      "total": 358,
+      "complete": false
+     }
+    },
+    "current": "design",
+    "reports": [
+     {
+      "agent": "astra",
+      "agent_label": "Astra",
+      "assignment": "Nuevos Inicios · Riviera Maya · Arte cierre noviembre 2026",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "new_beginnings",
+      "section": "Nuevos Inicios y Herramientas",
+      "work": "diseno",
+      "formats": [
+       "cuadrada",
+       "vertical"
+      ],
+      "total": 1,
+      "done": {
+       "cuadrada": 1,
+       "vertical": 1
+      },
+      "status": "entregado",
+      "open": true,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": null,
+      "targets": null,
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "6 PNG. Cada modelo incluye ejemplos y plantillas limpias en ambos formatos y portada y cierre verticales.",
+      "reports": 2,
+      "started_at": "2026-12-04T00:22:23+00:00",
+      "reported_at": "2026-12-04T00:26:49+00:00"
+     },
+     {
+      "agent": "astra",
+      "agent_label": "Astra",
+      "assignment": "Herramientas · El espejo · Arte cierre noviembre 2026",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "tools",
+      "section": "Herramientas de Nuevos Inicios",
+      "work": "diseno",
+      "formats": [
+       "cuadrada",
+       "vertical"
+      ],
+      "total": 4,
+      "done": {
+       "cuadrada": 4,
+       "vertical": 4
+      },
+      "status": "entregado",
+      "open": true,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": null,
+      "targets": null,
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "24 PNG. Cada modelo incluye ejemplos y plantillas limpias en ambos formatos y portada y cierre verticales.",
+      "reports": 2,
+      "started_at": "2026-12-04T00:22:23+00:00",
+      "reported_at": "2026-12-04T00:26:50+00:00"
+     },
+     {
+      "agent": "agente-ia",
+      "agent_label": "Agente de piezas",
+      "assignment": "Nuevos Inicios · Retratos del cierre de noviembre MX",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "new_beginnings",
+      "section": "Nuevos Inicios y Herramientas",
+      "work": "piezas",
+      "formats": [
+       "cuadrada",
+       "vertical"
+      ],
+      "total": 63,
+      "done": {
+       "cuadrada": 0,
+       "vertical": 0
+      },
+      "status": "trabajando",
+      "open": true,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": {
+       "cuadrada": 63,
+       "vertical": 63
+      },
+      "targets": {
+       "cuadrada": 63,
+       "vertical": 63
+      },
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "Conteo automático según los archivos y recibos del lote privado en el VPS.",
+      "reports": 29,
+      "started_at": "2026-12-04T04:10:44+00:00",
+      "reported_at": "2026-12-04T22:01:21+00:00"
+     },
+     {
+      "agent": "agente-ia",
+      "agent_label": "Agente de piezas",
+      "assignment": "Herramientas · Retratos del cierre de noviembre MX",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "tools",
+      "section": "Herramientas de Nuevos Inicios",
+      "work": "piezas",
+      "formats": [
+       "cuadrada",
+       "vertical"
+      ],
+      "total": 344,
+      "done": {
+       "cuadrada": 0,
+       "vertical": 0
+      },
+      "status": "trabajando",
+      "open": true,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": {
+       "cuadrada": 343,
+       "vertical": 343
+      },
+      "targets": {
+       "cuadrada": 344,
+       "vertical": 344
+      },
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "Conteo automático según los archivos y recibos del lote privado en el VPS.",
+      "reports": 32,
+      "started_at": "2026-12-04T04:10:45+00:00",
+      "reported_at": "2026-12-04T22:10:30+00:00"
+     }
+    ],
+    "delivery_status": {
+     "code": "done",
+     "tone": "ok",
+     "label": "Salió",
+     "no_design": 15
+    },
+    "agent_lot": false,
+    "status": {
+     "code": "agent",
+     "tone": "run",
+     "label": "Con Agente de piezas"
+    },
+    "notes": [
+     {
+      "tone": "warn",
+      "text": "Astra · Nuevos Inicios · Riviera Maya · Arte cierre noviembre 2026: entregado, falta pegarlo en las publicaciones"
+     },
+     {
+      "tone": "warn",
+      "text": "Astra · Herramientas · El espejo · Arte cierre noviembre 2026: entregado, falta pegarlo en las publicaciones"
+     },
+     {
+      "tone": "run",
+      "text": "Agente de piezas · Nuevos Inicios · Retratos del cierre de noviembre MX: 0 cuadrada, 0 vertical de 63 · Conteo automático según los archivos y recibos del lote privado en el VPS."
+     },
+     {
+      "tone": "run",
+      "text": "Agente de piezas · Herramientas · Retratos del cierre de noviembre MX: 0 cuadrada, 0 vertical de 344 · Conteo automático según los archivos y recibos del lote privado en el VPS."
+     },
+     {
+      "tone": "plain",
+      "text": "México · Nuevos Inicios: 0 publicaciones, 0 cuadradas, 0 verticales, 0 videos y 0 con aviso. Diseño revisado: Nuevos Inicios."
+     },
+     {
+      "tone": "plain",
+      "text": "México · Iniciadoras: 0 publicaciones, 0 cuadradas, 0 verticales, 0 videos y 0 con aviso. Diseño revisado: Iniciadoras."
+     },
+     {
+      "tone": "plain",
+      "text": "México · Herramientas: 343 publicaciones, 343 cuadradas, 343 verticales, 0 videos y 0 con aviso. Diseño revisado: Herramientas. Catálogo del cierre: 0 de 3 diseños activos."
+     },
+     {
+      "tone": "warn",
+      "text": "343 con arte provisional: esperan el arte final"
+     },
+     {
+      "tone": "warn",
+      "text": "15 esperan plantilla activa: 2.ª Herramienta, 3.ª Herramienta, 4.ª Herramienta"
+     },
+     {
+      "tone": "plain",
+      "text": "240 apagadas a propósito (no cuentan)"
+     }
+    ]
+   },
+   {
+    "key": "pink_circle",
+    "name": "Círculo Rosa",
+    "order": 7,
+    "coverage_mx": [
+     {
+      "group": "pink_circle",
+      "scope": "pink_circle",
+      "label": "Círculo Rosa",
+      "posts": 1195,
+      "square": 1195,
+      "vertical": 1195,
+      "video": 1195,
+      "notified": 1195,
+      "agent_square": 1195,
+      "agent_vertical": 1195,
+      "agent_video": 1195,
+      "reviewed_design": "Círculo Rosa",
+      "catalog": {
+       "ready": 0,
+       "total": 5
+      }
+     }
+    ],
+    "batches": [
+     {
+      "name": "Círculo Rosa 2026-11 · lote personalizado MX",
+      "source": "agent",
+      "section": "pink_circle",
+      "format": "vertical",
+      "total": 1203,
+      "made": 1203,
+      "reviewed": 1203,
+      "publication": {
+       "published": 1195,
+       "excluded": 8
+      },
+      "status": "trabajando"
+     },
+     {
+      "name": "Círculo Rosa 2026-11 · lote personalizado MX",
+      "source": "agent",
+      "section": "pink_circle",
+      "format": "square",
+      "total": 1203,
+      "made": 1203,
+      "reviewed": 1203,
+      "publication": {
+       "published": 1195,
+       "excluded": 8
+      },
+      "status": "trabajando"
+     }
+    ],
+    "mode": "manual",
+    "when": "Se lanza a mano",
+    "sections": [
+     "pink_circle"
+    ],
+    "formats": [
+     "vertical",
+     "square",
+     "video"
+    ],
+    "total": 1195,
+    "posts": 1195,
+    "clients": 102,
+    "pending": 0,
+    "pending_by_section": [],
+    "pending_no_design": 0,
+    "paused": 0,
+    "percent": 100,
+    "makers": {
+     "astra": 0,
+     "agent": 1195,
+     "template": 0
+    },
+    "steps": {
+     "design": {
+      "label": "Plantillas",
+      "done": 0,
+      "total": 5,
+      "missing": [
+       "Rosa",
+       "Target Rosa",
+       "VIP",
+       "VIP Plus",
+       "Gold"
+      ],
+      "complete": true,
+      "report": {
+       "agent": "astra",
+       "agent_label": "Astra",
+       "assignment": "Diseños Círculo Rosa nov · cierre",
+       "total": 19,
+       "done": {
+        "video": 19,
+        "cuadrada": 19,
+        "vertical": 19
+       },
+       "status": "entregado",
+       "blocked_by": null,
+       "reported_at": "2026-12-03T17:09:22+00:00"
+      }
+     },
+     "vertical": {
+      "label": "Verticales",
+      "done": 1195,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 1195,
+      "complete": true
+     },
+     "square": {
+      "label": "Cuadradas",
+      "done": 1195,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 1195,
+      "complete": true
+     },
+     "video": {
+      "label": "Videos",
+      "done": 1195,
+      "provisional": 0,
+      "queued": 0,
+      "queued_since": null,
+      "measured": false,
+      "started_at": null,
+      "last_at": null,
+      "per_hour": null,
+      "eta": null,
+      "total": 1195,
+      "complete": true
+     },
+     "delivered": {
+      "label": "Entrega",
+      "done": 1195,
+      "incomplete": 0,
+      "waiting": 0,
+      "total": 1195,
+      "complete": true
+     }
+    },
+    "current": null,
+    "reports": [
+     {
+      "agent": "astra",
+      "agent_label": "Astra",
+      "assignment": "Diseños Círculo Rosa nov · cierre",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "pink_circle",
+      "section": "Círculo Rosa",
+      "work": "diseno",
+      "formats": [
+       "vertical",
+       "cuadrada",
+       "video"
+      ],
+      "total": 19,
+      "done": {
+       "video": 19,
+       "cuadrada": 19,
+       "vertical": 19
+      },
+      "status": "entregado",
+      "open": true,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": [],
+      "mounted": null,
+      "targets": null,
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "19 modelos base con vertical, cuadrada y video de ejemplo (portada y cierre). Falta activarlos como plantillas. Las piezas personalizadas son del lote del servidor.",
+      "reports": 1,
+      "started_at": "2026-12-03T17:09:22+00:00",
+      "reported_at": "2026-12-03T17:09:22+00:00"
+     },
+     {
+      "agent": "agente-ia",
+      "agent_label": "Agente de piezas",
+      "assignment": "Círculo Rosa 2026-11 · lote personalizado MX",
+      "phase": "cierre",
+      "period": "2026-11",
+      "section_key": "pink_circle",
+      "section": "Círculo Rosa",
+      "work": "piezas",
+      "formats": [
+       "vertical",
+       "cuadrada"
+      ],
+      "total": 1203,
+      "done": {
+       "cuadrada": 1203,
+       "vertical": 1203
+      },
+      "status": "trabajando",
+      "open": true,
+      "stale": false,
+      "blocked_by": null,
+      "delivered_at": null,
+      "breakdown": {
+       "con_avatar": 313,
+       "por_retratar": 0
+      },
+      "mounted": {
+       "cuadrada": 1203,
+       "vertical": 1203
+      },
+      "targets": {
+       "cuadrada": 1203,
+       "vertical": 1203
+      },
+      "service": null,
+      "last_piece_at": null,
+      "eta": null,
+      "note": "Montadas en el VPS: 1203 verticales y 1203 cuadradas. Con revisión aprobada: 1203 verticales y 1203 cuadradas. Requieren datos: 0 personas.",
+      "reports": 176,
+      "started_at": "2026-12-03T17:25:36+00:00",
+      "reported_at": "2026-12-04T21:55:19+00:00"
+     }
+    ],
+    "delivery_status": {
+     "code": "done",
+     "tone": "ok",
+     "label": "Salió",
+     "no_design": 0
+    },
+    "agent_lot": true,
+    "status": {
+     "code": "done",
+     "tone": "ok",
+     "label": "Entregada"
+    },
+    "notes": [
+     {
+      "tone": "warn",
+      "text": "Astra · Diseños Círculo Rosa nov · cierre: entregado, falta pegarlo en las publicaciones"
+     },
+     {
+      "tone": "run",
+      "text": "Agente de piezas · Círculo Rosa 2026-11 · lote personalizado MX: 1,203 cuadrada, 1,203 vertical de 1,203 · Montadas en el VPS: 1203 verticales y 1203 cuadradas. Con revisión aprobada: 1203 verticales y 1203 cuadradas. Requieren datos: 0 personas."
+     },
+     {
+      "tone": "plain",
+      "text": "México · Círculo Rosa: 1195 publicaciones, 1195 cuadradas, 1195 verticales, 1195 videos y 1195 con aviso. Diseño revisado: Círculo Rosa. Catálogo del cierre: 0 de 5 diseños activos."
+     }
+    ]
+   }
+  ],
+  "now": [
+   {
+    "tone": "bad",
+    "title": "Estrellas nov · tanda 2 MX",
+    "text": "El generador terminó con formatos retenidos que requieren revisión.",
+    "section": "stars"
+   },
+   {
+    "tone": "wait",
+    "title": "Herramientas de Nuevos Inicios · Montaje de piezas",
+    "text": "343 de 344 cuadradas · 343 de 344 verticales · Reporte del 4/12 16:10",
+    "section": "tools"
+   },
+   {
+    "tone": "wait",
+    "title": "Camino al Éxito · Montaje de piezas",
+    "text": "600 de 702 cuadradas · 600 de 702 verticales · Reporte del 4/12 15:58",
+    "section": "road_to_success"
+   },
+   {
+    "tone": "wait",
+    "title": "Activar plantillas de Cuadro de Honor del Área",
+    "text": "Podio · Ventas personales, Podio · Ventas personales · Plan Área, Reina · Ventas personales, Reina · Ventas personales · Plan Área, 1.ª Princesa · Ventas personales, 1.ª Princesa · Ventas personales · Plan Área, 2.ª Princesa · Ventas personales, 2.ª Princesa · Ventas personales · Plan Área",
+    "section": "honor_roll_national"
+   },
+   {
+    "tone": "wait",
+    "title": "Activar plantillas de Camino al Éxito",
+    "text": "Futura Directora, Target DIQ",
+    "section": "road_to_success"
+   },
+   {
+    "tone": "wait",
+    "title": "Activar plantillas de Nuevos Inicios y Herramientas",
+    "text": "2.ª Herramienta, 3.ª Herramienta, 4.ª Herramienta",
+    "section": "new_beginnings"
+   },
+   {
+    "tone": "you",
+    "title": "Aplicar el arte de Camino al Éxito",
+    "text": "Camino al Éxito MX · Diseños del espejo · Noviembre",
+    "section": "road_to_success"
+   },
+   {
+    "tone": "you",
+    "title": "Aplicar el arte de Nuevos Inicios y Herramientas",
+    "text": "Nuevos Inicios · Riviera Maya · Arte cierre noviembre 2026",
+    "section": "new_beginnings"
+   },
+   {
+    "tone": "you",
+    "title": "Aplicar el arte de Herramientas de Nuevos Inicios",
+    "text": "Herramientas · El espejo · Arte cierre noviembre 2026",
+    "section": "tools"
+   },
+   {
+    "tone": "you",
+    "title": "Avisar Estrellas",
+    "text": "919 completas esperan el aviso",
+    "section": "stars"
+   },
+   {
+    "tone": "you",
+    "title": "Lanzar Cortes del Área",
+    "text": "4 con plantilla lista",
+    "section": "cuts"
+   },
+   {
+    "tone": "you",
+    "title": "Avisar Camino al Éxito",
+    "text": "3 completas esperan el aviso",
+    "section": "road_to_success"
+   },
+   {
+    "tone": "you",
+    "title": "Lanzar Camino al Éxito",
+    "text": "146 con plantilla lista",
+    "section": "road_to_success"
+   }
+  ],
+  "live_reports": []
+ },
+ "live": [
+  {
+   "key": "early",
+   "name": "Ordenantes",
+   "time": "09:00",
+   "note": "Quien ordenó",
+   "alert": true,
+   "last_ran": "2026-12-04",
+   "cells": {
+    "2026-12-01": {
+     "state": "ran",
+     "pieces": 468,
+     "failed": 0,
+     "at": "09:00"
+    },
+    "2026-12-02": {
+     "state": "ran",
+     "pieces": 0,
+     "failed": 0,
+     "at": "09:00"
+    },
+    "2026-12-03": {
+     "state": "ran",
+     "pieces": 92,
+     "failed": 0,
+     "at": "09:00"
+    },
+    "2026-12-04": {
+     "state": "ran",
+     "pieces": 46,
+     "failed": 0,
+     "at": "09:00"
+    }
+   },
+   "makers": [
+    {
+     "code": "agent",
+     "label": "Agente IA",
+     "pieces": 138
+    },
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 346
+    }
+   ],
+   "designs": {
+    "state": "ready",
+    "ready": 2,
+    "total": 2,
+    "missing": [],
+    "templates": 2
+   },
+   "status": {
+    "code": "done",
+    "tone": "ok",
+    "label": "Salió"
+   },
+   "today": {
+    "state": "ran",
+    "pieces": 46,
+    "failed": 0,
+    "at": "09:00"
+   }
+  },
+  {
+   "key": "live_stars",
+   "name": "Estrellas en vivo",
+   "time": "09:30",
+   "note": "Quien cruzó un nivel",
+   "alert": true,
+   "last_ran": null,
+   "cells": {
+    "2026-12-01": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    },
+    "2026-12-02": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    },
+    "2026-12-03": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    },
+    "2026-12-04": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    }
+   },
+   "makers": [],
+   "designs": {
+    "state": "partial",
+    "ready": 5,
+    "total": 9,
+    "missing": [
+     "Zafiro · Colombia",
+     "Rubí · Colombia",
+     "Diamante · Colombia",
+     "Esmeralda · Colombia"
+    ],
+    "templates": 5
+   },
+   "status": {
+    "code": "missing",
+    "tone": "bad",
+    "label": "No corrió"
+   },
+   "today": {
+    "state": "missing",
+    "pieces": 0,
+    "failed": 0,
+    "at": null
+   }
+  },
+  {
+   "key": "live_welcome",
+   "name": "Bienvenidas",
+   "time": "09:45",
+   "note": "Quien entró a la unidad",
+   "alert": true,
+   "last_ran": "2026-12-04",
+   "cells": {
+    "2026-12-01": {
+     "state": "ran",
+     "pieces": 48,
+     "failed": 0,
+     "at": "09:45"
+    },
+    "2026-12-02": {
+     "state": "ran",
+     "pieces": 33,
+     "failed": 0,
+     "at": "09:45"
+    },
+    "2026-12-03": {
+     "state": "ran",
+     "pieces": 4,
+     "failed": 0,
+     "at": "09:45"
+    },
+    "2026-12-04": {
+     "state": "ran",
+     "pieces": 0,
+     "failed": 0,
+     "at": "09:45"
+    }
+   },
+   "makers": [
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 85
+    }
+   ],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 1,
+    "missing": [
+     "Bienvenida"
+    ],
+    "templates": 1
+   },
+   "status": {
+    "code": "no_design",
+    "tone": "warn",
+    "label": "Salió · le falta el diseño"
+   },
+   "today": {
+    "state": "ran",
+    "pieces": 0,
+    "failed": 0,
+    "at": "09:45"
+   }
+  },
+  {
+   "key": "live_honor_roll",
+   "name": "Cuadro de Honor en vivo",
+   "time": "11:30",
+   "note": "Cuando cambia el podio",
+   "alert": true,
+   "last_ran": "2026-12-04",
+   "cells": {
+    "2026-12-01": {
+     "state": "closing",
+     "pieces": 175,
+     "failed": 0,
+     "at": "11:30"
+    },
+    "2026-12-02": {
+     "state": "closing",
+     "pieces": 256,
+     "failed": 0,
+     "at": "11:30"
+    },
+    "2026-12-03": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    },
+    "2026-12-04": {
+     "state": "ran",
+     "pieces": 76,
+     "failed": 0,
+     "at": "11:30"
+    }
+   },
+   "makers": [
+    {
+     "code": "agent",
+     "label": "Agente IA",
+     "pieces": 75
+    }
+   ],
+   "designs": {
+    "state": "ready",
+    "ready": 4,
+    "total": 4,
+    "missing": [],
+    "templates": 10
+   },
+   "status": {
+    "code": "done",
+    "tone": "ok",
+    "label": "Salió"
+   },
+   "today": {
+    "state": "ran",
+    "pieces": 76,
+    "failed": 0,
+    "at": "11:30"
+   }
+  },
+  {
+   "key": "live_honor_roll_cierre",
+   "name": "Cuadro de Honor del cierre",
+   "time": "13:00",
+   "note": "Del 1 al 7",
+   "alert": true,
+   "last_ran": "2026-12-04",
+   "cells": {
+    "2026-12-01": {
+     "state": "ran",
+     "pieces": 85,
+     "failed": 0,
+     "at": "13:00"
+    },
+    "2026-12-02": {
+     "state": "ran",
+     "pieces": 175,
+     "failed": 2,
+     "at": "13:00"
+    },
+    "2026-12-03": {
+     "state": "ran",
+     "pieces": 1,
+     "failed": 0,
+     "at": "13:00"
+    },
+    "2026-12-04": {
+     "state": "ran",
+     "pieces": 4,
+     "failed": 0,
+     "at": "13:00"
+    }
+   },
+   "makers": [
+    {
+     "code": "agent",
+     "label": "Agente IA",
+     "pieces": 10
+    },
+    {
+     "code": "astra",
+     "label": "Astra",
+     "pieces": 101
+    },
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 325
+    }
+   ],
+   "designs": {
+    "state": "ready",
+    "ready": 4,
+    "total": 4,
+    "missing": []
+   },
+   "status": {
+    "code": "done",
+    "tone": "ok",
+    "label": "Salió"
+   },
+   "today": {
+    "state": "ran",
+    "pieces": 4,
+    "failed": 0,
+    "at": "13:00"
+   }
+  },
+  {
+   "key": "live_initiators",
+   "name": "Nuevo Inicio",
+   "time": "14:00",
+   "note": "La Iniciadora que sumó",
+   "alert": true,
+   "last_ran": "2026-12-04",
+   "cells": {
+    "2026-12-01": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    },
+    "2026-12-02": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    },
+    "2026-12-03": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    },
+    "2026-12-04": {
+     "state": "ran",
+     "pieces": 4,
+     "failed": 0,
+     "at": "14:00"
+    }
+   },
+   "makers": [
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 4
+    }
+   ],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 1,
+    "missing": [
+     "Felicitación a la Iniciadora"
+    ],
+    "templates": 1
+   },
+   "status": {
+    "code": "no_design",
+    "tone": "warn",
+    "label": "Salió · le falta el diseño"
+   },
+   "today": {
+    "state": "ran",
+    "pieces": 4,
+    "failed": 0,
+    "at": "14:00"
+   }
+  },
+  {
+   "key": "live_pink_circle",
+   "name": "Círculo Rosa en vivo",
+   "time": "14:30",
+   "note": "Quien movió corazones",
+   "alert": true,
+   "last_ran": "2026-12-01",
+   "cells": {
+    "2026-12-01": {
+     "state": "ran",
+     "pieces": 565,
+     "failed": 0,
+     "at": "14:30"
+    },
+    "2026-12-02": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    },
+    "2026-12-03": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    },
+    "2026-12-04": {
+     "state": "missing",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    }
+   },
+   "makers": [
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 565
+    }
+   ],
+   "designs": {
+    "state": "missing",
+    "ready": 0,
+    "total": 15,
+    "missing": [
+     "En vivo · Target Rosa · con producto",
+     "En vivo · Target Rosa · sin producto",
+     "En vivo · Rosa · con producto",
+     "En vivo · Rosa · sin producto",
+     "En vivo · VIP · con producto",
+     "En vivo · VIP · sin producto",
+     "En vivo · VIP Plus · con producto",
+     "En vivo · VIP Plus · sin producto"
+    ],
+    "templates": 0
+   },
+   "status": {
+    "code": "missing",
+    "tone": "bad",
+    "label": "No corrió"
+   },
+   "today": {
+    "state": "missing",
+    "pieces": 0,
+    "failed": 0,
+    "at": null
+   }
+  },
+  {
+   "key": "live_honor_roll_national",
+   "name": "Cuadro de Honor del Área",
+   "time": "15:15",
+   "note": "Cuando cambia el podio",
+   "alert": true,
+   "last_ran": "2026-12-04",
+   "cells": {
+    "2026-12-01": {
+     "state": "closing",
+     "pieces": 0,
+     "failed": 0,
+     "at": "15:15"
+    },
+    "2026-12-02": {
+     "state": "closing",
+     "pieces": 99,
+     "failed": 0,
+     "at": "15:15"
+    },
+    "2026-12-03": {
+     "state": "ran",
+     "pieces": 0,
+     "failed": 0,
+     "at": "15:15"
+    },
+    "2026-12-04": {
+     "state": "ran",
+     "pieces": 0,
+     "failed": 0,
+     "at": "15:15"
+    }
+   },
+   "makers": [],
+   "designs": {
+    "state": "partial",
+    "ready": 4,
+    "total": 16,
+    "missing": [
+     "En vivo · Podio · Ventas personales",
+     "En vivo · Reina · Ventas personales",
+     "En vivo · 1.ª Princesa · Ventas personales",
+     "En vivo · 2.ª Princesa · Ventas personales",
+     "En vivo · Podio · Producción de unidad",
+     "En vivo · Podio · Producción de unidad · Plan Área",
+     "En vivo · Reina · Producción de unidad",
+     "En vivo · Reina · Producción de unidad · Plan Área"
+    ],
+    "templates": 4
+   },
+   "status": {
+    "code": "empty",
+    "tone": "plain",
+    "label": "Corrió · 0 piezas"
+   },
+   "today": {
+    "state": "ran",
+    "pieces": 0,
+    "failed": 0,
+    "at": "15:15"
+   }
+  },
+  {
+   "key": "birthdays",
+   "name": "Cumpleaños y aniversarios",
+   "time": "20:00",
+   "note": "Los de mañana",
+   "alert": true,
+   "last_ran": "2026-12-03",
+   "cells": {
+    "2026-12-01": {
+     "state": "ran",
+     "pieces": 41,
+     "failed": 0,
+     "at": "20:00"
+    },
+    "2026-12-02": {
+     "state": "ran",
+     "pieces": 29,
+     "failed": 0,
+     "at": "20:00"
+    },
+    "2026-12-03": {
+     "state": "ran",
+     "pieces": 39,
+     "failed": 0,
+     "at": "20:00"
+    },
+    "2026-12-04": {
+     "state": "later",
+     "pieces": 0,
+     "failed": 0,
+     "at": null
+    }
+   },
+   "makers": [
+    {
+     "code": "template",
+     "label": "Plantilla",
+     "pieces": 143
+    }
+   ],
+   "designs": {
+    "state": "ready",
+    "ready": 7,
+    "total": 7,
+    "missing": [],
+    "templates": 70
+   },
+   "status": {
+    "code": "later",
+    "tone": "plain",
+    "label": "A las 20:00"
+   },
+   "today": {
+    "state": "later",
+    "pieces": 0,
+    "failed": 0,
+    "at": null
+   }
+  }
+ ],
+ "engines": [
+  {
+   "key": "agent_images",
+   "name": "Agente de imágenes",
+   "note": "Ordenantes y Círculo Rosa",
+   "agent": true,
+   "waiting": 0,
+   "running": 0,
+   "scheduled": 0,
+   "oldest_minutes": 0,
+   "failed_24h": 2,
+   "last_failed_at": "2026-12-04T12:55:00+00:00",
+   "worker": true,
+   "socket": true,
+   "status": {
+    "code": "idle",
+    "tone": "ok",
+    "label": "Al día"
+   }
+  },
+  {
+   "key": "agent_unit",
+   "name": "Agente del Cuadro de Honor",
+   "note": "De la unidad",
+   "agent": true,
+   "waiting": 0,
+   "running": 0,
+   "scheduled": 0,
+   "oldest_minutes": 0,
+   "failed_24h": 1,
+   "last_failed_at": "2026-12-04T20:37:00+00:00",
+   "worker": true,
+   "socket": true,
+   "status": {
+    "code": "idle",
+    "tone": "ok",
+    "label": "Al día"
+   }
+  },
+  {
+   "key": "agent_area",
+   "name": "Agente del Cuadro de Honor del Área",
+   "note": "Del Área",
+   "agent": true,
+   "waiting": 0,
+   "running": 0,
+   "scheduled": 0,
+   "oldest_minutes": 0,
+   "failed_24h": 0,
+   "last_failed_at": null,
+   "worker": true,
+   "socket": true,
+   "status": {
+    "code": "idle",
+    "tone": "ok",
+    "label": "Al día"
+   }
+  },
+  {
+   "key": "fill",
+   "name": "Piezas con plantilla",
+   "note": "Llenado y publicación",
+   "agent": false,
+   "waiting": 0,
+   "running": 0,
+   "scheduled": 0,
+   "oldest_minutes": 0,
+   "failed_24h": 0,
+   "last_failed_at": null,
+   "worker": true,
+   "socket": null,
+   "status": {
+    "code": "idle",
+    "tone": "ok",
+    "label": "Al día"
+   }
+  },
+  {
+   "key": "videos",
+   "name": "Videos",
+   "note": "Los arma el servidor",
+   "agent": false,
+   "waiting": 0,
+   "running": 0,
+   "scheduled": 0,
+   "oldest_minutes": 0,
+   "failed_24h": 0,
+   "last_failed_at": null,
+   "worker": false,
+   "socket": null,
+   "status": {
+    "code": "idle",
+    "tone": "ok",
+    "label": "Al día"
+   }
+  },
+  {
+   "key": "notices",
+   "name": "Avisos a las clientas",
+   "note": "Notificaciones y herramientas",
+   "agent": false,
+   "waiting": 0,
+   "running": 0,
+   "scheduled": 342,
+   "oldest_minutes": 0,
+   "failed_24h": 0,
+   "last_failed_at": null,
+   "worker": true,
+   "socket": null,
+   "status": {
+    "code": "idle",
+    "tone": "ok",
+    "label": "Al día"
+   }
+  }
+ ],
+ "tmp": 83,
+ "alerts": [
+  {
+   "id": "live-live_stars-2026-12-04",
+   "tone": "bad",
+   "block": "live",
+   "title": "Estrellas en vivo no corrió hoy",
+   "text": "Le tocaba a las 09:30 y no dejó registro. Revisa que el programador esté corriendo.",
+   "at": "2026-12-04T15:30:00+00:00"
+  },
+  {
+   "id": "live-live_pink_circle-2026-12-04",
+   "tone": "bad",
+   "block": "live",
+   "title": "Círculo Rosa en vivo no corrió hoy",
+   "text": "Le tocaba a las 14:30 y no dejó registro. No tiene diseño de diciembre activo.",
+   "at": "2026-12-04T20:30:00+00:00"
+  },
+  {
+   "id": "videos-stale",
+   "tone": "warn",
+   "block": "engines",
+   "title": "4 videos se quedaron con la imagen anterior",
+   "text": "En los últimos 2 días se rehízo la imagen y su video no.",
+   "at": "2026-12-03T15:22:00+00:00"
+  }
+ ]
+}

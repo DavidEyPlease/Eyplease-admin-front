@@ -6,7 +6,7 @@ import { Company, DEFAULT_COMPANY } from '@/constants/companies'
 import useFetchQuery from '@/hooks/useFetchQuery'
 import useRequestQuery from '@/hooks/useRequestQuery'
 import { DeliveriesResponse } from '@/interfaces/deliveries'
-import { OperationResponse, ProductionAgentKey, ProductionSamples } from '@/interfaces/operation'
+import { OperationResponse, ProductionSamples } from '@/interfaces/operation'
 import {
     IClientCoverageResponse,
     IPostRenderRun,
@@ -213,16 +213,19 @@ export const useDeliveries = () => {
     return { deliveries: response, loading: loading && !response, isRefetching }
 }
 
-/** Operación: se pide cada 2 minutos mientras la pestaña está abierta (la API la guarda 5). */
+/**
+ * Operación: se pide cada 2 minutos mientras la pestaña está abierta (la API la guarda 5). Si la API falla, `error` lo dice
+ * (sin datos: la página enseña «Reintentar» en vez de quedarse cargando; con datos viejos, avisa que no se actualizó).
+ */
 export const useOperation = (enabled: boolean) => {
-    const { response, loading, isRefetching } = useFetchQuery<OperationResponse>(API_ROUTES.POSTS.OPERATION, {
+    const { response, loading, isRefetching, error, fetchRetry } = useFetchQuery<OperationResponse>(API_ROUTES.POSTS.OPERATION, {
         customQueryKey: OPERATION_QUERY_KEY,
         staleTime: 60_000,
         refetchInterval: 2 * 60_000,
         enabled,
     })
 
-    return { operation: response, loading: loading && !response, isRefetching }
+    return { operation: response, loading: loading && !response, isRefetching, error, retry: fetchRetry }
 }
 
 /** El arte revisado del cierre: pesa (imágenes), así que sólo se pide al abrir «Ver el arte». */
@@ -245,40 +248,6 @@ export const useLiveSamples = (lane?: string) => {
         enabled: !!lane,
     })
     return { samples: response, loading: loading && !response, error, fetchRetry }
-}
-
-/**
- * Las llaves de los agentes que reportan a Producción. La llave nueva sólo viene en la respuesta de crearla: se enseña una
- * vez y no se guarda en ningún lado del panel.
- */
-export const useProductionAgents = () => {
-    const { request, requestState } = useRequestQuery({
-        invalidateQueries: [OPERATION_QUERY_KEY],
-        onError: () => undefined,
-    })
-
-    const issue = async (agent: string, label?: string) => {
-        try {
-            const result = await request<{ agent: string, label?: string }, { agent: ProductionAgentKey, key: string }>('POST', API_ROUTES.POSTS.PRODUCTION_AGENTS, { agent, label })
-            return result.data?.key ?? null
-        } catch (error) {
-            toast.error(error instanceof Error && error.message ? error.message : 'No se pudo crear la llave')
-            return null
-        }
-    }
-
-    const revoke = async (id: string) => {
-        try {
-            await request('POST', `${API_ROUTES.POSTS.PRODUCTION_AGENTS}/${id}/revoke`)
-            toast.success('Llave revocada: ese agente ya no puede reportar')
-            return true
-        } catch {
-            toast.error('No se pudo revocar la llave')
-            return false
-        }
-    }
-
-    return { issue, revoke, saving: requestState.loading }
 }
 
 /**

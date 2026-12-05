@@ -8,6 +8,8 @@ export interface OperationStatus {
     code: string
     tone: OperationTone
     label: string
+    /** Por qué está así, ya escrito por la API («El agente no arranca desde las 10:52»). Opcional: la API de antes no lo manda */
+    reason?: string | null
 }
 
 /** Quién hizo las imágenes: el agente de IA del servidor, Astra (pegado aparte) o la plantilla. */
@@ -25,6 +27,8 @@ export interface OperationDesigns {
     missing: string[]
     /** En vivo: cuántas plantillas usa este mes (las de «Ver el arte»); `total` son sus casilleros */
     templates?: number
+    /** Frases listas («Le falta el video», «Colombia: faltan 4»). Si vienen, se pintan éstas y no `missing` */
+    lines?: string[]
 }
 
 export interface OperationClosing {
@@ -55,7 +59,10 @@ export interface OperationLane {
     cells: Record<string, LaneCell>
     makers: OperationMaker[]
     designs: OperationDesigns | null
+    /** Usa los code de la tabla del PLAN §3 (out, partial, empty, no_design, failed, not_run, closing, later, off) y trae `reason` */
     status: OperationStatus
+    /** UNA medida para «este mes»: la misma que suman las cajas por día */
+    month_pieces?: number
 }
 
 export interface OperationEngine {
@@ -74,6 +81,13 @@ export interface OperationEngine {
     /** Los agentes: si su servicio está prendido (null: no se pudo mirar) */
     socket: boolean | null
     status: OperationStatus
+    /** `service` = agente o tarea con servicio propio (lotes privados, reportero…) */
+    kind?: 'queue' | 'service'
+    unit?: string | null
+    /** El incidente del vigilante que explica su estado */
+    incident_id?: string | null
+    /** Frase llana para la columna Fila («Se arrancan solos cuando hay videos», «No arranca desde las 10:52») */
+    detail?: string | null
 }
 
 export interface OperationAlert {
@@ -84,6 +98,41 @@ export interface OperationAlert {
     text: string
     /** Desde cuándo está prendido (la campana lo cuenta como nuevo una vez) */
     at: string
+}
+
+/** Lo que tiene abierto el vigilante (`OperationWatchService`): lo mismo que va a la campana y al teléfono. */
+export interface OperationWatchIncident {
+    id: string
+    kind: 'roto' | 'pendiente'
+    block: 'closing' | 'live' | 'designs' | 'engines'
+    /** Llano, sin nombres de systemd */
+    title: string
+    text: string
+    opened_at: string
+    section_keys?: string[]
+    lane_key?: string
+    engine_key?: string
+    unit?: string
+}
+
+export interface OperationWatch {
+    /** Última vuelta buena del vigilante */
+    checked_at: string | null
+    /** false = lleva más de 15 min sin revisar */
+    fresh: boolean
+    counts: { broken: number, pending: number }
+    /** Lo abierto, lo «roto» primero */
+    incidents: OperationWatchIncident[]
+}
+
+/** «5 de 7 salieron · 2 se detuvieron · 1 más tarde»: la usan IGUAL la tarjeta de arriba y el bloque En vivo */
+export interface OperationLiveSummary {
+    due: number
+    out: number
+    stopped: number
+    failed: number
+    later: number
+    text: string
 }
 
 export interface OperationResponse {
@@ -103,6 +152,9 @@ export interface OperationResponse {
     /** Qué tan lleno está el disco temporal del servidor, en por ciento */
     tmp: number | null
     alerts: OperationAlert[]
+    /** Campos nuevos (dic-2026): opcionales, la API de antes no los manda */
+    watch?: OperationWatch
+    live_summary?: OperationLiveSummary
 }
 
 /* ------------------------------------------------------------------ Producción del cierre (3-dic-2026)
@@ -200,8 +252,19 @@ export interface ProductionSection {
     steps: Partial<Record<ProductionStepKey, ProductionStep>>
     current: ProductionStepKey | null
     reports: ProductionReport[]
-    status: { code: string, tone: ProductionTone, label: string }
+    /** code: empty · done · blocked · running · to_apply · waiting_design · not_launched · missing_format · to_notify (PLAN §3) */
+    status: { code: string, tone: ProductionTone, label: string, reason?: string | null }
     notes: { tone: ProductionNoteTone, text: string }[]
+    /** Campos nuevos (dic-2026), opcionales: */
+    /** Piezas con todos sus formatos Y avisadas */
+    delivered?: number
+    percent_delivered?: number | null
+    /** «140 se avisaron sin video», «13 hechas sin apartado» (lo más grave primero) */
+    problems?: { tone: 'warn' | 'bad', text: string }[]
+    /** El lote del agente, en una línea */
+    lot?: { made: number, total: number, published: number, unplaced: number } | null
+    /** Una caja de Diseños por encargo, CON su nombre */
+    design_boxes?: { name: string, ready: number, total: number }[]
 }
 
 export interface ProductionFormatTotal {
@@ -220,27 +283,20 @@ export interface ProductionSummary {
     sections_done: number
     /** Todo hecho y avisado: la página pasa al en vivo */
     complete: boolean
+    /** delivered.done / total: el número grande de la página (opcional: la API de antes no lo manda) */
+    percent_delivered?: number | null
 }
 
 export interface ProductionNow {
-    tone: 'bad' | 'run' | 'wait' | 'you'
+    /** `warn` (dic-2026): espera revisión o va sin avance */
+    tone: 'bad' | 'run' | 'wait' | 'you' | 'warn'
     title: string
     text: string
     section: string
-}
-
-/** Un agente con llave de Producción (la llave sólo se ve al crearla). */
-export interface ProductionAgentKey {
-    id: string
-    agent: string
-    label: string
-    key_hint: string
-    active: boolean
-    created_at: string | null
-    last_used_at: string | null
-    revoked_at: string | null
-    last_report_at: string | null
-    reports: number
+    /** Desde cuándo está así */
+    since?: string | null
+    /** true = detenido: va arriba y nunca plegado */
+    stopped?: boolean
 }
 
 export interface OperationProduction {
@@ -249,7 +305,6 @@ export interface OperationProduction {
     sections: ProductionSection[]
     now: ProductionNow[]
     live_reports: ProductionReport[]
-    agents: ProductionAgentKey[]
 }
 
 /** `GET posts/operation/samples`: el arte revisado del cierre, por sección (se pide al abrirla). */
