@@ -6,12 +6,13 @@ import { API_ROUTES } from "@/constants/api"
 import { FORM_DEFAULT_VALUES, FormType, TrainingFormSchema } from "../utils"
 import useRequestQuery from "@/hooks/useRequestQuery"
 import { ApiResponse } from "@/interfaces/common"
-import { ITraining } from "@/interfaces/training"
+import { ITraining, isTrainingPresentation } from "@/interfaces/training"
 import useAuthStore from "@/store/auth"
 
 import { Input } from "@/uishadcn/ui/input"
 import { Separator } from "@/uishadcn/ui/separator"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/uishadcn/ui/form"
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/uishadcn/ui/form"
+import { Switch } from "@/uishadcn/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/uishadcn/ui/select"
 import Button from "@/components/common/Button"
 import { publishEvent } from "@/utils/events"
@@ -29,14 +30,23 @@ const TrainingForm = ({ item, onSuccess }: TrainingFormProps) => {
 
     const form = useCustomForm(
         TrainingFormSchema,
-        item ? { title: item.title, plan_ids: item.plans.map(i => i.id), category_id: item.category.id } : FORM_DEFAULT_VALUES
+        item ? { title: item.title, plan_ids: item.plans.map(i => i.id), category_id: item.category.id, unit_share: !!item.unit_share } : FORM_DEFAULT_VALUES
     );
+
+    // Sólo una presentación (con su página web) se puede compartir con la Unidad. `undefined` = la API no
+    // manda `web_url`: no se enseña el interruptor ni se manda `unit_share` (no se sabe si es presentación).
+    // Uno nuevo todavía no tiene página: sale apagado con el porqué.
+    const presentation = item ? isTrainingPresentation(item) : false
+    const showUnitShare = presentation !== undefined
 
     const { request, requestState } = useRequestQuery({
         onSuccess: (response: ApiResponse<ITraining>) => {
             toast.success(`Entrenamiento guardado`);
             if (!item) form.reset();
-            publishEvent(BROWSER_EVENTS.TRAININGS_LIST_UPDATED, { action: isEdit ? 'updated' : 'created', ...response.data });
+            // La respuesta del PUT no trae los archivos (la API no los carga): se conservan los de la lista para que
+            // la portada no desaparezca de la fila hasta recargar
+            const data = isEdit && !response.data.files?.length ? { ...response.data, files: item?.files ?? [] } : response.data
+            publishEvent(BROWSER_EVENTS.TRAININGS_LIST_UPDATED, { action: isEdit ? 'updated' : 'created', ...data });
             onSuccess?.(response.data);
         },
         onError: (error) => {
@@ -49,10 +59,14 @@ const TrainingForm = ({ item, onSuccess }: TrainingFormProps) => {
         if (item) {
             endpoint = API_ROUTES.TRAININGS.UPDATE.replace('{id}', item.id)
         }
-        await request<FormType, ITraining>(
+        // Se mandan todos los campos del formulario (la API exige `plan_ids` y reemplaza los planes con ellos);
+        // `country` y `web_url` no se mandan, así la API no los cambia. `unit_share` sólo si es presentación.
+        const { unit_share, ...rest } = values
+        const payload: Omit<FormType, 'unit_share'> & { unit_share?: boolean } = presentation ? { ...rest, unit_share } : rest
+        await request<typeof payload, ITraining>(
             item ? 'PUT' : 'POST',
             endpoint,
-            values
+            payload
         )
     }
 
@@ -124,6 +138,34 @@ const TrainingForm = ({ item, onSuccess }: TrainingFormProps) => {
                         )}
                     />
                 </div>
+
+                {showUnitShare && (
+                    <FormField
+                        control={form.control}
+                        name="unit_share"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-row items-start justify-between gap-4 rounded-lg border border-border p-4">
+                                <div className="space-y-1">
+                                    <FormLabel>Se puede compartir con la Unidad</FormLabel>
+                                    <FormDescription>
+                                        {presentation
+                                            ? 'Las Directoras Elite y Área podrán mandarla a sus consultoras por liga.'
+                                            : item
+                                                ? 'Sólo se comparten las presentaciones interactivas (las que tienen su página web), y este entrenamiento no tiene una.'
+                                                : 'Sólo se comparten las presentaciones interactivas (las que tienen su página web). Uno nuevo todavía no la tiene: cuando la tenga, edítalo para marcarlo.'}
+                                    </FormDescription>
+                                </div>
+                                <FormControl>
+                                    <Switch
+                                        checked={presentation ? field.value : false}
+                                        onCheckedChange={field.onChange}
+                                        disabled={!presentation}
+                                    />
+                                </FormControl>
+                            </FormItem>
+                        )}
+                    />
+                )}
 
                 <Separator />
 

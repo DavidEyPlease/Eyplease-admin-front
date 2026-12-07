@@ -7,6 +7,7 @@ import TrainingCover from "./TrainingCover"
 import { getTrainingFileByType } from "../utils"
 import { FileTypes } from "@/interfaces/files"
 import TrainingStatusSwitch from "./TrainingStatusSwitch"
+import UnitShareMarks from "./UnitShareMarks"
 
 export const trainingColumns: ColumnDef<ITraining>[] = [
     {
@@ -31,6 +32,7 @@ export const trainingColumns: ColumnDef<ITraining>[] = [
                         : row.original.title
                     }
                     <TrainingStatusSwitch training={row.original} />
+                    <UnitShareMarks training={row.original} />
                 </div>
             </div>
         ),
