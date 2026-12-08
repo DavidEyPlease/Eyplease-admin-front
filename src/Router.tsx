@@ -40,6 +40,7 @@ import GrowthSocialPage from '@/pages/Growth/Social'
 import GrowthWebPage from '@/pages/Growth/Web'
 import ChallengesPage from '@/pages/Challenges'
 import ChallengeDetailPage from '@/pages/Challenges/Detail'
+import StrategyBankPage from '@/pages/StrategyBank'
 
 const Router = () => {
     const { isLogged, pending: sessionLoading, getMe } = useAuth();
@@ -99,6 +100,8 @@ const Router = () => {
 
                 <Route path={APP_ROUTES.CHALLENGES.LIST} element={<ChallengesPage />} />
                 <Route path={APP_ROUTES.CHALLENGES.DETAIL} element={<ChallengeDetailPage />} />
+
+                <Route path={APP_ROUTES.STRATEGY_BANK.LIST} element={<StrategyBankPage />} />
             </Route>
         </Routes>
     )

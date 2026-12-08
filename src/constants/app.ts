@@ -76,6 +76,9 @@ export const APP_ROUTES = {
         LIST: '/retos',
         DETAIL: '/retos/:id',
     },
+    STRATEGY_BANK: {
+        LIST: '/tu-estrategia',
+    },
 }
 
 export const SESSION_KEY = 'EyWebPleaseTokenAdm'
@@ -186,6 +189,15 @@ export const SIDEBAR_ITEMS: MenuItem[] = [
         icon: 'trainings',
         requiredPermission: true,
         permissionKeys: [PermissionKeys.TRAININGS]
+    },
+    {
+        key: PermissionKeys.STRATEGY_BANK,
+        label: 'Tu estrategia',
+        path: APP_ROUTES.STRATEGY_BANK.LIST,
+        icon: 'strategyBank',
+        requiredPermission: true,
+        // Lo carga quien lleva el contenido (plantillas o entrenamientos); 'strategy_bank' queda para un permiso propio
+        permissionKeys: [PermissionKeys.STRATEGY_BANK, PermissionKeys.TEMPLATES, PermissionKeys.TRAININGS],
     },
     {
         key: PermissionKeys.TASKS,

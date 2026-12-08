@@ -13,7 +13,7 @@ export const GROUPS: Array<{ label: string, keys: PermissionKeys[] }> = [
     { label: 'Crecimiento', keys: [PermissionKeys.GROWTH_PROSPECTS, PermissionKeys.GROWTH_FUNNEL, PermissionKeys.GROWTH_SOCIAL] },
     /* Pedidos de diseño es operación (el trabajo que hay que sacar), no un dato de la clienta */
     { label: 'Operación', keys: [PermissionKeys.TASKS, PermissionKeys.CHALLENGES, PermissionKeys.PUBLISH_POSTS, PermissionKeys.REPORTS_MONITOR] },
-    { label: 'Contenido', keys: [PermissionKeys.TEMPLATES, PermissionKeys.TRAININGS] },
+    { label: 'Contenido', keys: [PermissionKeys.TEMPLATES, PermissionKeys.TRAININGS, PermissionKeys.STRATEGY_BANK] },
 ]
 export const DIRECT_LAST: PermissionKeys[] = [PermissionKeys.FINANCES]
 export const GROUPED = new Set<PermissionKeys>([...DIRECT_FIRST, ...GROUPS.flatMap(group => group.keys), ...DIRECT_LAST])

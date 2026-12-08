@@ -15,6 +15,13 @@ export const API_ROUTES = {
     },
     GET_FILE: '/files/download',
     SIGN_URL: '/files/sign-url',
+    /** «Tu estrategia»: el banco de láminas por producto (varias versiones), sus tandas y el tablero de huecos */
+    STRATEGY_IMAGES: {
+        LIST: '/strategy-images',
+        BATCHES: '/strategy-images/batches',
+        GAPS: '/strategy-images/gaps',
+        DETAIL: '/strategy-images/{id}',
+    },
     CHALLENGES: {
         LIST: '/challenges',
         DETAIL: '/challenges/{id}',

@@ -42,6 +42,9 @@ export const PermissionKeys = {
     GROWTH_FUNNEL: 'growth_funnel',
     GROWTH_PROSPECTS: 'growth_prospects',
     GROWTH_SOCIAL: 'growth_social',
+    // Banco de «Tu estrategia»: las láminas por producto (llave sólo del front: lo ve quien ve Plantillas o
+    // Entrenamientos, y la API lo cuida con `staff`)
+    STRATEGY_BANK: 'strategy_bank',
 } as const;
 
 export type PermissionKeys = typeof PermissionKeys[keyof typeof PermissionKeys];

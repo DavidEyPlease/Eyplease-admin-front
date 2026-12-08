@@ -10,6 +10,8 @@ export const FileTypes = {
   USER_LOGOTYPE: 'user_logotype',
   TEMPLATE_COVER: 'template_cover',
   SPONSOR_PHOTO: 'sponsor_photo',
+  // Lámina del banco de «Tu estrategia» (va a private/strategy-library/<tanda>/)
+  STRATEGY_IMAGE: 'strategy_image',
 } as const;
 
 export type FileTypes = typeof FileTypes[keyof typeof FileTypes];
