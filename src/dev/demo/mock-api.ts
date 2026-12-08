@@ -11,6 +11,7 @@ import entregas from './entregas.json'
 import monthPrep from './month-prep.json'
 import operacionNueva from './operacion.json'
 import operacionHoy from './operacion-hoy.json'
+import { strategyBankMock } from './banco-estrategia'
 
 const now = new Date()
 
@@ -594,12 +595,15 @@ const demoEvent = (task: DemoTask) => task.consecutive !== 581 ? null : {
 const installDemoUploads = () => {
     const open = XMLHttpRequest.prototype.open
     const send = XMLHttpRequest.prototype.send
-    XMLHttpRequest.prototype.open = function (this: XMLHttpRequest & { demoS3?: boolean }, method: string, url: string | URL, ...rest: unknown[]) {
+    XMLHttpRequest.prototype.open = function (this: XMLHttpRequest & { demoS3?: boolean, demoS3Url?: string }, method: string, url: string | URL, ...rest: unknown[]) {
         this.demoS3 = String(url).startsWith('https://demo-s3.invalid/')
+        this.demoS3Url = this.demoS3 ? String(url).slice('https://demo-s3.invalid/'.length) : undefined
         return (open as (...args: unknown[]) => void).call(this, method, url, ...rest)
     } as typeof XMLHttpRequest.prototype.open
-    XMLHttpRequest.prototype.send = function (this: XMLHttpRequest & { demoS3?: boolean }, body?: Document | XMLHttpRequestBodyInit | null) {
+    XMLHttpRequest.prototype.send = function (this: XMLHttpRequest & { demoS3?: boolean, demoS3Url?: string }, body?: Document | XMLHttpRequestBodyInit | null) {
         if (!this.demoS3) return send.call(this, body)
+        // Lo subido se puede ver después (el banco de «Tu estrategia» enseña la miniatura de lo que se cargó)
+        if (body instanceof Blob) demoUploads.set(decodeURIComponent(this.demoS3Url ?? ''), URL.createObjectURL(body))
         const total = body instanceof Blob ? body.size || 1 : 1
         let loaded = 0
         const tick = () => {
@@ -1193,6 +1197,12 @@ export const installMockApi = () => {
                 : path === '/finance/card-issues' ? []
                 : page([]))
             return response
+        }
+
+        const strategy = await strategyBankMock(path, method, url, init, demoUploads)
+        if (strategy) {
+            calls.push({ method, path: path + (url.search || ''), mocked: true })
+            return strategy
         }
 
         if (path === '/me') { if (SLOW_SESSION) await wait(6000); response = respond(me) }
