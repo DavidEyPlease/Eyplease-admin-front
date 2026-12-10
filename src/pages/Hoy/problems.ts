@@ -43,6 +43,12 @@ export interface MissingAccount {
     rejected?: boolean
     /** No ha tenido ese reporte en los últimos 3 días: casi siempre, que acaba de entrar (o volver) a un plan que lo trae */
     first_time?: boolean
+    /** Con qué login entra el robot (su cuenta invitada, si la tiene): así se llama en las fallas del robot */
+    login?: string
+    /** Último día («YYYY-MM-DD») que le bajó ese reporte, con datos o vacío; null si nunca le ha bajado */
+    last_loaded_on?: string | null
+    /** Su alta en Eyplease («YYYY-MM-DD»): a la que nunca le ha bajado, desde cuándo se le pide */
+    client_since?: string | null
 }
 
 interface DailyReportLike {
@@ -90,12 +96,14 @@ const reportName = (key: string, reports: DailyReportLike[]) =>
 /** El robot entra con su login de Mary Kay («014174_david»); la clienta es la cuenta de antes del guion bajo. */
 export const baseAccount = (login: string) => login.split('_')[0]
 
-type Cause = 'password' | 'portal' | 'view' | 'missing' | 'other'
+type Cause = 'password' | 'portal' | 'view' | 'tab' | 'missing' | 'other'
 
 const causeOf = (failure: Failure): Cause => {
     const text = `${failure.category ?? ''} ${failure.error ?? ''}`
     if (/credenciales|contraseñ/i.test(text)) return 'password'
     if (/vista_equivocada/i.test(text)) return 'view'
+    /* El robot ya dice cuando el reporte cargó y su InTouch no tiene la pestaña que se pide («Unidad») */
+    if (/sin_pestana|no hay pestaña/i.test(text)) return 'tab'
     if (/reporte_no_encontrado/i.test(text)) return 'missing'
     if (/timeout|waitFor|ETIMEDOUT|net::|navigation|Target closed/i.test(text)) return 'portal'
     return 'other'
@@ -141,6 +149,38 @@ export const afterImport = (importAt: Record<string, string> | undefined, sectio
     if (!at) return true
     const [h, m] = at.split(':').map(Number)
     return now.getHours() * 60 + now.getMinutes() >= h * 60 + m + 15
+}
+
+/** Días entre dos días «YYYY-MM-DD» */
+const daysBetween = (from: string, to: string) => {
+    const [a, b] = [from, to].map(day => { const [y, m, d] = day.split('-').map(Number); return Date.UTC(y, m - 1, d) })
+    return Math.round((b - a) / 86_400_000)
+}
+
+/** ¿Esa entrada de «quién falta» es de esa cuenta del robot? El robot entra con su cuenta invitada si la tiene. */
+const isAccount = (item: MissingAccount, account: string) =>
+    baseAccount(item.account) === account || (!!item.login && baseAccount(item.login) === account)
+
+/* Un tropiezo de un día lo baja la siguiente corrida; lo que lleva días sin bajar, no. Bpx183 falló todos los días del 3
+   al 10-dic-2026 sin bajar un solo reporte y la torre decía «suele ser lentitud del portal, la siguiente corrida lo baja
+   sola»: sólo veía las corridas de hoy. Desde 2 días sin bajar (ni ayer ni hoy) se dice que no es lentitud. */
+const STUCK_DAYS = 2
+
+/* A la que nunca le ha bajado se le cuenta desde su alta, pero sólo si es reciente: una clienta vieja que nunca lo tuvo
+   casi siempre acaba de subir a un plan que lo trae, y no sabemos desde cuándo (no hay fecha del cambio de plan). */
+const NEVER_MAX_DAYS = 31
+
+type Stuck = { days: number, since: string, never: boolean }
+
+/** En qué paso se atora, en palabras, de lo que dijo el robot */
+const stuckStep = (error?: string) => {
+    const tab = /no hay pestaña "([^"]+)"(?:; pestañas visibles: (.*))?/i.exec(error ?? '')
+    if (tab) return `el robot entra a su InTouch y abre el reporte, pero ahí no existe la pestaña «${tab[1]}»${tab[2] ? ` (las que hay: ${tab[2]})` : ''}`
+    if (/locator\.click/i.test(error ?? '')) return 'el robot entra a su InTouch y abre el reporte, pero no logra elegir la pestaña de la vista (normalmente «Unidad»)'
+    if (/vista_equivocada|otra vista/i.test(error ?? '')) return 'el robot entra a su InTouch, pero el portal le da otra vista del reporte'
+    if (/reporte_no_encontrado|no se encontro el reporte/i.test(error ?? '')) return 'el robot entra a su InTouch, pero el reporte no trae nada que exportar'
+    if (/waitFor|timeout/i.test(error ?? '')) return 'el robot entra a su InTouch, pero la página del reporte no termina de cargar'
+    return `el robot dice «${firstLine(error) || 'sin detalle'}»`
 }
 
 const listText = (items: string[]) => items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`
@@ -228,7 +268,8 @@ export const diagnoseRobot = ({ runs, reports, people, firstSeen = {}, importAt 
     const done = today.filter(runDone)
     const reportOf = new Map(reports.map(report => [report.section_key, report]))
     /* El nombre: de su ficha o, si no, de la lista de quién falta que manda la API */
-    const missingName = new Map(reports.flatMap(report => report.missing ?? []).map(item => [baseAccount(item.account), item.name]))
+    const missingName = new Map(reports.flatMap(report => report.missing ?? [])
+        .flatMap(item => [item.account, item.login].filter((login): login is string => !!login).map(login => [baseAccount(login), item.name] as const)))
     const personName = (account: string) => people[account]?.name ?? missingName.get(account)
     const nameOf = (account: string) => personName(account) ?? `la cuenta ${account}`
     const who = (account: string) => personName(account) ? `${personName(account)} (${account})` : `La cuenta ${account}`
@@ -286,7 +327,7 @@ export const diagnoseRobot = ({ runs, reports, people, firstSeen = {}, importAt 
             const report = reportOf.get(DAILY_SECTION_OF[key] ?? key)
             /* Si la API dice quién falta hoy en ese reporte y ella no está, ya lo tiene o ya no se le pide (el 4-nov, Rocío
                con «Producción del Área», que sólo tienen las Nacionales): no es aviso. */
-            if (!later && report?.missing && !report.missing.some(item => baseAccount(item.account) === account)) return
+            if (!later && report?.missing && !report.missing.some(item => isAccount(item, account))) return
             if (later || (report && dailyDone(report))) {
                 const id = `ok-${account}-${key}`
                 if (!resolved.some(item => item.id === id)) {
@@ -334,7 +375,22 @@ export const diagnoseRobot = ({ runs, reports, people, firstSeen = {}, importAt 
         return own.length > 0 || [...keys].some(key => (run.sections ?? []).includes(ROBOT_SECTION_OF[key] ?? key))
     }))
 
-    const CAUSE_SHORT: Record<Cause, string> = { password: 'contraseña', portal: 'el portal no respondió', view: 'vista equivocada', missing: 'su portal no lo tiene', other: 'error del robot' }
+    const CAUSE_SHORT: Record<Cause, string> = { password: 'contraseña', portal: 'el portal no respondió', view: 'vista equivocada', tab: 'su InTouch no tiene esa pestaña', missing: 'su portal no lo tiene', other: 'error del robot' }
+
+    /* Desde cuándo no le baja NINGUNO de esos reportes, de la lista de quién falta que manda la API (último día que le
+       bajó o, si nunca, su alta). Null si alguno bajó hace poco o no se sabe (API vieja, otro día). */
+    const stuckOf = (account: string, keys: Set<string>): Stuck | null => {
+        let best: Stuck | null = null
+        for (const key of keys) {
+            const entry = reportOf.get(DAILY_SECTION_OF[key] ?? key)?.missing?.find(item => isAccount(item, account))
+            const since = entry?.last_loaded_on ?? entry?.client_since
+            if (!entry || !since) return null
+            const stuck = { days: daysBetween(since, today0), since, never: !entry.last_loaded_on }
+            if (stuck.never && stuck.days > NEVER_MAX_DAYS) return null
+            if (!best || stuck.days < best.days) best = stuck
+        }
+        return best && best.days >= STUCK_DAYS ? best : null
+    }
 
     /* El portal tardó UNA vez con un reporte del día: todos tienen reintento automático (12:30, 12:50…) y casi siempre las
        baja. Se dice en una línea; si el reintento vuelve a fallar, ya son 2 intentos y sale arriba con su nombre. El 5-nov
@@ -345,10 +401,11 @@ export const diagnoseRobot = ({ runs, reports, people, firstSeen = {}, importAt 
         const names = [...item.keys].map(key => reportName(key, reports))
         const uniqueNames = [...new Set(names)]
         const loginBack = item.cause === 'password' ? loggedInAfter(item.account, item.keys, item.last) : null
-        const waitsRetry = item.cause === 'portal' && item.attempts === 1 && [...item.keys].every(key => reportOf.has(DAILY_SECTION_OF[key] ?? key))
+        const stuck = item.cause !== 'password' ? stuckOf(item.account, item.keys) : null
+        const waitsRetry = !stuck && item.cause === 'portal' && item.attempts === 1 && [...item.keys].every(key => reportOf.has(DAILY_SECTION_OF[key] ?? key))
         ;[...item.keys].forEach(key => {
             const section = DAILY_SECTION_OF[key] ?? key
-            const label = loginBack ? 'contraseña ya corregida, baja en la siguiente corrida' : waitsRetry ? 'el portal no respondió; entra al reintento' : CAUSE_SHORT[item.cause]
+            const label = loginBack ? 'contraseña ya corregida, baja en la siguiente corrida' : stuck ? `lleva ${stuck.days} días sin bajar` : waitsRetry ? 'el portal no respondió; entra al reintento' : CAUSE_SHORT[item.cause]
             if (!(explained[section] ?? []).some(entry => entry.account === item.account)) {
                 explained[section] = [...(explained[section] ?? []), { account: item.account, name: nameOf(item.account), label }]
             }
@@ -371,9 +428,35 @@ export const diagnoseRobot = ({ runs, reports, people, firstSeen = {}, importAt 
            (David, 19-nov): una que ya no funciona se dice, pero no es pendiente. Si la clienta manda la nueva, se captura
            en su ficha y en la siguiente corrida `loginBack` la da por arreglada. */
         if (item.cause === 'password') {
+            /* Las corridas que da la API son las últimas 20 (un día): el «desde» sale mejor del último día que le bajó */
+            const down = stuckOf(item.account, item.keys)
             resolved.push({
                 id: `pw-${item.account}`,
-                text: `${nameOf(item.account)}: su contraseña de Mary Kay ya no funciona desde ${whenText(sinceOf(item.account, 'password', item.first))} y hoy no bajaron ${listText(uniqueNames)}. No se le pide (es opcional); si la manda, va en su ficha.`,
+                text: down && !down.never
+                    ? `${nameOf(item.account)}: su contraseña de Mary Kay ya no funciona; lo último que le bajó fue ${dayText(down.since)} (${down.days} días) y hoy no bajaron ${listText(uniqueNames)}. No se le pide (es opcional); si la manda, va en su ficha.`
+                    : `${nameOf(item.account)}: su contraseña de Mary Kay ya no funciona desde ${whenText(sinceOf(item.account, 'password', item.first))} y hoy no bajaron ${listText(uniqueNames)}. No se le pide (es opcional); si la manda, va en su ficha.`,
+            })
+            return
+        }
+        /* Lleva días sin bajar, o su InTouch no tiene la pestaña: no es lentitud y no se arregla sola */
+        if (stuck || item.cause === 'tab') {
+            const clientId = people[item.account]?.clientId
+            const since = !stuck ? '' : stuck.never
+                ? `Nunca le ha bajado desde su alta (${dayText(stuck.since).replace(/^el /, '')}): lleva ${stuck.days} días así. `
+                : `Lo último que le bajó fue ${dayText(stuck.since)}: lleva ${stuck.days} días sin bajar. `
+            problems.push({
+                id: `stuck-${item.account}`,
+                tone: 'warn',
+                tag: 'Portal de Mary Kay',
+                title: stuck
+                    ? `${who(item.account)}: lleva ${stuck.days} días sin bajar ${listText(uniqueNames)}`
+                    : `${who(item.account)}: su InTouch no tiene la pestaña que pide ${listText(uniqueNames)}`,
+                what: `${since}Hoy lo intentó ${times(item.attempts)} (la última a ${whenText(item.last)}): ${stuckStep(item.error)}.`,
+                todo: 'No es lentitud del portal y no se va a arreglar sola. Revisa en su ficha su plan y su cuenta de Mary Kay: si no es Directora con unidad (o el login guardado no ve su unidad), ese reporte no le corresponde y hay que quitárselo del plan; si sí lo es, pídele que confirme que en su InTouch ve la pestaña «Unidad».',
+                actions: [
+                    ...(clientId ? [{ label: 'Abrir su ficha', to: APP_ROUTES.CLIENTS.DETAIL.replace(':id', clientId) }] : []),
+                    { label: 'Ver corridas', to: APP_ROUTES.REPORTS.DASHBOARD },
+                ],
             })
             return
         }
@@ -428,7 +511,7 @@ export const diagnoseRobot = ({ runs, reports, people, firstSeen = {}, importAt 
         const known = explained[report.section_key] ?? []
         /* Con la lista de la API se dice quién: las que faltan y ninguna falla del robot explica */
         if (report.missing) {
-            const pendingMissing = report.missing.filter(item => !known.some(entry => entry.account === baseAccount(item.account)))
+            const pendingMissing = report.missing.filter(item => !known.some(entry => isAccount(item, entry.account)))
             /* Su primer día con ese reporte (nunca lo ha tenido y hoy es el primer día que se le ve faltar): entró a un plan
                que lo trae después de la descarga. Se dice, pero no es pendiente; si mañana sigue igual, sí avisa. */
             const firstDay = pendingMissing.filter(item => item.first_time && (firstSeen[`${baseAccount(item.account)}|${report.section_key}`] ?? today0) >= today0)

@@ -12,7 +12,9 @@ const whoIsMissing = (report: DailyReport, explained: Explanation[]): Explanatio
     if (!report.missing) return explained
     return report.missing.map(item => {
         const account = baseAccount(item.account)
-        return explained.find(entry => entry.account === account)
+        /* El robot la nombra con su login (su cuenta invitada, si la tiene) */
+        const login = item.login ? baseAccount(item.login) : account
+        return explained.find(entry => entry.account === account || entry.account === login)
             ?? { account, name: item.name, label: item.rejected ? 'el import rechazó su archivo' : item.first_time ? 'hace días que no se le baja' : 'sin motivo registrado' }
     })
 }
