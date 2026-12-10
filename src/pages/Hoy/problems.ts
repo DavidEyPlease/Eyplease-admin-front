@@ -1,6 +1,6 @@
 import { APP_ROUTES } from '@/constants/app'
 import { DownloadRun } from '@/pages/Reports/useReports'
-import { dailyDone, dailyMissing } from '@/utils/dailyReports'
+import { dailyDone, dailyMissing, dailyReceived } from '@/utils/dailyReports'
 import { clock, dayKey, isToday } from './lib'
 
 /**
@@ -169,6 +169,10 @@ const STUCK_DAYS = 2
 /* A la que nunca le ha bajado se le cuenta desde su alta, pero sólo si es reciente: una clienta vieja que nunca lo tuvo
    casi siempre acaba de subir a un plan que lo trae, y no sabemos desde cuándo (no hay fecha del cambio de plan). */
 const NEVER_MAX_DAYS = 31
+
+/* Candado: «atorada» sólo si ese reporte SÍ les bajó hoy a la mayoría de las demás. Si el portal se cae para todas dos
+   días seguidos (el 15-nov-2026 estuvo caído un día entero) no es su cuenta, y saldría una tarjeta falsa por cada una. */
+const OTHERS_SHARE = 0.5
 
 type Stuck = { days: number, since: string, never: boolean }
 
@@ -378,11 +382,15 @@ export const diagnoseRobot = ({ runs, reports, people, firstSeen = {}, importAt 
     const CAUSE_SHORT: Record<Cause, string> = { password: 'contraseña', portal: 'el portal no respondió', view: 'vista equivocada', tab: 'su InTouch no tiene esa pestaña', missing: 'su portal no lo tiene', other: 'error del robot' }
 
     /* Desde cuándo no le baja NINGUNO de esos reportes, de la lista de quién falta que manda la API (último día que le
-       bajó o, si nunca, su alta). Null si alguno bajó hace poco o no se sabe (API vieja, otro día). */
+       bajó o, si nunca, su alta). Null si alguno bajó hace poco, si no se sabe (API vieja, otro día) o si hoy tampoco les
+       bajó a la mayoría de las demás (ver OTHERS_SHARE). */
     const stuckOf = (account: string, keys: Set<string>): Stuck | null => {
         let best: Stuck | null = null
         for (const key of keys) {
-            const entry = reportOf.get(DAILY_SECTION_OF[key] ?? key)?.missing?.find(item => isAccount(item, account))
+            const report = reportOf.get(DAILY_SECTION_OF[key] ?? key)
+            const others = Math.max((report?.usual ?? 0) - 1, 1)
+            if (!report || !isToday(report.last_at) || dailyReceived(report) < others * OTHERS_SHARE) return null
+            const entry = report.missing?.find(item => isAccount(item, account))
             const since = entry?.last_loaded_on ?? entry?.client_since
             if (!entry || !since) return null
             const stuck = { days: daysBetween(since, today0), since, never: !entry.last_loaded_on }
