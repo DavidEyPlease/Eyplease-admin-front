@@ -123,7 +123,8 @@ const UploadDialog = ({ preset, options, batches, onClose }: Props) => {
                 : { slot: row.slot.trim() }),
             batch: rowBatch,
             ...(at ? { published_at: localInputToApi(at) } : {}),
-            valid_from: validFrom || null,
+            // «Vigente desde» sólo se ve con «Vigente hasta» puesto: si lo vaciaron, no se manda lo que quedó escondido
+            valid_from: (validUntil && validFrom) || null,
             valid_until: (row.own?.validUntil || validUntil) || null,
             country: country || null,
             notes: notes.trim() || null,

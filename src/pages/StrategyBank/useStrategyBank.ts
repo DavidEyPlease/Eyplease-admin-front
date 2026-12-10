@@ -37,12 +37,16 @@ export const useBankImages = () => useQuery<StrategyImage[]>({
     queryFn: fetchWholeBank,
     staleTime: 5 * 60_000,
     refetchInterval: 40 * 60_000,
-    refetchOnWindowFocus: false,
+    // El intervalo se pausa con la pestaña en segundo plano: al volver después de 40 min, se piden ligas nuevas
+    refetchOnWindowFocus: query => Date.now() - query.state.dataUpdatedAt > 40 * 60_000,
 })
+
+/** `last_published_at` del tablero llega como «2026-12-08 18:00:00» en UTC y sin zona: se marca UTC para que no se lea como hora local. */
+const utcIso = (value: string | null) => value && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(value) ? `${value.replace(' ', 'T')}Z` : value
 
 const cleanGaps = (gaps: StrategyGaps): StrategyGaps => ({
     ...gaps,
-    items: (gaps?.items ?? []).map(item => ({ ...item, skus: item.skus ?? [], countries: item.countries ?? [] })),
+    items: (gaps?.items ?? []).map(item => ({ ...item, skus: item.skus ?? [], countries: item.countries ?? [], last_published_at: utcIso(item.last_published_at) })),
 })
 
 export const useGaps = (country: StrategyCountry | null) => useQuery<StrategyGaps>({
@@ -120,7 +124,10 @@ export const useBankActions = () => {
     const turnOff = async (id: string) => {
         setBusy(id)
         try {
-            const { data } = await HttpService.delete<ApiResponse<StrategyImage | StrategyImageSaved>>(ROUTES.DETAIL.replace('{id}', id))
+            // HttpService.delete devuelve el Response tal cual (no el JSON): se lee aquí
+            const response = await HttpService.delete<Response>(ROUTES.DETAIL.replace('{id}', id))
+            const body = await response.json().catch(() => null) as ApiResponse<StrategyImage | StrategyImageSaved> | null
+            const data = body?.data ?? null
             const image = data && 'image' in data ? data.image : data as StrategyImage | null
             if (image) merge(image)
             refreshAll()
@@ -157,7 +164,8 @@ const putWithProgress = (url: string, file: File, onProgress: (fraction: number)
 
 /** Sube el archivo a `private/strategy-library/<tanda>/` con un nombre que no choca y lo da de alta. */
 export const uploadStrategyImage = async (file: File, body: Omit<StrategyImageBody, 'file_uri'>, onProgress: (fraction: number) => void) => {
-    const extension = (file.name.split('.').pop() || 'jpg').toLowerCase()
+    // Por el tipo (sólo se cargan JPG, PNG o WebP), no por el nombre: un archivo sin punto daba su nombre entero como extensión
+    const extension = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } as Record<string, string>)[file.type] ?? 'jpg'
     const folder = fileSlug(body.batch || 'sin-tanda')
     const random = Math.random().toString(36).slice(2, 8)
     const { url, key } = await getSignUploadUrl({
