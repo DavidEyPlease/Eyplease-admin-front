@@ -28,8 +28,9 @@ export interface SupportAccount {
 
 export const SUPPORT_ACCOUNTS_KEY = queryKeys.listBase('support-accounts')
 
-export const useSupportAccounts = () => useFetchQuery<SupportAccount[]>(API_ROUTES.SUPPORT_ACCOUNTS.LIST, {
+export const useSupportAccounts = (enabled = true) => useFetchQuery<SupportAccount[]>(API_ROUTES.SUPPORT_ACCOUNTS.LIST, {
     customQueryKey: SUPPORT_ACCOUNTS_KEY,
+    enabled,
 })
 
 /** Las clientas de SU empresa que puede mirar esa cuenta; la API ya filtra por empresa (aquí no se decide nada) */
