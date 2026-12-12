@@ -109,6 +109,13 @@ export const API_ROUTES = {
         GET_ALL_ACCESS: '/roles/accesses',
         SET_PERMISSIONS_BY_ROLE: '/roles/{roleKey}/permissions',
     },
+    // Cuentas de «ver como» (sólo para mirar la app como una clienta): a quién mira cada una y su contraseña
+    SUPPORT_ACCOUNTS: {
+        LIST: '/support-accounts',
+        CANDIDATES: '/support-accounts/{id}/candidates',
+        VIEWING: '/support-accounts/{id}/viewing',
+        PASSWORD: '/support-accounts/{id}/password',
+    },
     VERIFICATION_TEMPORARY_CODE: '/verification-temporary-code',
     TASKS: {
         LIST: '/tasks',

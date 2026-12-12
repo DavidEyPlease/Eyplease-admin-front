@@ -45,6 +45,9 @@ export const PermissionKeys = {
     // Banco de «Tu estrategia»: las láminas por producto (llave sólo del front: lo ve quien ve Plantillas o
     // Entrenamientos, y la API lo cuida con `staff`)
     STRATEGY_BANK: 'strategy_bank',
+    // Cuentas de soporte («ver como»): a quién mira cada una y su contraseña (llave sólo del front: lo ve quien ve
+    // Permisos, y la API lo cuida con `staff`)
+    SUPPORT_ACCOUNTS: 'support_accounts',
 } as const;
 
 export type PermissionKeys = typeof PermissionKeys[keyof typeof PermissionKeys];

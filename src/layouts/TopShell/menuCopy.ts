@@ -12,7 +12,7 @@ export const ADMIN_COPY: Partial<Record<PermissionKeys, { label?: string, hint: 
     [PermissionKeys.TEMPLATES]: { hint: 'Las plantillas de boletines y de publicaciones' },
     [PermissionKeys.TRAININGS]: { label: 'Entrenamiento', hint: 'El tema de cada lunes para las juntas de unidad' },
     [PermissionKeys.FINANCES]: { hint: 'Lo cobrado, lo pendiente y los comprobantes por validar' },
-    [PermissionKeys.CONFIGURATION]: { label: 'Configuración', hint: 'Planes, precios y permisos de cada rol' },
+    [PermissionKeys.CONFIGURATION]: { label: 'Configuración', hint: 'Planes, precios, permisos de cada rol y cuentas de soporte' },
     [PermissionKeys.SALES]: { hint: 'Quién quiere subir de plan, regalar Eyplease+ a su unidad, y las Directoras que llegan invitadas' },
     [PermissionKeys.GROWTH_PROSPECTS]: { hint: 'A quién escribirle hoy: las que se registraron gratis y los que escribieron al WhatsApp' },
     [PermissionKeys.GROWTH_FUNNEL]: { hint: 'Del registro al pago: dónde se quedan y de dónde vienen las que pagan' },

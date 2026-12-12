@@ -41,6 +41,7 @@ import GrowthWebPage from '@/pages/Growth/Web'
 import ChallengesPage from '@/pages/Challenges'
 import ChallengeDetailPage from '@/pages/Challenges/Detail'
 import StrategyBankPage from '@/pages/StrategyBank'
+import SupportAccountsPage from '@/pages/Configurations/SupportAccounts'
 
 const Router = () => {
     const { isLogged, pending: sessionLoading, getMe } = useAuth();
@@ -77,6 +78,7 @@ const Router = () => {
                 <Route path={APP_ROUTES.CONFIGURATIONS.PLAN_DETAIL} element={<PlanDetailPage />} />
                 <Route path={APP_ROUTES.CONFIGURATIONS.TEMPLATE_DETAIL} element={<TemplateDetailPage />} />
                 <Route path={APP_ROUTES.CONFIGURATIONS.PERMISSIONS} element={<PermissionsPage />} />
+                <Route path={APP_ROUTES.CONFIGURATIONS.SUPPORT_ACCOUNTS} element={<SupportAccountsPage />} />
                 <Route path={APP_ROUTES.TASKS.LIST} element={<TasksPage />} />
                 <Route path={APP_ROUTES.TRAININGS.LIST} element={<TrainingsPage />} />
                 <Route path={APP_ROUTES.NEWSLETTER_REPORTS.UPLOADS} element={<NewsletterReportUploadPage />} />

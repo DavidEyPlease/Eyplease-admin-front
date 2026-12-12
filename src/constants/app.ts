@@ -29,6 +29,7 @@ export const APP_ROUTES = {
         PLAN_DETAIL: '/configurations/plans/:id',
         TEMPLATE_DETAIL: '/configurations/templates/:id',
         PERMISSIONS: '/configurations/permissions',
+        SUPPORT_ACCOUNTS: '/configurations/support-accounts',
     },
     HOME: {
         INITIAL: '/dashboard',
@@ -282,6 +283,13 @@ export const SIDEBAR_ITEMS: MenuItem[] = [
                 key: PermissionKeys.PERMISSIONS,
                 label: "Permisos",
                 path: APP_ROUTES.CONFIGURATIONS.PERMISSIONS,
+                requiredPermission: true,
+                permissionKeys: [PermissionKeys.PERMISSIONS],
+            },
+            {
+                key: PermissionKeys.SUPPORT_ACCOUNTS,
+                label: "Cuentas de soporte",
+                path: APP_ROUTES.CONFIGURATIONS.SUPPORT_ACCOUNTS,
                 requiredPermission: true,
                 permissionKeys: [PermissionKeys.PERMISSIONS],
             },
