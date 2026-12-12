@@ -207,7 +207,8 @@ export interface DownloadRunResult {
     failed: number
     skipped: number
     /** Qué cuenta no bajó y de qué reporte. Las corridas viejas no lo traen. */
-    failures?: Array<{ account: string, reportKey?: string, error?: string }>
+    /** `status`: failed o skipped. `not_offered`: la API sabe que su portal no le ofrece ese reporte (no es pendiente). */
+    failures?: Array<{ account: string, reportKey?: string, error?: string, category?: string, status?: string, not_offered?: boolean }>
 }
 
 export interface DownloadRun {

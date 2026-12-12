@@ -69,7 +69,8 @@ export interface Explanation {
     label: string
 }
 
-type Failure = { account: string, reportKey?: string, error?: string, category?: string, status?: string }
+/** `not_offered`: la API ya sabe que su portal no le ofrece ese reporte (PortalOffersService): no es pendiente */
+type Failure = { account: string, reportKey?: string, error?: string, category?: string, status?: string, not_offered?: boolean }
 
 /* El robot nombra cada archivo por su `reportKey`; la sección del robot (`run.sections`) y la del reporte diario de la
    API no siempre se llaman igual (ver `src/daily/daily-section.registry.ts` del robot). */
@@ -87,6 +88,8 @@ export const REPORT_NAME: Record<string, string> = {
     area_recognition_live: 'Producción del Área al día', area_recognition: 'Reconocimiento de Área',
     consultant_orders: 'Órdenes de consultoras', consultant_orders_self: 'Órdenes propias de consultoras',
     career_levels: 'Nivel de carrera', production_goal: 'Metas del reto de producción',
+    /* Del cierre (los pide el repaso de las tardías, `reports:catch-up`) */
+    group_production: 'Producción de grupo', diqs: 'DIQs de la unidad', pink_circle: 'Círculo Rosa', unity_monthly_personal_sales: 'Ventas del mes',
     birthdays: 'Cumpleaños', anniversaries: 'Aniversarios', national_birthdays: 'Cumpleaños del Área', national_anniversaries: 'Aniversarios del Área',
 }
 
@@ -219,8 +222,10 @@ export const robotSectionOf = (run: DownloadRun, reportKey: string) => {
 }
 
 const failuresOf = (run: DownloadRun): Failure[] => {
-    const listed = ((run.result?.failures ?? []) as Failure[]).filter(failure => !isNoData(failure)).map(failure => laneKey(run, failure))
+    const listed = ((run.result?.failures ?? []) as Failure[]).filter(failure => !isNoData(failure) && !failure.not_offered).map(failure => laneKey(run, failure))
     if (listed.length) return listed
+    /* Traía detalle y todo era «sin datos» o «su portal no lo ofrece»: no hay nada que adivinar */
+    if (run.result?.failures?.length) return []
     /* Corridas viejas sin detalle: si fallaron todas las que pidió, se sabe quiénes */
     if (run.clients?.length && (run.result?.failed ?? 0) >= run.clients.length) {
         return run.clients.flatMap(account => (run.sections ?? []).map(section => ({ account, reportKey: section })))
@@ -314,6 +319,20 @@ export const diagnoseRobot = ({ runs, reports, people, firstSeen = {}, importAt 
             accounts.add(account)
             if (!resolved.some(item => item.id === id)) {
                 resolved.push({ id, text: `${nameOf(account)}: ${reportName(key, reports)} todavía no trae registros en su portal («${firstLine(failure.error) || 'sin datos'}»); no hay nada que bajar.` })
+            }
+        })
+    })
+
+    /* 1c. Reportes que su portal no le ofrece (una DIQ no tiene Corazones ni Producción de grupo, 12-dic-2026): la API lo
+       decide por lo que el robot vio varios días y se recoge solo el día que el portal se lo dé. Se dice, sin tarjeta. */
+    done.filter(run => run.status === 'completed').forEach(run => {
+        ((run.result?.failures ?? []) as Failure[]).filter(failure => failure.not_offered && !isNoData(failure)).map(failure => laneKey(run, failure)).forEach(failure => {
+            const account = baseAccount(failure.account)
+            const key = failure.reportKey ?? (run.sections ?? [])[0] ?? ''
+            const id = `offer-${account}-${key}`
+            accounts.add(account)
+            if (!resolved.some(item => item.id === id)) {
+                resolved.push({ id, text: `${nameOf(account)}: su portal de Mary Kay no le ofrece ${reportName(key, reports)}; no cuenta como pendiente. El robot lo sigue intentando por si se lo da.` })
             }
         })
     })

@@ -95,8 +95,9 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 /** Las cuentas (con su reporte, si se sabe) que una corrida no bajó. Sin el detalle sólo se sabe cuando fallaron todas las que pidió. */
 const missedAccounts = (run: DownloadRun): Array<{ account: string, section: string | null }> | null => {
-    const failures = run.result?.failures
-    if (failures?.length) return failures.map(failure => ({ account: failure.account, section: failure.reportKey ?? null }))
+    /* Lo que su portal no le ofrece (la API lo marca `not_offered`) no es una cuenta sin bajar */
+    const failures = run.result?.failures?.filter(failure => !failure.not_offered)
+    if (run.result?.failures?.length) return (failures ?? []).map(failure => ({ account: failure.account, section: failure.reportKey ?? null }))
     if (run.clients?.length && (run.result?.failed ?? 0) >= run.clients.length) return run.clients.map(account => ({ account, section: null }))
     return null
 }
@@ -351,7 +352,9 @@ const usePulse = () => {
             const result = run.result
             const done = run.status !== 'queued' && run.status !== 'running'
             const retry = !!run.clients?.length
-            const missed = result?.failed ?? 0
+            /* Las fallas de un reporte que su portal no le ofrece (`not_offered`) no cuentan: no hay nada que reintentar */
+            const notOffered = (result?.failures ?? []).filter(failure => failure.not_offered && failure.status === 'failed').length
+            const missed = Math.max(0, (result?.failed ?? 0) - notOffered)
             const later = missed > 0 && fetchedLater(run, todayRobotRuns)
             const back = missed > 0 && (later || recovered(run.sections ?? []))
             out.push({
@@ -366,6 +369,7 @@ const usePulse = () => {
                     retry ? `Sólo ${plural(run.clients!.length, 'cuenta', 'cuentas')}, una por una.` : 'Una entrada al portal por clienta.',
                     missed > 0 ? `${plural(missed, 'cuenta quedó', 'cuentas quedaron')} sin bajar${later ? ` y una corrida posterior ya ${missed === 1 ? 'la' : 'las'} bajó.` : back ? ` y el reintento ya ${missed === 1 ? 'la' : 'las'} recuperó: el reporte está completo.` : '; entran al reintento.'}` : '',
                     result && result.skipped > 0 ? `${result.skipped} ya estaban.` : '',
+                    notOffered > 0 ? `${plural(notOffered, 'reporte no se cuenta', 'reportes no se cuentan')}: su portal no lo ofrece.` : '',
                     run.error ?? '',
                 ].filter(Boolean).join(' '),
                 actions: [{ label: 'Ver corridas', to: APP_ROUTES.REPORTS.DASHBOARD }],
