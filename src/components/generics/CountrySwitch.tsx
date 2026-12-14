@@ -48,8 +48,8 @@ const CountrySwitch = ({ className }: { className?: string }) => {
                             active ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
                         )}
                     >
-                        <span className="hidden xl:inline">{option.label}</span>
-                        <span className="xl:hidden">{option.short}</span>
+                        <span className="hidden 2xl:inline">{option.label}</span>
+                        <span className="2xl:hidden">{option.short}</span>
                         {pending > 0 && (
                             <span className="grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9.5px] leading-none font-extrabold text-white tabular-nums">
                                 {pending > 9 ? '9+' : pending}

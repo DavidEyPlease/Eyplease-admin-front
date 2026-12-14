@@ -83,7 +83,7 @@ const MobileNav = () => {
 
     return (
         <>
-            <nav aria-label="Menú" className="shell-glass shell-mobile-nav fixed inset-x-3 z-40 flex h-[66px] items-stretch gap-0.5 rounded-[24px] p-1.5 md:hidden">
+            <nav aria-label="Menú" className="shell-glass shell-mobile-nav fixed inset-x-3 z-40 flex h-[66px] items-stretch gap-0.5 rounded-[24px] p-1.5 xl:hidden">
                 {quick.map(({ item, label }) => {
                     const Icon = ICONS[item.icon]
                     const active = isActive(item)
@@ -102,7 +102,7 @@ const MobileNav = () => {
             </nav>
 
             <Sheet open={open} onOpenChange={setOpen}>
-                <SheetContent side="bottom" className="shell-mobile-sheet max-h-[88dvh] gap-0 rounded-t-[28px] border-border p-0 md:hidden">
+                <SheetContent side="bottom" className="shell-mobile-sheet max-h-[88dvh] gap-0 rounded-t-[28px] border-border p-0 xl:hidden">
                     <SheetHeader className="shrink-0 px-5 pt-5 pb-3 text-left">
                         <SheetTitle className="text-[18px] font-extrabold tracking-tight">Todo el panel</SheetTitle>
                         <SheetDescription className="text-[12.5px]">Cada página, agrupada como en la computadora.</SheetDescription>

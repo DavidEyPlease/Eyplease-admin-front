@@ -27,7 +27,7 @@ import CommandBar from './CommandBar'
 import { requestLogout } from './logoutBridge'
 import { setNewShell } from './useNewShell'
 
-const NAV_BUTTON = 'relative flex h-[38px] cursor-pointer items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-semibold text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground data-[state=open]:bg-foreground/5 data-[state=open]:text-foreground'
+const NAV_BUTTON = 'relative flex h-[38px] cursor-pointer items-center gap-1.5 rounded-xl px-2.5 text-[13.5px] font-semibold text-muted-foreground 2xl:px-3 transition-colors hover:bg-foreground/5 hover:text-foreground data-[state=open]:bg-foreground/5 data-[state=open]:text-foreground'
 const ROW = 'shell-drop-row cursor-pointer gap-3 rounded-[14px] px-2.5 py-2.5'
 
 const ActiveBar = () => <span className="shell-grad absolute inset-x-3 bottom-[3px] h-[2.5px] rounded-full" />
@@ -116,7 +116,7 @@ const TopBar = ({ copilot, copilotOpen, onToggleCopilot }: Props) => {
                 <span className="shell-grad shell-mark grid size-9 place-items-center rounded-xl shadow-[0_8px_18px_-8px_rgba(108,71,255,.9)]">
                     <img src={ISOTIPO} alt="" className="relative z-[1] w-[21px]" />
                 </span>
-                <span className="hidden leading-none xl:block">
+                <span className="hidden leading-none 2xl:block">
                     <b className="block text-[15px] font-extrabold tracking-tight">eyplease<span className="text-[#6C47FF] dark:text-[#2CD4D9]">+</span></b>
                     <small className="text-[9.5px] font-extrabold tracking-[.16em] text-muted-foreground uppercase">Admin</small>
                 </span>
@@ -124,7 +124,7 @@ const TopBar = ({ copilot, copilotOpen, onToggleCopilot }: Props) => {
 
             <ButtonBack />
 
-            <nav className="hidden items-center gap-0.5 md:flex">
+            <nav className="hidden items-center gap-0.5 xl:flex">
                 {pick(DIRECT_FIRST).map(direct)}
                 {GROUPS.map(group => {
                     const items = pick(group.keys)
@@ -158,25 +158,20 @@ const TopBar = ({ copilot, copilotOpen, onToggleCopilot }: Props) => {
                         <SparklesIcon className="size-4" /> <span className="hidden 2xl:inline">Copiloto</span>
                     </button>
                 )}
-                {/* Debajo de 1280 px el tema se muda al menú de la cuenta: en la barra no cabía todo */}
-                <span className="hidden xl:block"><DarkModeSelector /></span>
 
                 <DropdownMenu>
                     <DropdownMenuTrigger className="group ml-0.5 flex cursor-pointer items-center gap-2 rounded-[14px] py-1 pr-2 pl-1 outline-none transition-colors hover:bg-foreground/5 data-[state=open]:bg-foreground/5">
                         {user && <LoggedUserAvatar user={user} />}
-                        {/* El nombre sólo con pantalla ancha: debajo de 1536 px la barra se salía de su caja */}
-                        <span className="hidden text-left leading-tight whitespace-nowrap 2xl:block">
-                            <b className="block max-w-[130px] truncate text-[12.5px] font-bold">{user?.name}</b>
-                            <small className="block text-[10.5px] text-muted-foreground">{user?.role?.name}</small>
-                        </span>
+                        {/* Sólo el avatar: con la empresa y el país en la barra, el nombre ya no cabía ni a 1536 px y
+                            empujaba la página de lado. El nombre y el tema van dentro del menú */}
                         <ChevronDownIcon className="size-3.5 opacity-55 transition-transform duration-300 group-data-[state=open]:rotate-180" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" sideOffset={12} className="shell-drop min-w-60 rounded-[20px] p-2">
                         <DropdownMenuLabel className="px-2.5 pt-2 pb-1 text-[10px] font-extrabold tracking-[.12em] text-muted-foreground uppercase">
-                            <span className="normal-case tracking-normal 2xl:hidden"><b className="block text-[12.5px] font-bold text-foreground">{user?.name}</b><small className="block pb-1 text-[10.5px] font-medium">{user?.role?.name}</small></span>
+                            <span className="normal-case tracking-normal"><b className="block text-[12.5px] font-bold text-foreground">{user?.name}</b><small className="block pb-1 text-[10.5px] font-medium">{user?.role?.name}</small></span>
                             Tu cuenta
                         </DropdownMenuLabel>
-                        <div className="flex items-center justify-between gap-3 px-2.5 py-1.5 xl:hidden">
+                        <div className="flex items-center justify-between gap-3 px-2.5 py-1.5">
                             <span className="text-[12.5px] font-semibold text-muted-foreground">Tema</span>
                             <DarkModeSelector />
                         </div>
