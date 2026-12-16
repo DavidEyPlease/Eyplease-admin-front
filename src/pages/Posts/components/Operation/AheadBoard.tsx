@@ -347,21 +347,24 @@ const Skeleton = () => (
  */
 const AheadBoard = ({ period, enabled }: { period: string, enabled: boolean }) => {
     const { data, loading, isRefetching, error, retry } = useMonthAhead(period, enabled)
-    const { templates, loading: loadingTemplates } = usePostTemplates()
+    const { templates, loading: loadingTemplates, ready: templatesReady, failed: templatesFailed, retry: retryTemplates } = usePostTemplates()
     const { mark, marking } = useMonthAheadMark(period)
     const country = useCountryStore(state => state.country) as AheadCountry
     const [uploading, setUploading] = useState<{ view: PartView, title: string } | null>(null)
     const [art, setArt] = useState<{ view: PartView, title: string } | null>(null)
 
-    const blocks = useMemo(() => (data ? buildBlocks(data, templates, country) : null), [data, templates, country])
+    /* La cifra depende también de las plantillas: se pinta UNA vez, cuando ya llegaron las dos cosas (antes salía con las
+       plantillas a medias y un instante después cambiaba: «6 están y faltan 96» → «10 están y faltan 92») */
+    const blocks = useMemo(() => (data && templatesReady ? buildBlocks(data, templates, country) : null), [data, templatesReady, templates, country])
+    const retryAll = () => { if (error || !data) retry(); if (templatesFailed || !templatesReady) retryTemplates() }
 
     if (!data || !blocks) {
-        if (error && !loading) {
+        if ((error && !loading) || (templatesFailed && !templatesReady && !loadingTemplates)) {
             return (
                 <section className="shell-glass grid justify-items-start gap-2 rounded-3xl px-6 py-8" role="alert">
                     <h2 className="text-[16px] font-extrabold tracking-tight text-foreground">No se pudo revisar el mes que viene</h2>
                     <p className="text-[13px] text-muted-foreground">El servidor no contestó. Puede ser un momento; vuelve a intentarlo.</p>
-                    <button type="button" className="op-retry" onClick={retry}><RotateCwIcon className="size-3.5" />Reintentar</button>
+                    <button type="button" className="op-retry" onClick={retryAll}><RotateCwIcon className="size-3.5" />Reintentar</button>
                 </section>
             )
         }

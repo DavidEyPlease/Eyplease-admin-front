@@ -50,7 +50,8 @@ const usePostTemplates = () => {
     const company = useCompanyStore(state => state.company)
     const templates = useMemo(() => (response ?? []).filter(template => companyOf(template) === company), [response, company])
 
-    return { templates, loading, failed: !!error, retry: fetchRetry }
+    /* `ready`: ya llegó la lista al menos una vez (mientras carga, `templates` es [] y no quiere decir «no hay ninguna») */
+    return { templates, loading, ready: response !== undefined, failed: !!error, retry: fetchRetry }
 }
 
 export default usePostTemplates
