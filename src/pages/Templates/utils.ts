@@ -1,8 +1,14 @@
 import { z } from "zod"
 import { ITemplate } from "@/interfaces/templates"
 
-const GenericMetadataSchema = z.object({
+// `looseObject`: lo demás de `metadata` pasa tal cual. La API REEMPLAZA el metadata completo al guardar (Template::update),
+// y con `z.object` zod quitaba todo lo que no fuera `pink_circle_months`: editar los datos de una plantilla de Colombia o
+// del Plan Área le borraba el país (`country`, `audience`), y a un diseño del Cuadro de Honor su clave (`template_key`).
+const GenericMetadataSchema = z.looseObject({
     pink_circle_months: z.string().nullable().optional(),
+    // De qué país o plan es (el motor elige por ellas, EyrenderPostRenderService::templatesQuery)
+    country: z.string().nullable().optional(),
+    audience: z.string().nullable().optional(),
 })
 
 // `template_asset_type` was removed from the create/edit form: the new

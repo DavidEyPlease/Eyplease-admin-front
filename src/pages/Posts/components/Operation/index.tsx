@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { AlertTriangleIcon, ClockIcon, Loader2Icon, RotateCwIcon } from 'lucide-react'
 
 import { OperationResponse } from '@/interfaces/operation'
@@ -13,6 +14,8 @@ import {
     StoppedItem,
     summaryDeliveredPercent,
 } from '../../operation.utils'
+import { monthName, nextPeriod, periodParts } from '../../ahead.utils'
+import AheadBoard from './AheadBoard'
 import EnginesBoard from './EnginesBoard'
 import LiveBoard from './LiveBoard'
 import ProductionBoard from './ProductionBoard'
@@ -87,7 +90,7 @@ const Failed = ({ onRetry, busy }: { onRetry?: () => void, busy: boolean }) => (
  * y el en vivo de hoy) y «¿se detuvo algo?» (lo que el vigilante tiene «roto», lo mismo que llega a la campana y al teléfono).
  * Debajo, el detalle: el cierre por sección, el en vivo por carril y los motores.
  */
-const Operation = ({ data, loading, isRefetching, error, onRetry }: Props) => {
+const Today = ({ data, loading, isRefetching, error, onRetry }: Props) => {
     // Cierre al 100 %: se dobla en una línea y el en vivo sube; aquí se puede volver a abrir.
     const [showClosed, setShowClosed] = useState(false)
 
@@ -188,6 +191,48 @@ const Operation = ({ data, loading, isRefetching, error, onRetry }: Props) => {
             <LiveBoard lanes={live} period={data.period} closingLabel={data.closing_label} monthLabel={data.month_label} summaryText={summary.text} />
             {closed && showClosed && productionBoard}
             <EnginesBoard engines={data.engines ?? []} tmp={data.tmp ?? null} watch={watch} />
+        </div>
+    )
+}
+
+/** `?vista=adelantar`: lo de hoy o adelantar el mes que viene (su nombre sale de la fecha, no está fijo) */
+export const AHEAD_VIEW = 'adelantar'
+
+export const useOperationView = () => {
+    const [params, setParams] = useSearchParams()
+    const ahead = params.get('vista') === AHEAD_VIEW
+    const setAhead = (next: boolean) => setParams(current => {
+        if (next) current.set('vista', AHEAD_VIEW)
+        else current.delete('vista')
+        return current
+    }, { replace: true })
+    return { ahead, setAhead }
+}
+
+/**
+ * Operación: lo de HOY (el cierre que se entrega, el en vivo y los motores) o, con el selector, adelantar el mes que viene
+ * (David, 16-dic-2026: «comenzar a adelantar enero… para que el día 1 ya estemos con un paso adelante»).
+ */
+const Operation = (props: Props) => {
+    const { ahead, setAhead } = useOperationView()
+    const period = nextPeriod()
+    const label = monthName(periodParts(period).month)
+    const options = [
+        { key: false, text: 'Hoy' },
+        { key: true, text: `Adelantar ${label}` },
+    ]
+
+    return (
+        <div className="grid min-w-0 grid-cols-1 gap-4">
+            <div className="shell-glass gro-tabs" role="tablist" aria-label="Qué ver">
+                {options.map(option => (
+                    <a key={option.text} role="tab" href="#" aria-selected={ahead === option.key} className={cn(ahead === option.key && 'on')}
+                        onClick={event => { event.preventDefault(); setAhead(option.key) }}>
+                        {option.text}
+                    </a>
+                ))}
+            </div>
+            {ahead ? <AheadBoard period={period} enabled /> : <Today {...props} />}
         </div>
     )
 }

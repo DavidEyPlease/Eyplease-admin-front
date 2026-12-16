@@ -7,7 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/uishadcn/ui/tabs'
 import Board from './components/Board'
 import ClientsTab from './components/Clients'
 import Deliveries from './components/Deliveries'
-import Operation from './components/Operation'
+import Operation, { useOperationView } from './components/Operation'
+import { monthName, nextPeriod, periodParts } from './ahead.utils'
 import { currentPeriod, defaultPeriod } from './page-utils'
 import { useClientCoverage, useDeliveries, useLaunchClosing, useOperation, usePostPauses, usePostRenderRuns, usePostsCoverage, usePublishForClient, usePublishPosts } from './usePosts'
 import PageHead from "@/layouts/TopShell/PageHead"
@@ -37,6 +38,11 @@ const PostsPage = () => {
     /* La pestaña va en la dirección (`?tab=control`): la torre de control enlaza directo a Entregas */
     const [params, setParams] = useSearchParams()
     const tab = TABS.some(item => item.value === params.get('tab')) ? params.get('tab') as string : TABS[0].value
+    const { ahead } = useOperationView()
+    const aheadLabel = monthName(periodParts(nextPeriod()).month)
+    const head = tab === 'operacion' && ahead
+        ? { title: <>Adelantar <em>{aheadLabel}</em></>, sub: `Lo que ${aheadLabel} va a pedir, para subirlo antes y que el día 1 todo arranque con su diseño.` }
+        : HEAD[tab] ?? HEAD.control
     const onTabChange = (next: string) => setParams(current => { current.set('tab', next); return current }, { replace: true })
 
     const [period, setPeriod] = useState(defaultPeriod)
@@ -59,7 +65,7 @@ const PostsPage = () => {
     const { pause, resume, saving } = usePostPauses()
     const { publishForClient, publishingClient } = usePublishForClient(period)
     const { deliveries, loading: loadingDeliveries, isRefetching: refetchingDeliveries } = useDeliveries()
-    const { operation, loading: loadingOperation, isRefetching: refetchingOperation, error: operationError, retry: retryOperation } = useOperation(tab === 'operacion')
+    const { operation, loading: loadingOperation, isRefetching: refetchingOperation, error: operationError, retry: retryOperation } = useOperation(tab === 'operacion' && !ahead)
     const { launch, launching } = useLaunchClosing()
     const { publishForClient: publishClientNow, publishingClient: publishingClientNow } = usePublishForClient(currentPeriod())
 
@@ -81,7 +87,7 @@ const PostsPage = () => {
     return (
         <div className="flex min-w-0 flex-col gap-4">
             {isNewShell() ? (
-                <PageHead eyebrow="Operación · Publicaciones" title={(HEAD[tab] ?? HEAD.control).title} sub={(HEAD[tab] ?? HEAD.control).sub} />
+                <PageHead eyebrow="Operación · Publicaciones" title={head.title} sub={head.sub} />
             ) : (
                 <div className="flex items-center gap-2.5">
                     <span className="h-7 w-1.5 rounded-full bg-brand-gradient-v" />

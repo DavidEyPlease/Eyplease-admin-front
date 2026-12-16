@@ -9,6 +9,7 @@ import demoCumplePieceImg from './plantillas-base/cumple-pieza.jpg'
 import growthWeb from './growth-web.json'
 import entregas from './entregas.json'
 import monthPrep from './month-prep.json'
+import adelantarEnero from './adelantar-enero.json'
 import operacionNueva from './operacion.json'
 import operacionHoy from './operacion-hoy.json'
 import { strategyBankMock } from './banco-estrategia'
@@ -1083,6 +1084,13 @@ const demoUploads = new Map<string, string>()
             return { ...own, template_file_uri: `${folder}/base-cumples.jpg`, template_file_url: demoCumpleBaseImg, render_configuration: { engine: 'llenado', encima: `${folder}/encima-cumples.png`, acomodo: demoCumpleAcomodo } }
         }),
     })
+    /* Adelantar enero (16-dic-2026): las plantillas REALES de publicaciones (sólo sus datos y el arte de la base, sin
+       clientas). Con ellas, las de ejemplo sobran: se quedan sólo las «con base» que usa la demo del editor. */
+    const real = (adelantarEnero.templates ?? []) as unknown as DemoTemplate[]
+    if (real.length) {
+        const keep = demoTemplates.filter(template => template.id === id)
+        demoTemplates.splice(0, demoTemplates.length, ...real, ...keep)
+    }
 }
 
 /** Lo que se pidió y a qué se contestó: `window.__demo.calls` dice qué no estaba previsto. */
@@ -1094,8 +1102,19 @@ type DemoPrepItem = Record<string, unknown> & { key: string, state: string, can_
 const prepMarks: Record<string, { state: 'done' | 'skip', note: string | null, by: string, at: string }> = {}
 const prepCustom: Array<{ id: string, title: string, done: boolean, by: string, at: string, done_by: string | null }> = []
 const monthPrepResponse = (period: string) => {
-    const base = JSON.parse(JSON.stringify(monthPrep)) as { groups: Array<{ key: string, title: string, subtitle: string | null, items: DemoPrepItem[] }> } & Record<string, unknown>
+    /* El mes que viene con la revisión REAL de la API nueva (adelantar-enero.json); otro mes, la de diciembre de antes */
+    const source = period === adelantarEnero.month_prep?.period ? adelantarEnero.month_prep : monthPrep
+    const base = JSON.parse(JSON.stringify(source)) as { groups: Array<{ key: string, title: string, subtitle: string | null, items: DemoPrepItem[] }> } & Record<string, unknown>
+    base.groups = base.groups.filter(group => group.key !== 'custom')
     base.groups.forEach(group => group.items.forEach(item => {
+        /* Las marcas de una pieza (`part:<llave>`), como MonthPrepService::withPartMarks */
+        const parts = (item.parts ?? []) as Array<Record<string, unknown> & { key: string, ready: boolean, auto_ready?: boolean }>
+        parts.forEach(part => {
+            const own = prepMarks[`part:${part.key}`] ?? null
+            part.auto_ready ??= part.ready
+            part.mark = own
+            part.ready = own?.state === 'done' ? true : part.auto_ready
+        })
         const mark = prepMarks[item.key] ?? null
         item.mark = mark
         item.auto_state = item.state
@@ -1902,6 +1921,15 @@ export const installMockApi = () => {
             response = respond(demoTemplates)
         }
         else if (path === '/templates/presets' && method === 'GET') response = respond([])
+        /* Alta de una plantilla (Nueva plantilla y «Subir diseño» de Adelantar el mes): nace sin arte */
+        else if (path === '/templates' && method === 'POST') {
+            const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>
+            const id = `tpl-nueva-${demoTemplates.length + 1}`
+            const template = { variants: [], metadata: null, clients_count: 0, template_asset_type: null, template_file_uri: null, template_file_url: null, ...body, id, slug: id, created_at: new Date().toISOString(), updated_at: new Date().toISOString() } as unknown as DemoTemplate
+            demoTemplates.unshift(template)
+            await wait(400)
+            response = respond(template)
+        }
         /* Los subgrupos de cada sección con su nombre del boletín (los mismos que manda la API) */
         else if (/^\/newsletters\/sections\/[^/]+\/items$/.test(path)) {
             const names: Record<string, Record<string, string>> = {
@@ -1914,7 +1942,7 @@ export const installMockApi = () => {
         }
         /* La ficha: la misma plantilla con sus variantes completas (sin capas: el editor abre vacío; las que van con
            base traen sus medidas) */
-        else if (/^\/templates\/tpl-[\w-]+$/.test(path) && method === 'GET') {
+        else if (/^\/templates\/(tpl-[\w-]+|[0-9a-f-]{36})$/.test(path) && method === 'GET') {
             const template = demoTemplates.find(item => item.id === path.split('/')[2])
             response = template
                 ? respond({ ...template, variants: template.variants.map(variant => ({ ...variant, render_configuration: variant.render_configuration ?? null, reference_file_url: variant.template_file_url, ai_draft_json: null, ai_analyzed_at: null, ai_image_hash: null, created_at: template.created_at, updated_at: template.updated_at })) })
@@ -1940,13 +1968,13 @@ export const installMockApi = () => {
             await wait(700)
             response = respond(variant ?? null, variant ? 200 : 404)
         }
-        else if (/^\/templates\/tpl-[\w-]+$/.test(path) && method === 'PUT') {
+        else if (/^\/templates\/(tpl-[\w-]+|[0-9a-f-]{36})$/.test(path) && method === 'PUT') {
             const template = demoTemplates.find(item => item.id === path.split('/')[2])
             if (template) Object.assign(template, JSON.parse(String(init?.body ?? '{}')))
             await wait(350)
             response = respond(template ?? null, template ? 200 : 404)
         }
-        else if (/^\/templates\/tpl-[\w-]+$/.test(path) && method === 'DELETE') {
+        else if (/^\/templates\/(tpl-[\w-]+|[0-9a-f-]{36})$/.test(path) && method === 'DELETE') {
             const index = demoTemplates.findIndex(item => item.id === path.split('/')[2])
             if (index >= 0) demoTemplates.splice(index, 1)
             await wait(350)

@@ -29,6 +29,10 @@ interface TemplateFormProps {
     // backend replicates the source's variant configuration.
     cloneFrom?: ITemplate | null
     isReportsTemplates?: boolean
+    /** Alta con datos ya puestos (Operación → Adelantar el mes: sección, subgrupo, mes y país o plan) */
+    defaults?: Partial<FormType>
+    /** Por qué tiene que nacer apagada: el interruptor «Activar» se queda apagado y lo dice */
+    lockActive?: string | null
     onSuccess?: (template: ITemplate) => void;
 }
 
@@ -50,7 +54,7 @@ const GROUP_REPORTS = [
     },
 ]
 
-const TemplateForm = ({ item, cloneFrom, isReportsTemplates, onSuccess }: TemplateFormProps) => {
+const TemplateForm = ({ item, cloneFrom, isReportsTemplates, defaults, lockActive, onSuccess }: TemplateFormProps) => {
     const { utilData } = useAuthStore(state => state)
     const isClone = Boolean(cloneFrom)
     const form = useCustomForm(
@@ -58,7 +62,7 @@ const TemplateForm = ({ item, cloneFrom, isReportsTemplates, onSuccess }: Templa
         item
         ?? (cloneFrom
             ? buildCloneFormValues(cloneFrom)
-            : { ...FORM_DEFAULT_VALUES, template_group: isReportsTemplates ? 'reports' : '' })
+            : { ...FORM_DEFAULT_VALUES, template_group: isReportsTemplates ? 'reports' : '', ...defaults, ...(lockActive ? { active: false } : {}) })
     );
 
     const templateGroupValue = form.watch('template_group');
@@ -89,7 +93,7 @@ const TemplateForm = ({ item, cloneFrom, isReportsTemplates, onSuccess }: Templa
 
     const onSubmit = async (values: FormType) => {
         const { metadata, ...rest } = values
-        const body = { ...rest, ...(metadata ? { metadata } : {}) }
+        const body = { ...rest, ...(lockActive ? { active: false } : {}), ...(metadata ? { metadata } : {}) }
 
         if (item) {
             await request<FormType, ITemplate>('PUT', API_ROUTES.TEMPLATES.UPDATE.replace('{id}', item.id), body)
@@ -120,7 +124,7 @@ const TemplateForm = ({ item, cloneFrom, isReportsTemplates, onSuccess }: Templa
         }
     }, [])
 
-    const templateGroups = isReportsTemplates ? GROUP_REPORTS : [
+    const listedGroups = isReportsTemplates ? GROUP_REPORTS : [
         {
             label: 'Cumpleaños Mis Clientes',
             value: 'customers-birthdays'
@@ -131,6 +135,15 @@ const TemplateForm = ({ item, cloneFrom, isReportsTemplates, onSuccess }: Templa
                 value: s.sectionKey
             }))
         }).flat()
+    ]
+    /* Lo que llega ya puesto (Adelantar el mes) se ve aunque no esté en la lista: si no, el campo se veía vacío */
+    const templateGroups = templateGroupValue && !listedGroups.some(group => group.value === templateGroupValue)
+        ? [...listedGroups, { label: templateGroupValue, value: templateGroupValue }]
+        : listedGroups
+    const subgroupValue = form.watch('template_subgroup')
+    const subGroupItems = [
+        ...(subGroups ? subGroups.map(s => ({ label: s.name, value: s.item_key })) : []),
+        ...(subgroupValue && !subGroups?.some(s => s.item_key === subgroupValue) ? [{ label: subgroupValue, value: subgroupValue }] : []),
     ]
 
     return (
@@ -207,7 +220,7 @@ const TemplateForm = ({ item, cloneFrom, isReportsTemplates, onSuccess }: Templa
                                     value={field.value || ''}
                                     onChange={field.onChange}
                                     error={form.formState?.errors?.template_subgroup?.message}
-                                    items={subGroups ? subGroups.map(s => ({ label: s.name, value: s.item_key })) : []}
+                                    items={subGroupItems}
                                 />
                                 <FormMessage />
                             </FormItem>
@@ -290,9 +303,11 @@ const TemplateForm = ({ item, cloneFrom, isReportsTemplates, onSuccess }: Templa
                                         id="active"
                                         checked={Boolean(field.value)}
                                         onCheckedChange={field.onChange}
+                                        disabled={!!lockActive}
                                         aria-readonly
                                     />
                                 </FormControl>
+                                {lockActive && <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">{lockActive}</p>}
                             </FormItem>
                         )}
                     />
@@ -332,3 +347,4 @@ const TemplateForm = ({ item, cloneFrom, isReportsTemplates, onSuccess }: Templa
 }
 
 export default TemplateForm
+export type TemplateFormDefaults = Partial<FormType>

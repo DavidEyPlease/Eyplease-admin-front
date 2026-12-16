@@ -109,3 +109,17 @@ export const plain = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g,
 
 /** Por nombre, con los números en su orden natural: «Mes 6» antes que «Mes 10» */
 export const byName = (a: ITemplate, b: ITemplate) => a.name.localeCompare(b.name, 'es', { numeric: true, sensitivity: 'base' })
+
+/**
+ * ¿Es «la del año pasado»? El `month` no trae año: la de enero de 2026 encendida también sale en enero de 2027, y el motor
+ * toma la MÁS VIEJA de las encendidas. Se cuenta como del año pasado si se creó más de 5 meses antes de la última vez (hasta
+ * el mes que viene) que tocó su mes: la misma regla que la API (MonthPrepService::STALE_MONTHS).
+ */
+export const isLastYear = (template: Pick<ITemplate, 'month' | 'created_at'>, today = new Date()) => {
+    if (!template.month) return false
+    const next = new Date(today.getFullYear(), today.getMonth() + 1, 1)
+    const back = (next.getMonth() + 1 - template.month + 12) % 12
+    const served = new Date(next.getFullYear(), next.getMonth() - back, 1)
+    const cutoff = new Date(served.getFullYear(), served.getMonth() - 5, 1)
+    return new Date(template.created_at).getTime() < cutoff.getTime()
+}

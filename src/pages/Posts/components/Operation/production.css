@@ -268,3 +268,56 @@
     .prod-sec-bar { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .prod-meters { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
+
+/* ── 16-dic-2026: Adelantar el mes ───────────────────────────────────────────────────────────── */
+.ahd-first { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: #BE123C; }
+.dark .ahd-first { color: #FDA4AF; }
+.ahd-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.ahd-part { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.ahd-part.missing { border-color: rgba(225, 29, 72, .35); }
+.ahd-part.stale { border-color: rgba(245, 158, 11, .45); }
+.ahd-part.ready { background: color-mix(in oklab, #10B981 5%, var(--card)); border-color: rgba(16, 185, 129, .25); }
+.ahd-thumb { position: relative; display: grid; place-items: center; width: 46px; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.ahd-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.ahd-thumb.old img { filter: grayscale(.85); opacity: .7; }
+.ahd-thumb small { position: absolute; inset: auto 0 0; padding: 1px 0; font-size: 7.5px; font-weight: 800; text-align: center; color: #fff; background: rgba(180, 83, 9, .85); }
+.ahd-part-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13.5px; font-weight: 800; }
+.ahd-part-name > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.ahd-fmts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.ahd-fmt { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.ahd-fmt .prod-fmt.vertical { width: 8px; height: 11px; border-width: 1.5px; }
+.ahd-fmt .prod-fmt.square { width: 10px; height: 10px; border-width: 1.5px; }
+.ahd-fmt .prod-fmt.video { border-left-width: 9px; border-top-width: 5px; border-bottom-width: 5px; }
+.ahd-fmt.ready { color: #047857; background: rgba(16, 185, 129, .13); }
+.ahd-fmt.uploaded { color: #5B3BF0; background: rgba(108, 71, 255, .12); }
+.ahd-fmt.stale { color: #B45309; background: rgba(245, 158, 11, .15); }
+.ahd-fmt.missing { color: #E11D48; background: rgba(225, 29, 72, .11); }
+.dark .ahd-fmt.ready { color: #34D399; }
+.dark .ahd-fmt.uploaded { color: #A794FF; }
+.dark .ahd-fmt.stale { color: #FBBF24; }
+.dark .ahd-fmt.missing { color: #FB7185; }
+.ahd-notes { display: grid; gap: 3px; margin-top: 7px; font-size: 12px; color: var(--muted-foreground); }
+.ahd-notes li { overflow-wrap: anywhere; }
+.ahd-notes li::before { content: "· "; }
+.ahd-notes li.warn { color: #B45309; font-weight: 600; }
+.ahd-notes li.bad { color: #E11D48; font-weight: 600; }
+.dark .ahd-notes li.warn { color: #FBBF24; }
+.dark .ahd-notes li.bad { color: #FB7185; }
+.ahd-actions { flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 8px 0 0; }
+.ahd-up { height: 30px; font-size: 12px; }
+.ahd-fold { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 14px; font-size: 12px; text-align: left; color: var(--muted-foreground); cursor: pointer; }
+.ahd-fold b { color: var(--foreground); }
+.ahd-fold > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ahd-fold .op-badge { width: 20px; height: 20px; border-radius: 7px; }
+.ahd-fold .op-badge svg { width: 12px; height: 12px; }
+.ahd-caution { margin-top: 4px; font-size: 12px; font-weight: 600; color: #B45309; }
+.dark .ahd-caution { color: #FBBF24; }
+.ahd-intro { display: grid; gap: 3px; margin-bottom: 14px; padding: 10px 14px; border-radius: 14px; font-size: 12.5px; color: var(--muted-foreground); background: color-mix(in oklab, #6C47FF 7%, var(--card)); }
+.ahd-intro b { font-size: 14px; color: var(--foreground); }
+.ahd-intro .warn { font-weight: 650; color: #B45309; }
+.dark .ahd-intro .warn { color: #FBBF24; }
+.art-tile video { height: 100%; width: 100%; object-fit: contain; }
+@media (max-width: 640px) {
+    .ahd-part { grid-template-columns: 38px minmax(0, 1fr); gap: 10px; padding: 9px 10px; }
+    .ahd-thumb { width: 38px; }
+}
