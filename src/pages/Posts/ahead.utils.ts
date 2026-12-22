@@ -95,7 +95,7 @@ export interface PartView {
     closeDesign: ITemplate | null
     /** Una plantilla nueva sin clave cambiaría lo que sale HOY: el cierre vive en el mes del reporte, junto al en vivo */
     risky: boolean
-    /** El cierre admite un diseño propio con la clave `ch-cierre` (el Cuadro de Honor de la unidad y el del Plan Área) */
+    /** El cierre admite un diseño propio con la clave `ch-cierre` (el Cuadro de Honor de la unidad y el del Área) */
     closeKey: string | null
     /** Es el diseño del mes en curso que el mes que viene sigue usando (la Bienvenida de las que entran tarde) */
     carried: boolean
@@ -108,14 +108,14 @@ const RANK: Record<PartView['status'], number> = { missing: 0, stale: 1, reused:
 export const rankOf = (status: PartView['status']) => RANK[status]
 
 /**
- * El diseño propio del cierre. El Cuadro de Honor de la unidad lo pide con `template_key_optional`
- * (ProcessLiveHonorRollPostsJob::CIERRE_KEY) y el del Plan Área lo cambia al llenarlo (PostFillTemplateService::fill,
- * sólo `audience: area`). El Cuadro de Honor Nacional y las Estrellas no tienen: su cierre sale con las del en vivo
- * (ProcessLiveNationalHonorRollPostsJob: «el cierre del mes sale de aquí, con las plantillas en vivo del mes que cerró»).
+ * El diseño propio del cierre. El Cuadro de Honor de la unidad y el del Área (la Nacional y el Plan Área) lo piden con
+ * `template_key_optional` (ProcessLiveHonorRollPostsJob::CIERRE_KEY: ProcessLiveNationalHonorRollPostsJob hereda de él)
+ * y el del Plan Área además lo cambia al llenarlo (PostFillTemplateService::fill, sólo `audience: area`). Si el mes no
+ * tiene uno encendido, el cierre sale con las del en vivo del mes que cerró. Las Estrellas no tienen.
  */
 const CLOSE_KEY = 'ch-cierre'
 const closeKeyOf = (part: MonthPrepPart) => (part.closing
-    && (part.section === 'honor_roll' || (part.section === 'honor_roll_national' && part.scope === 'area')) ? CLOSE_KEY : null)
+    && (part.section === 'honor_roll' || part.section === 'honor_roll_national') ? CLOSE_KEY : null)
 
 export const viewOfPart = (part: MonthPrepPart, templates: ITemplate[], period: string): PartView => {
     const all = templatesOfPart(part, templates)
