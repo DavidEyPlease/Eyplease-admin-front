@@ -315,6 +315,7 @@
 .ahd-tile-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; font-weight: 750; }
 .ahd-tile-name > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ahd-scope { flex: none; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 7%, transparent); }
+.ahd-who { margin-top: 1px; font-size: 11px; line-height: 1.3; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ahd-dots { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
 .ahd-dot { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 7px; color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 6%, transparent); }
 .ahd-dot .prod-fmt.vertical { width: 7px; height: 10px; border-width: 1.5px; }

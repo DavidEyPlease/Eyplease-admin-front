@@ -22,6 +22,7 @@ import {
     countParts,
     FormatView,
     monthName,
+    nameOfPart,
     OTHER_CAUTION,
     otherItems,
     PartView,
@@ -171,6 +172,7 @@ const PartTile = ({ view, sectionTitle, urgency, actions }: { view: PartView, se
     const target = view.fresh[0]
     const done = view.status === 'ready'
     const missingFormat = ARTIFACTS.find(({ key }) => view.formats[key] === 'missing' || view.formats[key] === 'stale')
+    const { name, who } = nameOfPart(view.part)
 
     let action: React.ReactNode = null
     if (view.manual) {
@@ -199,10 +201,11 @@ const PartTile = ({ view, sectionTitle, urgency, actions }: { view: PartView, se
         <div className={cn('ahd-tile', tone)}>
             <Thumb view={view} />
             <div className="min-w-0">
-                <div className="ahd-tile-name" title={view.part.label}>
-                    <span>{view.part.label}</span>
-                    {view.part.scope === 'area' && <span className="ahd-scope">Plan Área</span>}
+                <div className="ahd-tile-name" title={who ?? name}>
+                    <span>{name}</span>
+                    {view.part.scope === 'area' && !name.includes('Plan Área') && <span className="ahd-scope">Plan Área</span>}
                 </div>
+                {who && <p className="ahd-who" title={who}>{who}</p>}
                 <div className="ahd-dots">
                     {ARTIFACTS.filter(({ key }) => view.formats[key] !== 'none').map(({ key, label }) => (
                         <span key={key} className={cn('ahd-dot', view.formats[key])} title={`${label}: ${FORMAT_WORD[view.formats[key]]}`}>

@@ -65,6 +65,31 @@ export const templatesOfPart = (part: MonthPrepPart, templates: ITemplate[]) => 
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
 }
 
+/**
+ * Los formatos que una plantilla ya tiene subidos, encendidos o no. Las que se montan por adelantado nacen con la plantilla
+ * Y sus formatos apagados (los aniversarios de la Nacional de enero): con `formatsOf`, que sólo cuenta los encendidos, la
+ * página decía «Falta · Subir la vertical» de un diseño que ya estaba completo y sólo esperaba que lo encendieran.
+ */
+const uploadedFormatsOf = (template: ITemplate) => {
+    const kinds = (template.variants ?? []).map(variant => variant.kind as string)
+    return kinds.length ? kinds : formatsOf(template) as string[]
+}
+
+/**
+ * Cumpleaños y aniversarios «de la Nacional» son DOS diseños y la API los llama igual («Nacional»): el de las Nacionales
+ * y el de las Directoras del Plan Área, que no pueden firmar como Nacional. David, 29-dic-2026: «¿por qué me sale nacional…
+ * y otra vez nacional?… el que no dice como nacional, sino como directora… dejarlo un poquito mejor claro».
+ */
+const NATIONAL_GREETINGS = new Set(['national_birthdays', 'national_anniversaries'])
+
+/** El nombre de un diseño en la página y, si hace falta, a quién le sale y cómo firma */
+export const nameOfPart = (part: MonthPrepPart): { name: string, who: string | null } => {
+    if (!NATIONAL_GREETINGS.has(part.section)) return { name: part.label, who: null }
+    return part.scope === 'area'
+        ? { name: 'Del Plan Área', who: 'Dice «tu Directora», sin «Nacional»' }
+        : { name: 'De la Nacional', who: 'Dice «tu Directora Nacional»' }
+}
+
 export const ARTIFACTS: Array<{ key: AheadArtifact, label: string }> = [
     { key: 'image', label: 'Vertical' },
     { key: 'image_square', label: 'Cuadrada' },
@@ -160,7 +185,7 @@ export const viewOfPart = (part: MonthPrepPart, templates: ITemplate[], period: 
         else if (manual) view = 'ready'
         else if (agentOnly) view = 'missing'
         else if (api === 'ready') view = reusesLive ? 'reused' : 'ready'
-        else if (fresh.some(template => formatsOf(template).includes(key))) view = 'uploaded'
+        else if (fresh.some(template => uploadedFormatsOf(template).includes(key))) view = 'uploaded'
         else if (api === 'stale') view = 'stale'
         else view = 'missing'
         return [key, view]
