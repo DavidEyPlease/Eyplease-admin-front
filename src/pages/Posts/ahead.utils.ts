@@ -91,8 +91,10 @@ export interface PartView {
     /** Las nuevas (de este año) y la que toma el motor si es la del año pasado */
     fresh: ITemplate[]
     stale: ITemplate[]
-    /** El diseño propio del cierre (`ch-cierre`) que sí tiene este cierre */
+    /** El diseño propio del cierre (`ch-cierre`; en Estrellas `cierre` o `logro`) que sí tiene este cierre */
     closeDesign: ITemplate | null
+    /** Su cierre sale, por diseño, con el del en vivo de su mes (Estrellas): con el diseño del mes ya está listo */
+    withLive: boolean
     /** Una plantilla nueva sin clave cambiaría lo que sale HOY: el cierre vive en el mes del reporte, junto al en vivo */
     risky: boolean
     /** El cierre admite un diseño propio con la clave `ch-cierre` (el Cuadro de Honor de la unidad y el del Área) */
@@ -111,25 +113,45 @@ export const rankOf = (status: PartView['status']) => RANK[status]
  * El diseño propio del cierre. El Cuadro de Honor de la unidad y el del Área (la Nacional y el Plan Área) lo piden con
  * `template_key_optional` (ProcessLiveHonorRollPostsJob::CIERRE_KEY: ProcessLiveNationalHonorRollPostsJob hereda de él)
  * y el del Plan Área además lo cambia al llenarlo (PostFillTemplateService::fill, sólo `audience: area`). Si el mes no
- * tiene uno encendido, el cierre sale con las del en vivo del mes que cerró. Las Estrellas no tienen.
+ * tiene uno encendido, el cierre sale con las del en vivo del mes que cerró.
  */
-const CLOSE_KEY = 'ch-cierre'
-const closeKeyOf = (part: MonthPrepPart) => (part.closing
-    && (part.section === 'honor_roll' || part.section === 'honor_roll_national') ? CLOSE_KEY : null)
+const CLOSE_KEYS: Record<string, string> = {
+    honor_roll: 'ch-cierre',
+    honor_roll_national: 'ch-cierre',
+    // Las Estrellas sólo tienen uno propio cuando cierra el trimestre (sin cifras): `cierre` en la unidad, `logro` en el Área
+    stars: 'cierre',
+    national_stars: 'logro',
+}
+const closeKeyOf = (part: MonthPrepPart) => (part.closing ? CLOSE_KEYS[part.section] ?? null : null)
+
+/**
+ * Secciones cuyo cierre sale, por diseño, con el del en vivo de su mes. David, 29-dic-2026: «el mes tiene su propio en vivo
+ * y su propio cierre: ésos son los paquetes por mes». Si el diseño del mes está, su cierre está listo: no se pide revisar.
+ * El Cuadro de Honor no entra: su cierre sí lleva otro arte (`ch-cierre`) y hay que seguir pidiéndolo.
+ */
+const CLOSES_WITH_LIVE = new Set(['stars', 'national_stars'])
 
 export const viewOfPart = (part: MonthPrepPart, templates: ITemplate[], period: string): PartView => {
     const all = templatesOfPart(part, templates)
     const closeKey = closeKeyOf(part)
-    const closeDesign = closeKey
-        ? all.find(template => template.active && (template.metadata as Meta | null)?.template_key === closeKey && isFreshFor(template, part, period)) ?? null
-        : null
+    // El propio del cierre puede ser de todo el año (`month` vacío, como el de Estrellas del Área): la API no lo trae en
+    // `part.templates` (su revisión busca sin clave), así que se busca aquí por sección, subgrupo y alcance
+    const closePool = closeKey
+        ? templates.filter(template => template.template_group === part.section
+            && (template.template_subgroup || null) === (part.sub_section || null)
+            && (Number(template.month) === part.month || !template.month)
+            && scopeOfTemplate(template) === part.scope)
+            .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+        : []
+    const closeDesign = closePool.find(template => template.active && (template.metadata as Meta | null)?.template_key === closeKey && isFreshFor(template, part, period)) ?? null
     const fresh = all.filter(template => isFreshFor(template, part, period))
     const picked = new Set(Object.values(part.templates ?? {}).filter(Boolean))
     const stale = all.filter(template => !fresh.includes(template) && (template.active || picked.has(template.id)))
     const manual = part.mark?.state === 'done'
     const agentOnly = part.agent === 'cierre_circulo_rosa'
+    const withLive = part.closing && CLOSES_WITH_LIVE.has(part.section)
     // El cierre sale con el diseño del en vivo de hoy: no es «lista» hasta que alguien revise su arte
-    const reusesLive = part.closing && !!part.shares_live && !closeDesign
+    const reusesLive = part.closing && !!part.shares_live && !closeDesign && !withLive
 
     const formats = Object.fromEntries(ARTIFACTS.map(({ key }) => {
         const api: AheadFormatState = part.formats?.[key] ?? 'off'
@@ -151,7 +173,7 @@ export const viewOfPart = (part: MonthPrepPart, templates: ITemplate[], period: 
 
     const target = periodParts(period).month
     return {
-        part, formats, status, stale, manual, agentOnly, closeKey,
+        part, formats, status, stale, manual, agentOnly, closeKey, withLive,
         fresh: closeDesign ? [closeDesign, ...fresh.filter(template => template !== closeDesign)] : fresh,
         closeDesign,
         risky: !!part.shares_live && part.closing,

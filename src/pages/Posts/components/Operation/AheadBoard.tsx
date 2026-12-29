@@ -155,6 +155,7 @@ const noteOf = (view: PartView, actions: PartActions): { tone?: 'warn', text: st
             : { tone: 'warn', text: `Sin diseño de cierre: usa la del en vivo de ${actions.currentLabel}. Revísala` }
     }
     if (view.closeDesign && view.status === 'ready') return { text: 'Tiene su propio diseño de cierre' }
+    if (view.withLive && view.status === 'ready') return { text: `Sale con el diseño del en vivo de ${actions.currentLabel}` }
     if (view.status === 'stale') return { tone: 'warn', text: 'Sólo está la del año pasado: al subir la nueva, apaga ésa' }
     if (view.status === 'uploaded') return { text: view.fresh[0]?.active ? 'Subida; falta su acomodo en la ficha' : 'Subida pero apagada' }
     if (view.carried) return { text: `Es la de ${actions.currentLabel}: la siguen usando las que entran tarde` }
